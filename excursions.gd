@@ -382,9 +382,10 @@ func page(ui):
 		var footer := HBoxContainer.new()
 		ui.sheet.add_child(footer)
 		if terminal(c)>=0:
-			var options := "C    Meet the stagecoach or use a works pass" if stage(c)>=0 else "C    Assign extra coach or works pass"
-			if c.clocks.jewels: options = "C    Compare coaches and ruby benches"
+			var options := "C    Stagecoach or works pass" if stage(c)>=0 else "C    Extra coach or works pass"
+			if c.clocks.jewels: options = "C    Coaches and ruby benches"
 			ui.button(footer,options,ui.open.bind("spring_coaches"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ui.button(footer,"A    Postcards    %d/9"%cards.total(),cards.album.bind(ui),ui.GREEN)
 		if tickets.earned: ui.button(footer,"B    Coach brakes",ui.game.inspect_brakes,ui.GREEN)
 		ui.button(footer,"Back to council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		return

@@ -134,6 +134,91 @@ func page(ui):
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
 	if free: ui.button(row,"4    Put all back" if wanted==free else "4    Carry all",key.bind(ui,KEY_4),ui.INK)
+	ui.button(row,"A    Album",album.bind(ui),ui.GREEN)
 	var back = ui.button(row,"Return    Timetable",key.bind(ui,KEY_ENTER),ui.RED)
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	back.name = "CardsBack"
+
+var leaf := 0
+var source := "excursions"
+
+func total() -> int:
+	return count(mailed[0])+count(mailed[1])+count(mailed[2])
+
+func album(ui):
+	source = ui.page
+	var town: int = ui.s.council.outings.host
+	if town>=0: leaf = town*3
+	elif not has_card(leaf):
+		for i in 9:
+			if has_card(i):
+				leaf = i
+				break
+	show_leaf(ui,leaf)
+
+func has_card(i: int) -> bool:
+	return bool(mailed[i/3]&(1<<(i%3)))
+
+func show_leaf(ui,i: int):
+	leaf = posmod(i,9)
+	ui.open("spring_album")
+
+func browse(ui,code: int):
+	match code:
+		KEY_LEFT: show_leaf(ui,leaf-1)
+		KEY_RIGHT: show_leaf(ui,leaf+1)
+		KEY_ESCAPE,KEY_A: ui.open(source)
+		KEY_M:
+			if ui.s.council.outings.host==leaf/3 and not has_card(leaf):
+				key(ui,KEY_1+leaf%3)
+		_:
+			if code-KEY_1 in range(9): show_leaf(ui,code-KEY_1)
+
+func arrows(event,ui):
+	if event is InputEventKey and event.pressed and event.keycode in [KEY_LEFT,KEY_RIGHT]:
+		ui.sheet.get_viewport().set_input_as_handled()
+		browse(ui,event.keycode)
+
+func album_page(ui):
+	var c = ui.s.council
+	var o = c.outings
+	var town := leaf/3
+	var line := leaf%3
+	var index := site(town,line)
+	var origin: int = c.built[index]
+	var sender: String = c.tour.GUESTS[origin][c.built.slice(0,index).count(origin)]
+	var earned := has_card(leaf)
+	var train: String = c.NAMES[3+line]
+	ui.heading("Spring post    /    %d of 9 collected"%total())
+	var card := preload("res://spring_album.gd").new()
+	card.setup(ui,leaf,earned,sender+"  ·  "+c.NAMES[origin],train)
+	ui.sheet.add_child(card)
+	var info: String
+	if earned:
+		info = "+$1 at "+c.NAMES[town]+" after the outing. "
+		if town in c.mail.delivered or c.mail.job==town:
+			info += train+" stamp on first departure." if c.mail.networks[town]&(16<<line) else "Autumn letter opened before this card arrived."
+		else: info += "Adds the "+train+" stamp when autumn mail departs."
+	elif o.host==town:
+		info = "Carry the sender on "+train+" for either rail stop. Press H in the timetable for help."
+	else:
+		info = "Choose "+o.EVENTS[town]+", then P → M → %d to request this card."%(line+1)
+	ui.copy(info)
+	var tabs := HBoxContainer.new()
+	ui.sheet.add_child(tabs)
+	for i in 9:
+		if i in [3,6]: tabs.add_spacer(false)
+		var label := "%d   "%(i+1)+("✓" if has_card(i) else "·")
+		var tab = ui.button(tabs,label,show_leaf.bind(ui,i),ui.RED if i==leaf else (ui.GREEN if has_card(i) else ui.INK))
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if i==leaf: tab.name = "AlbumTab"
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	ui.button(row,"←    Previous",browse.bind(ui,KEY_LEFT),ui.INK)
+	ui.button(row,"Next    →",browse.bind(ui,KEY_RIGHT),ui.INK)
+	if not earned and o.host==town:
+		ui.button(row,"M    Drop request" if wanted&(1<<line) else "M    Carry this card",browse.bind(ui,KEY_M),ui.GREEN)
+	ui.button(row,"Esc    Back",ui.open.bind(source),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for group in [tabs,row]:
+		for item in group.get_children():
+			if item is Button: item.gui_input.connect(arrows.bind(ui))

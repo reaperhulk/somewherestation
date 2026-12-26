@@ -706,6 +706,16 @@ Press **M** in the passenger timetable to see [three postcard requests](docs/car
 * [Planned cards](docs/cards-packed.jpg) are mailed when the train runs. If you miss a sender, undo the ticket or press **M** to drop that request. You can collect missing cards on a replay. Each card permanently adds $1 to [passenger bookings at the host](docs/cards-earned.jpg) after the outing is complete.
 * Open [Autumn mail](docs/cards-office.jpg) to see the stamps available on unopened jobs. The [first departure](docs/cards-letter.jpg) adds each mailed card’s through stamp alongside the [train’s own stamp](docs/cards-stamped.jpg). You still need all four signatures. A letter keeps the rules it had when you started it, including on replays.
 
+Press **A** on the [spring event page](docs/folio-index.jpg) or in the postcard requests to open your album. Use **← / →** to turn pages or **1–9** to jump to a card. Checked cards have arrived. On a [missing page](docs/folio-missing.jpg) for your current outing, **M** adds or drops that request and returns to the list. **Esc** leaves the album without changing the plan.
+
+Each picture comes from the host. The signature comes from one of the nine workplaces on your railway. The line below the picture tells you whether that card counts toward autumn delivery.
+
+| Host | Valley Limited | Canyon Mail | Orchard Flyer |
+| --- | --- | --- | --- |
+| Red Bluff | [Trestle](docs/folio-0.jpg) | [Soot print](docs/folio-1.jpg) | [Marigold](docs/folio-2.jpg) |
+| Cottonwood | [Apple bloom](docs/folio-3.jpg) | [Pear tree](docs/folio-4.jpg) | [Bees](docs/folio-5.jpg) |
+| Silver Bend | [Matinee](docs/folio-6.jpg) | [Paper moon](docs/folio-7.jpg) | [Orchestra](docs/folio-8.jpg) |
+
 #### Return tickets
 
 Press **R** during an outing to see [return tickets](docs/returns.jpg). Carry the same group on both legs using the same through line on consecutive occupied excursion trains. The group pays for **10% stronger brakes** on that line from the next run onward. Each of the three through lines can earn this once. A freight-only trip leaves the connection intact. A stagecoach ride counts only if both destinations are on the rail line.
