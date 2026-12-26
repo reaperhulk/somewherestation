@@ -237,7 +237,16 @@ When you’re short and an offer can cover the gap, [the depot](docs/bids-depot.
 
 For example, a [hiring hall](docs/bids-jacks.jpg) needs four iron, six food and seven hands as the fourth work. Two Red Bluff works let you build it with eight iron, six food and five hands. Check the next project at the foot of the bill before you commit. Using your last iron may mean another trip to the forge.
 
-Run `godot --headless -s tests/works_bids.gd -- --integration` to compare all 192 construction paths with and without help. With the fair already open and the first suggested train each time, accepting every offer that covers a shortage changed the supply trip count on 138 paths. Results ranged from four fewer to three more trips. Compared with the three individual offers alone, adding the agreement changed 78 paths by up to three trips in either direction.
+#### Town exchanges
+
+Your [fifth and eighth works](docs/barter-plan.jpg) open exchanges. Each handles two one-for-one trades on every later bill. Red Bluff trades iron for food, Cottonwood trades food for hands and Silver Bend trades hands for iron. The council shows [the terms before you build](docs/barter-choice.jpg).
+
+- **Split the sites** to [choose between two routes](docs/barter-split.jpg). For instance, if Silver Bend opens first and Red Bluff second, you can pay two extra hands to cover two missing iron, or two extra iron to cover two missing food.
+- **Repeat the town** to [double its capacity](docs/barter-double.jpg). Two Silver Bend exchanges let you [cover four missing iron](docs/barter-pair.jpg) with four extra hands.
+
+In **Neighbours’ offers**, press **5** for the first exchange or **6** for a second town. Repeat to adjust the quantity. Choose one offer per building. A trade changes only that bill. Existing saves use the order you built in.
+
+Run `godot --headless -s tests/barter.gd -- --integration` for 1,920 exact-stock cases across all 192 construction paths. Run `godot --headless -s tests/works_bids.gd -- --integration` to compare suggested routes with the fair already open. Taking the first affordable offer changed 144 paths compared with paying standard prices, from four fewer trips to two extra. Adding exchanges to the previous offers changed 47 paths, from three fewer trips to one extra. Check what the next work needs before spending a surplus.
 
 ### Founders’ shifts
 

@@ -2,7 +2,7 @@ extends "res://tests/home_guide.gd"
 
 var jobs := {}
 
-func railway(s,home: int,path: int,help: bool,pacts := true) -> int:
+func railway(s,home: int,path: int,help: bool,pacts := true,exchanges := true) -> int:
 	var c = s.council.get_script().new()
 	c.home = home
 	var trips := 0
@@ -13,6 +13,9 @@ func railway(s,home: int,path: int,help: bool,pacts := true) -> int:
 		while c.missing(town).max():
 			if help:
 				supplier = c.Bids.offer(c,town) if pacts else c.Bids.local_offer(c,town,c.missing(town))
+				if not exchanges and supplier>=c.Bids.EXCHANGE:
+					var cost: Array = c.Bids.bill(c,town,c.Bids.PACT,1)
+					supplier = c.Bids.PACT if cost and not c.Bids.need(c,cost).max() else c.Bids.local_offer(c,town,c.missing(town))
 				if supplier>=0: break
 			c.arrive(s,c.LINES[c.suggestions(s).front()],[])
 			trips += 1
@@ -45,11 +48,16 @@ func run():
 	if not render:
 		var savings := []
 		var difference := []
+		var swaps := []
 		for home in 3:
 			for path in 64:
 				var trips := railway(s,home,path,true)
 				savings.append(railway(s,home,path,false)-trips)
-				difference.append(railway(s,home,path,true,false)-trips)
+				var prior := railway(s,home,path,true,true,false)
+				swaps.append(prior-trips)
+				difference.append(railway(s,home,path,true,false)-prior)
+		print("Exchange alone ",swaps.min()," to ",swaps.max()," changed ",192-swaps.count(0))
+		assert(swaps.max()>0)
 		print("Pact alone ",difference.min()," to ",difference.max()," changed ",192-difference.count(0))
 		assert(difference.max()>0)
 		print("Council supply trips saved with first affordable offer across 192 paths ",savings.min()," to ",savings.max()," changed ",192-savings.count(0))

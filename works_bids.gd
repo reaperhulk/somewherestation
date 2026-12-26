@@ -24,7 +24,40 @@ static func terms(sites: Array) -> String:
 		return "2 "+["iron","food","hands"][a]+" for 1 "+SINGLE[(a+1)%3]+" + 1 "+SINGLE[(a+2)%3]
 	return "1 "+SINGLE[a]+" + 1 "+SINGLE[b]+" for 2 "+["iron","food","hands"][3-a-b]
 
+# Works five and eight each give their town two reverse trades per bill.
+# Repeated hosts share one larger offer. Rebuild from the permanent sites
+# so old saves receive exactly the routes their building order earned.
+const EXCHANGE := 4
+const HOST_SITES := [4,7]
+const EXCHANGE_NOTES := [
+	"Marta lends the orchard her iron presses. The growers send back crates of apples.",
+	"Inés packs supper for the touring company. The players stay to help raise the roof.",
+	"Mr. Bell sends his stagehands to the foundry. They come back with lengths of rail."
+]
+
+static func host(sites: Array,who: int) -> int:
+	if who not in [4,5] or sites.size()<=HOST_SITES[who-EXCHANGE]: return -1
+	if who==5 and sites[4]==sites[7]: return -1
+	return sites[HOST_SITES[who-EXCHANGE]]
+
+static func capacity(sites: Array,who: int) -> int:
+	if host(sites,who)<0: return 0
+	return 4 if sites.size()>=8 and sites[4]==sites[7] else 2
+
+static func exchange_terms(sites: Array,who: int) -> String:
+	var i := host(sites,who)
+	return "1 "+SINGLE[i]+" for 1 "+SINGLE[(i+1)%3]
+
+static func promise(sites: Array) -> String:
+	var who := 4 if sites.size()==5 or sites[4]==sites[7] else 5
+	return "Exchange    •    "+exchange_terms(sites,who)+" ×"+str(capacity(sites,who))
+
+static func summary(c,who: int) -> String:
+	if who>=EXCHANGE: return exchange_terms(c.built,who)
+	return terms(c.built) if who==PACT else TERMS[who]
+
 static func name_of(c,who: int) -> String:
+	if who>=EXCHANGE: return c.NAMES[host(c.built,who)]+" exchange"
 	return c.NAMES[who] if who!=PACT else ("Guild" if c.built[0]==c.built[1] else "Co-op")
 
 static func bill(c,town: int,who: int,n: int) -> Array:
@@ -41,6 +74,12 @@ static func bill(c,town: int,who: int,n: int) -> Array:
 			price[(a+2)%3] -= 1
 		else: price[3-a-b] -= 2
 		return price if price.min()>=0 else []
+	if who>=EXCHANGE:
+		if n<1 or n>capacity(c.built,who): return []
+		var supplier := host(c.built,who)
+		price[supplier] += n
+		price[(supplier+1)%3] -= n
+		return price if price.min()>=0 else []
 	if who not in range(3) or n<1 or n>c.built.count(who): return []
 	var replaced := (who+2)%3
 	if n>price[replaced]: return []
@@ -56,6 +95,9 @@ static func need(c,cost: Array) -> Array:
 static func offer(c,town: int) -> int:
 	var shortage: Array = c.missing(town)
 	if not shortage.max(): return -1
+	for who in [4,5]:
+		var swap := bill(c,town,who,shortage.max())
+		if swap and not need(c,swap).max(): return who
 	var deal := bill(c,town,PACT,1)
 	if deal and not need(c,deal).max(): return PACT
 	return local_offer(c,town,shortage)
@@ -80,6 +122,13 @@ func select(ui,who: int):
 		units = int(source==PACT)
 		ui.open("works_bids")
 		return
+	if who>=EXCHANGE:
+		var limit := capacity(c.built,who)
+		if not limit: return
+		units = (units+1)%(limit+1) if source==who else 1
+		source = who if units else -1
+		ui.open("works_bids")
+		return
 	var cap: int = mini(c.built.count(who),c.price(c.goal())[(who+2)%3])
 	if not cap: return
 	units = (units+1)%(cap+1) if source==who else 1
@@ -92,7 +141,7 @@ func key(ui,code: int):
 		source = -1
 		units = 0
 		ui.open("works_bids")
-	elif code in [KEY_1,KEY_2,KEY_3,KEY_4]: select(ui,code-KEY_1)
+	elif code in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6]: select(ui,code-KEY_1)
 
 func accept(ui):
 	var c = ui.s.council
@@ -117,7 +166,7 @@ func page(ui):
 	var c = s.council
 	var town: int = c.goal()
 	var cost := bill(c,town,source,units)
-	ui.sheet.add_theme_constant_override("separation",6)
+	ui.sheet.add_theme_constant_override("separation",3 if c.built.size()>=5 else 6)
 	ui.heading(c.name_for(town)+"    /    Neighbours’ offers")
 	ui.copy("Pick one offer. Repeat a town to add trades. Pay only when you build.")
 	var row := HBoxContainer.new()
@@ -141,7 +190,17 @@ func page(ui):
 	if c.built.size()>=2:
 		var pact := name_of(c,PACT)
 		ui.button(ui.sheet,"4    "+pact+"    /    "+terms(c.built)+"    •    Once per work",select.bind(ui,PACT),ui.RED if source==PACT else ui.INK)
-	if source==PACT:
+	if c.built.size()>=5:
+		var exchanges := HBoxContainer.new()
+		ui.sheet.add_child(exchanges)
+		for who in [4,5]:
+			var limit := capacity(c.built,who)
+			if not limit: continue
+			var text := "%d    %s    /    %s    •    %d of %d"%[who+1,name_of(c,who),exchange_terms(c.built,who),units if source==who else 0,limit]
+			ui.button(exchanges,text,select.bind(ui,who),ui.RED if source==who else ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if source>=EXCHANGE:
+		ui.copy(EXCHANGE_NOTES[host(c.built,source)])
+	elif source==PACT:
 		var first: String = c.NAMES[c.built[0]]
 		ui.copy(first+"’s first two workshops share a purchasing fund." if c.built[0]==c.built[1] else first+" and "+c.NAMES[c.built[1]]+" pool their goods to bring supplies to "+c.NAMES[c.home]+".")
 	else: ui.copy(LETTERS[source] if source>=0 else "Standard construction uses the listed supplies. You can keep running trains while you decide.")

@@ -108,7 +108,7 @@ func forecast(c):
 func page(ui):
 	var c = ui.s.council
 	var v = forecast(c)
-	ui.sheet.add_theme_constant_override("separation",6)
+	ui.sheet.add_theme_constant_override("separation",3)
 	ui.heading("Nine works    /    "+c.NAMES[base]+" railway")
 	ui.copy("1–6 switch towns. First two sites set the trade    /    "+c.Bids.terms(draft))
 	var tools := HBoxContainer.new()
@@ -129,6 +129,7 @@ func page(ui):
 		var mark := "Open" if i<c.built.size() else ("Home" if town==base else str(SITES.find(i)+1))
 		if str(SITES.find(i)+1) in service_edits: mark = "Changed "+mark
 		var text: String = mark+"    "+c.NAMES[town]+"\n"+c.WORKS[town][counts[town]]
+		if i in [4,7]: text += "\n"+c.Bids.promise(draft.slice(0,i+1))
 		counts[town] += 1
 		var b: Button = ui.button(grid,text,toggle.bind(ui,SITES.find(i)),ui.GREEN if town==(base+1)%3 else ui.RED)
 		b.disabled = locked

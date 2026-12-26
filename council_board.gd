@@ -141,10 +141,14 @@ func page(ui):
 				reward = ("Guild" if town==c.built[0] else "Co-op")+" for works 3–9    •    "+bids.terms(c.built+[town])
 			if c.built.size() in [3,6]:
 				reward = c.PERKS[n]+"    •    Night watch %d    /    "%(1+c.built.size()/3)+c.midnight.TOOLS[town]
+			if c.built.size() in [4,7]:
+				reward = c.PERKS[n]+"    •    "+bids.promise(c.built+[town])
 			var pick: Button = ui.button(ui.sheet,text+"\n"+price+"    /    "+reward,project.bind(ui,town),ui.RED if c.goal()==town else ui.GREEN)
 			if links: pick.tooltip_text = c.orders.JOBS[town]+"    •    Carry both bookings in Platform letters to recruit a winter crew."
 			if c.built.size() in [3,6]:
 				pick.tooltip_text = detail+"\nMidnight wire    /    "+c.midnight.RULES[town]+("\n"+pick.tooltip_text if pick.tooltip_text else "")
+			if c.built.size() in [4,7]:
+				pick.tooltip_text = detail+"\n"+bids.EXCHANGE_NOTES[town]+"\nUse Neighbours’ offers. Two exchanges in one town double capacity."
 			if c.built.size()==1:
 				pick.tooltip_text = detail+"    •    Use the agreement in Neighbours’ offers.\nSummer    •    "+c.water.promise(c.built+[town])
 				pick.tooltip_text += "\nSpring pass    •    "+("Two "+c.NAMES[town]+" groups share a seat." if town==c.built[0] else c.NAMES[c.built[0]]+" and "+c.NAMES[town]+" groups share a seat.")
@@ -468,7 +472,7 @@ func sync(ui):
 				var who: int = bids.offer(c,c.goal())
 				if who>=0:
 					h.keys = [-10,h.keys.front()]
-					captions = ["Review "+bids.name_of(c,who)+" offer\n"+c.name_for(c.goal())+"    •    Ready with help\n"+(bids.terms(c.built) if who==bids.PACT else bids.TERMS[who]),captions.front()]
+					captions = ["Review "+bids.name_of(c,who)+" offer\n"+c.name_for(c.goal())+"    •    Ready with help\n"+bids.summary(c,who),captions.front()]
 			h.build_now.show()
 			if venue(s)>=0: h.build_now.text = "Build "+s.fair.VENUES[venue(s)]+"    $70"
 			elif not s.fair.opened and s.fair.ready(): h.build_now.text = "Open the valley fair"
