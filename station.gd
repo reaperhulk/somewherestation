@@ -2582,6 +2582,9 @@ func _unhandled_input(event):
 			var town_index := int(event.keycode-KEY_1)
 			wire.start(desk,town_index,wire.next(town_index))
 			return
+		if desk.page=="parcel_routes" and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			service.council.mail.parcels.key(desk,event.keycode)
+			return
 		if desk.page=="crew_roster" and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.mail.riders.roster.key(desk,event.keycode)
 			return
@@ -2597,7 +2600,7 @@ func _unhandled_input(event):
 		if desk.page=="autumn_mail" and event.keycode==KEY_K and service.council.mail.covers.max()>=0 and not event.is_command_or_control_pressed():
 			desk.open("mail_covers")
 			return
-		if desk.page=="autumn_mail" and service.council.mail.job>=0 and event.keycode in [KEY_R,KEY_H,KEY_P,KEY_D,KEY_C,KEY_Z,KEY_1,KEY_2,KEY_3] and not event.is_command_or_control_pressed() and not event.alt_pressed:
+		if desk.page=="autumn_mail" and service.council.mail.job>=0 and event.keycode in [KEY_F,KEY_R,KEY_H,KEY_P,KEY_D,KEY_C,KEY_Z,KEY_1,KEY_2,KEY_3] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.mail.key(desk,event.keycode)
 			return
 		if desk.page=="acequia" and event.keycode==KEY_N and not event.alt_pressed and service.council.ditch.job<0 and service.council.ditch.count()>=3:

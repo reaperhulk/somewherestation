@@ -23,6 +23,7 @@ const END := (4<<8)|255
 const CLERK := 8
 # Bits 4–6 are spring stamps. Bits 7–9 freeze the qualified wagon crews.
 var meets := [0,0,0]
+var parcels := preload("res://parcel_routes.gd").new()
 var contracts := [-1,-1,-1]
 var clerk := -1
 var riders := preload("res://post_riders.gd").new()
@@ -54,6 +55,7 @@ func network(c,town := -1) -> int:
 
 func prepare(c,town: int,restoring := false):
 	job = town
+	parcels.handoff = 0
 	riders.reset()
 	if not restoring and town not in delivered: networks[town] = network(c,town)
 	links = networks[town]&7
@@ -214,6 +216,7 @@ func trace(lines: Array) -> Array:
 func revise(ui,keep: int):
 	if keep<0 or keep>plan.size(): return
 	plan.resize(keep)
+	if keep<parcels.handoff: parcels.handoff = 0
 	hint = -1
 	ui.game.store_progress()
 	ui.open("autumn_mail")
@@ -232,8 +235,12 @@ func arrive(c,line: int,notes: Array):
 	for edge in routes[state&3]:
 		if edge[1]!=line: continue
 		if plan:
-			if plan.front()==line: plan.pop_front()
-			else: plan.clear()
+			if plan.front()==line:
+				plan.pop_front()
+				parcels.handoff = maxi(0,parcels.handoff-1)
+			else:
+				plan.clear()
+				parcels.handoff = 0
 		planning = not plan.is_empty()
 		if (state&3)==clerk and line>=3 and not (state&(4<<edge[0])):
 			notes.append("The "+NAMES[clerk]+" clerk stamped the "+NAMES[edge[0]]+" local aboard "+c.NAMES[line]+".")
@@ -268,6 +275,9 @@ func start(ui,town: int):
 
 func key(ui,code: int):
 	if job<0: return
+	if code==KEY_F:
+		parcels.open(ui)
+		return
 	if code==KEY_R:
 		if routes[DEPOT].size()==2 and not (riders.earned&(1<<job)): ui.open("post_riders")
 		return
@@ -353,7 +363,9 @@ func page(ui):
 			var total: int = runs+plan.size()+remaining
 			var score := "On gold" if total==target else "%d over gold"%(total-target)
 			ui.label(ui.sheet,"%d run    +    %d planned    +    %d to go    •    %s    /    Gold in %d"%[runs,plan.size(),remaining,score,target],17,ui.RED,true)
-			if plan.size()>8:
+			if parcels.handoff and complete:
+				ui.copy("C    Crew to train %d    •    Drive %s    •    K in cab to pack"%[runs+parcels.handoff,NAMES[plan[parcels.handoff-1]]])
+			elif plan.size()>8:
 				ui.sheet.add_theme_constant_override("separation",3)
 			else:
 				ui.copy("Route complete. Drive one train or let the crew run the plan at 3× speed. Esc stops the crew after the current trip." if complete else "Click a station or press its number to add a leg. Click a stop below the chart to undo from there. Only driving moves the bag.")
@@ -408,6 +420,7 @@ func page(ui):
 	ui.sheet.add_child(tools)
 	if job<0 and not delivered and unlocked(c) and c.water.served[0]!=c.outings.sponsor:
 		ui.button(tools,"R    Compare post crews",riders.roster.offer.bind(ui),ui.GREEN)
+	if job>=0 and meets.max(): ui.button(tools,"F    Parcels",parcels.open.bind(ui),ui.RED)
 	if covers.max()>=0: ui.button(tools,"K    Envelopes",ui.open.bind("mail_covers"),ui.GREEN)
 	if delivered: ui.button(tools,"Visit "+NAMES[delivered[0]]+" night office",visit.bind(ui),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(tools,"Back to council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

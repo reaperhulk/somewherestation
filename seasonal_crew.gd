@@ -133,6 +133,10 @@ func next_leg(ui):
 	expected = plan.size()
 	departures += 1
 	var step: int = plan.front()
+	if duty==Duty.MAIL and c.mail.parcels.handoff==1:
+		cancel()
+		c.mail.send(ui,step)
+		return
 	var caption: String
 	if duty in [Duty.TOUR,Duty.SPRING]:
 		if take_over:

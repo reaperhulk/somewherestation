@@ -900,6 +900,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 			data.set_value("station","midnight_wire",[council.midnight.visits,council.midnight.gold])
 		if council.mail.job>=0 or council.mail.delivered:
 			data.set_value("station","autumn_mail",council.mail.pack())
+			if council.mail.parcels.handoff: data.set_value("station","parcel_handoff",council.mail.parcels.handoff)
 			if council.mail.contracts.max()>=0: data.set_value("station","parcel_contracts",council.mail.contracts)
 			var riders = council.mail.riders
 			if riders.first>=0 or riders.earned or riders.requests: data.set_value("station","post_riders",[riders.earned,riders.first,riders.phase,riders.requests])
@@ -1351,6 +1352,7 @@ func try_restore(path: String) -> int:
 	council.water.restore(council,data.get_value("station","summer_water",[]))
 	council.mail.restore(council,data.get_value("station","autumn_mail",[]))
 	council.mail.restore_contracts(council,data.get_value("station","parcel_contracts",[]))
+	council.mail.parcels.restore(council.mail,data.get_value("station","parcel_handoff",0))
 	council.mail.riders.restore(council,data.get_value("station","post_riders",[]))
 	council.midnight.restore(council,data.get_value("station","midnight_wire",[]))
 	council.ditch.restore(council,data.get_value("station","acequia",[]))
