@@ -74,7 +74,7 @@ const SCHOOL := [
 var requests := []
 var books := 0
 var returning_book := -1
-# Row = school, column = town where its visitor changed to the stage.
+# Row = school, column = supplier introduced during a spring outing.
 var school_routes := 0
 var pals := preload("res://school_pairs.gd").new()
 var comparison := preload("res://school_routes.gd").new()
@@ -91,7 +91,7 @@ func restore_roads(c,mask):
 	for school in 3:
 		if school==c.home or school not in c.built: continue
 		for source in 3:
-			if c.plans.linked(source,school) or (school==stage and source==c.outings.terminal(c)):
+			if c.plans.school_supplier(c,school,source) or c.plans.linked(source,school) or (school==stage and source==c.outings.terminal(c)):
 				school_routes |= mask & (1<<(3*school+source))
 
 func accepts(town: int,source: int) -> bool:
@@ -114,7 +114,7 @@ func parcel_note(at: Array,town: int) -> String:
 	var spare := parcel(at,town)
 	if spare<0: return "No school parcel"
 	if spare==town: return "School parcel aboard"
-	return "Stage trades "+GOODS[spare].to_lower()+" for school "+GOODS[town].to_lower()
+	return "School accepts "+GOODS[spare].to_lower()+" in place of "+GOODS[town].to_lower()
 
 var brakes := 0
 var testing := false
@@ -547,7 +547,7 @@ func board(ui,c):
 		elif notice: ui.copy(notice+" H suggests a train.")
 		elif school_routes & (7<<(3*requests[job])):
 			var school: int = requests[job]
-			ui.copy(c.NAMES[school]+" school needs "+GOODS[school].to_lower()+". The spring stage can swap a spare crate. Keep "+options(school)+" after three orders. S hints for school, H for gold.")
+			ui.copy(c.NAMES[school]+" school needs "+GOODS[school].to_lower()+". A spring trade can swap a spare crate. Keep "+options(school)+" after three orders. S hints for school, H for gold.")
 		else: ui.copy("Locals push old crates off the left. Deliver three orders in any order. Keep one "+GOODS[requests[job]].to_lower()+" after the last delivery for a schoolbook. S hints for school, H for gold.")
 	if direct>=0 and not done and not full: ui.label(ui.sheet,direct_note(c),16,ui.RED,true)
 	rack.setup(ui,c,at)

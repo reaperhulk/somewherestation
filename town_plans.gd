@@ -47,6 +47,11 @@ func read_pioneer(s):
 				pioneer = s.council.orders.corridor(s.council,a,b)
 				return
 
+# The source must have its own Pioneer bench. Only the six neighbouring
+# works send school requests to the market.
+func school_supplier(c,school: int,source: int) -> bool:
+	return pioneer>=0 and school!=source and school!=c.home and school in c.built and c.MASK[pioneer]&(1<<source) and c.built.count(source)>=2
+
 func school_town() -> int:
 	if trained_road<0: return -1
 	var town := trained_road%3

@@ -104,7 +104,7 @@ func run():
 		m.pending = m.plan.front()
 		dispatch(s,m.pending)
 	assert(m.books==8 and m.best[3]==9 and m.returning_book==2)
-	assert("Stage trades fruit for school cloth" in str(s.register.entries[0].notes))
+	assert("School accepts fruit in place of cloth" in str(s.register.entries[0].notes))
 	assert(reload_game(s).council.markets.books==8)
 	DirAccess.remove_absolute(slot)
 	game.free()

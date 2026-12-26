@@ -27,6 +27,12 @@ const BENCH := [
 const Pass := preload("res://works_pass.gd")
 var partners := []
 var pioneer := -1
+var request_button: Button
+const SCHOOL_ASK := [
+	"Could we send tin for the children’s lanterns?",
+	"Could we send pears for the school lunch?",
+	"Could we send cloth for the school play?"
+]
 const FIRST_RIDE := [
 	["I kept the first survey stake.", "We made it a gatepost at the corral.", "My little girl swings on that gate."],
 	["Marta drew the grade on the back of a song.", "We held it to the light to read the notes.", "That steep climb makes a fine chorus."],
@@ -359,6 +365,10 @@ func visit(owner_cab,roster: Array):
 		var b = g.desk.button(controls,str(i+1)+"    "+title+"\n"+ticket,seat_view.bind(i))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.focus_mode = Control.FOCUS_NONE
+	if not tour and not garden and outing.invitation:
+		request_button = g.desk.button(controls,"",request,g.desk.RED)
+		request_button.focus_mode = Control.FOCUS_NONE
+		request_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if writer>=0:
 		card_button = g.desk.button(controls,"M    Read card",read_card,g.desk.GREEN)
 		card_button.focus_mode = Control.FOCUS_NONE
@@ -382,6 +392,42 @@ func visit(owner_cab,roster: Array):
 	elif card_button: look(writer)
 	else: look(0 if tour else -1)
 
+func request_label():
+	var c = driver.game.service.council
+	var o = c.outings
+	var ask: Dictionary = o.invitation
+	var town: String = c.NAMES[ask.school]
+	var goods: String = c.markets.GOODS[ask.source].to_lower()
+	request_button.disabled = false
+	request_button.tooltip_text = "Bring "+ask.name+" to "+town+" with a group going to "+c.NAMES[ask.source]+". The school will accept "+goods+" at market."
+	if chosen!=ask.seat:
+		request_button.text = "F    Ask "+ask.name+"\n"+town+" school"
+		return
+	driver.report.text = town+" school will take "+goods
+	if o.tickets.pending>=0 and o.tickets.pending!=ask.line:
+		driver.report.text += "    •    Skips brake run"
+	if o.plan.steps or c.winter.plan:
+		request_button.disabled = true
+		var booked: bool = o.plan.steps and o.plan.steps.front()==ask.line and not c.winter.plan
+		request_button.text = c.NAMES[ask.line]+"\n"+("Planned" if booked else "Other plan active")
+	else:
+		request_button.text = "F    Plan "+c.NAMES[ask.line]+"\n"+("+%d train"%ask.extra+("s" if ask.extra>1 else "") if ask.extra else "On pace")
+
+func request():
+	if not request_button or letter or request_button.disabled: return
+	var c = driver.game.service.council
+	var o = c.outings
+	var ask: Dictionary = o.invitation
+	if chosen!=ask.seat:
+		look(ask.seat)
+		driver.label.text = SCHOOL_ASK[ask.source]
+		return
+	if o.plan.steps or c.winter.plan: return
+	o.plan.restore(c,[ask.line])
+	driver.game.store_progress()
+	request_label()
+	driver.label.text = "We’ll meet the "+c.NAMES[ask.source]+" party on board."
+
 func read_card():
 	if not card_button: return
 	if letter:
@@ -389,6 +435,7 @@ func read_card():
 		return
 	look(writer)
 	var g = driver.game
+	if request_button: request_button.hide()
 	letter = g.service.council.outings.cards.illustration(g.desk,card_id)
 	g.desk.add_child(letter)
 	letter.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -608,6 +655,9 @@ func look(index: int):
 		elif not whole and seats[index].size()==3:
 			driver.label.text = STAGE[seats[index][2]]
 			driver.report.text = "Change at "+g.service.TOWNS[g.service.council.outings.stage_origin]
+	if request_button:
+		request_button.show()
+		request_label()
 	if card_button and index==writer: driver.report.text = "M    Read my postcard"
 	g.coach_view(1)
 	g.distance = (1.19+.16*(seats.size()-1) if whole else 1.16)*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
@@ -618,6 +668,7 @@ func key(code: int):
 	if code==KEY_M or (code==KEY_ESCAPE and letter):
 		read_card()
 		return
+	if code==KEY_F: request()
 	if code==KEY_L: view_loan()
 	if code==KEY_S or (code==KEY_ESCAPE and road): toggle_stage()
 	elif code in [KEY_P,KEY_ESCAPE]: leave()

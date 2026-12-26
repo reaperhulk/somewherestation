@@ -9,6 +9,7 @@ const STORE := 11
 const OVERLAND := 12
 const PIONEER := 13
 var pioneer_stops := []
+var invitation := {}
 var pioneer_seats := [1,1,1]
 var lending := -1
 
@@ -200,7 +201,42 @@ func transfer(pos: Array,line: int,seats: Array) -> int:
 			if stop!=line: return stop
 	return -1
 
+# On the second leg, bring a school party and a group bound for the
+# supplier together. One introduction per train, in boarding order.
+func school_guest(c,pos: Array,line: int,seats: Array) -> int:
+	if charter!=PIONEER or line<3 or seats.size()<2: return -1
+	for row in seats:
+		if pos[row]%2==0: continue
+		var index: int = row*6+pos[row]
+		var source: int = stops[index-1]
+		if not c.plans.school_supplier(c,stops[index],source): continue
+		for other in seats:
+			if stops[6*other+pos[other]]==source: return row
+	return -1
+
+# Match the guest to the actual seat number before this trip's roster
+# disappears. The deal itself depends only on the next train's manifest.
+func invite(c,seats: Array):
+	if charter!=PIONEER: return
+	for row in seats:
+		if at[row]%2==0: continue
+		var index: int = 6*row+at[row]
+		var source: int = stops[index-1]
+		var school: int = stops[index]
+		if c.markets.accepts(school,source): continue
+		var line: int = c.orders.corridor(c,school,source)
+		var next := riders(c,at,line)
+		if school_guest(c,at,line,next)!=row: continue
+		var extra := 1+distance(c,step(at,next))-distance(c,at)
+		invitation = {"seat":seats.find(row),"name":names(at,[row]),"line":line,"school":school,"source":source,"extra":extra}
+		return
+
 func road_bit(c,pos: Array,line: int,seats: Array) -> int:
+	if charter==PIONEER:
+		var row := school_guest(c,pos,line,seats)
+		if row<0: return 0
+		var index: int = 6*row+pos[row]
+		return 1<<(3*stops[index]+stops[index-1])
 	var town := transfer(pos,line,seats)
 	var source: int = c.plans.express_from if charter==EXPRESS and line==express_line else line
 	if charter==STORE: source = store_stop
@@ -220,7 +256,7 @@ func road_reward(c,bit: int) -> String:
 	if not bit or c.markets.school_routes&bit: return ""
 	for i in 9:
 		if bit==(1<<i):
-			return c.NAMES[i/3]+" school will trade "+c.markets.GOODS[i%3].to_lower()+" for "+c.markets.GOODS[i/3].to_lower()+" on market days."
+			return c.NAMES[i/3]+" school will take "+c.markets.GOODS[i%3].to_lower()+" or "+c.markets.GOODS[i/3].to_lower()+" on market days."
 	return ""
 
 func ruby_towns(c) -> Array:
@@ -499,6 +535,7 @@ func forecast(c,lines: Array,held := 0) -> Dictionary:
 	return result
 
 func clear_coach():
+	invitation = {}
 	pioneer_stops = []
 	store_ride = -1
 	overland_ride = -1
@@ -547,7 +584,7 @@ func arrive(c,line: int,notes: Array):
 	var reward := road_reward(c,road)
 	if reward:
 		c.markets.school_routes |= road
-		notes.append("Spring stage    •    "+reward)
+		notes.append(("Pioneer coach" if charter==PIONEER else "Spring stage")+"    •    "+reward)
 	if bench_seats.size()==2: bench_town = charter
 	else: bench_seats.clear()
 	if ruby() and seats.size()==3:
@@ -569,6 +606,7 @@ func arrive(c,line: int,notes: Array):
 	tickets.board(c,self,line,seats,notes)
 	history.append(line)
 	at = step(at,seats)
+	invite(c,seats)
 	if at!=END:
 		c.report = guests+"    •    "+c.NAMES[line]
 		return
@@ -768,9 +806,13 @@ func page(ui):
 			if change>=0: text = c.NAMES[line]+"    ·    "+str(line+1)+"    •    Stage to "+c.NAMES[change]+"\n"+names(at,seats)
 			if (line==express_line or charter in [STORE,OVERLAND]) and change>=0:
 				text = c.NAMES[line]+"    ·    "+str(line+1)+"    →    "+c.NAMES[change]+"\n"+("All three groups" if seats.size()==3 else names(at,seats))
+			var reward := road_reward(c,road_bit(c,at,line,seats))
+			if charter==PIONEER and reward:
+				var guest := school_guest(c,at,line,seats)
+				var school: int = stops[6*guest+at[guest]]
+				text = "%d    "%(line+1)+c.NAMES[line]+"\n"+c.NAMES[school]+" school trade"
 			var b: Button = ui.button(row,text,drive.bind(ui,line),ui.RED if hint==line else ui.GREEN if seats.size()>=2 else ui.INK)
 			if seats.size()==3 or (seats and charter==Pass.ID): b.tooltip_text = names(at,seats)
-			var reward := road_reward(c,road_bit(c,at,line,seats))
 			if reward: b.tooltip_text = names(at,seats)+"\n"+reward
 			b.add_theme_font_size_override("font_size",14)
 			b.custom_minimum_size.x = 292

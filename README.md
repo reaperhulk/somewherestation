@@ -929,7 +929,7 @@ Each of the six neighbouring works you built sponsors a market in opening order.
 
 Press **S** on the Market days list before you settle. The [warehouse comparison](docs/school-proposal.jpg) shows how many trains each warehouse needs to fill all 18 orders and earn all six books. Green numbers mark markets where a single run can earn both gold and the book. You can still compare warehouses after settling. The check marks your permanent choice.
 
-Select a [numbered stage route](docs/school-options.jpg) to preview which markets get shorter. Select it again to clear the preview. **P** starts the spring outing with a [saved draft](docs/school-draft.jpg) up to the transfer. Edit the tickets, drive the train or let the crew take it. Only carrying the passengers earns the exchange. Finish the outing and return to **Market days → S** to see the [new totals](docs/school-accepted.jpg). Spring trips are counted separately.
+Select a [numbered exchange](docs/school-options.jpg) to preview which markets get shorter. Select it again to clear the preview. **P** starts the spring outing with a [saved draft](docs/school-draft.jpg) up to the transfer. Edit the tickets, drive the train or let the crew take it. Only carrying the passengers earns the exchange. Finish the outing and return to **Market days → S** to see the [new totals](docs/school-accepted.jpg). Spring trips are counted separately.
 
 Keep one requested crate after filling the third order. The train carries it back for the school. **S** on the [market board](docs/school-start.jpg) suggests the next train for the parcel and shows the shortest total from your current position. **H** still favours gold. Compare [the last order](docs/school-order.jpg) with the [finished plan](docs/school-plan.jpg) before you dispatch. Orders consume matching crates first, so a crate needed by the order cannot also go to school.
 
@@ -937,7 +937,7 @@ A spring stage passenger can open a **school exchange**. When the stage takes a 
 
 For example, take the Silver Bend stage from Cottonwood. At a [county show sponsored by Silver Bend](docs/school-stage-market.jpg), you can leave fruit on the wagon and the stage brings back cloth for the school. With two crates per local and the Silver Bend warehouse, the [nine-train plan](docs/school-stage-finish.jpg) earns both the book and gold. Keeping cloth without the trade takes ten trains on this railway. Orders always take their crates first. The school uses its own goods if available and otherwise trades the oldest eligible spare.
 
-The ordinary stage, Road relay and Double stage all qualify. Exchanges survive later replays. Older saves recover them from best outings and the current timetable’s completed departures.
+The ordinary stage, Road relay and Double stage all qualify. A [Pioneer introduction](#a-school-introduction) can also connect towns without a direct road. Exchanges survive later replays. Older saves recover them from best outings and the current timetable’s completed departures.
 
 #### Pen pals
 
@@ -1276,6 +1276,14 @@ During **Nine works**, press **C** to preview the effect of construction. After 
 The carved passengers take turns waving while the train is paused. Compare [Eco](docs/coach-greeting-0.jpg), [Balanced](docs/coach-greeting-1.jpg) and [Ultra](docs/coach-greeting-2.jpg) with `godot --audio-driver Dummy --resolution 1280x720 -s tests/window_visits.gd -- --integration --pictures`. On Linux Vulkan software rendering, the three-window display added 4,364 visible triangles, down from 4,604, with four draw calls and no additional shadow draws on each preset. The script also times 360 paused updates without rendering between them. That measures game logic only. Mac frame rates remain unmeasured.
 
 Try picking up Tomás on Marta’s fence-post train. Run the express from Cottonwood to Red Bluff and make Red Bluff home. Build in Cottonwood and Silver Bend in round one, twice in Cottonwood in round two, then Cottonwood and Silver Bend again. For Apple blossom day as the first outing, ordinary service takes nine trains. Express, Overland and the co-op pass each take eight. Pioneer takes seven.
+
+#### A school introduction
+
+On a Pioneer outing, a passenger leaving a founding town with at least two workplaces can introduce that town to a neighbouring school. Take the group to its second stop on a through train with another group bound for the supplier. The school must have a workplace outside your home town. One introduction counts per train, in boarding order. The school can then accept the supplier’s goods on every market day, even without a direct road.
+
+When **School request** appears, press **P**, then **F** to [hear the passenger](docs/school-invite.jpg). Press **F** with that passenger selected to [plan the connection](docs/school-promised.jpg). Check the trip cost and any brake ticket you would skip. Existing drafts stay intact. Resume with **P**. On the [excursion board](docs/school-introduction.jpg), open **P** to [review the train](docs/school-train.jpg) and **D** to drive it. You can still change your mind until departure.
+
+For example, take Marta and Tomás, send the express from Red Bluff to Cottonwood and make Red Bluff home. Build twice in Cottonwood, twice in Silver Bend, then twice in Cottonwood. Start Canyon picnic with Pioneer and take the Valley Limited. Run it again for 10% stronger brakes on that line, or take Canyon Mail so Silver Bend school will accept tin. With the Red Bluff warehouse, the Lantern parade can now earn gold and a schoolbook in nine trains instead of ten.
 
 ### Spring excursions
 

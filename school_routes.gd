@@ -45,6 +45,7 @@ func find_roads(c) -> Array:
 	var assignments := []
 	if c.plans.links: assignments.append(o.road_service(c))
 	if o.licensed(c): assignments.append(o.OVERLAND)
+	if c.plans.pioneer>=0: assignments.append(o.PIONEER)
 	if o.stage(c)>=0: assignments.append(o.routes(c)[1])
 	if c.shift.shop.owner>=0: assignments.append(o.STORE)
 	for coach in assignments:
@@ -155,7 +156,8 @@ func page(ui):
 			ui.button(ui.sheet,text,key.bind(ui,KEY_1+i),ui.RED if i==selected else ui.GREEN)
 		if choice:
 			var pace := "Gold possible" if not choice.extra else "+%d beyond gold"%choice.extra
-			ui.button(ui.sheet,"P    Start %s    /    Stage on train %d    •    %s"%[c.outings.EVENTS[choice.host],choice.steps.size(),pace],key.bind(ui,KEY_P),ui.RED)
+			var service := "Pioneer" if choice.coach==c.outings.PIONEER else "Stage"
+			ui.button(ui.sheet,"P    Start %s    /    %s on train %d    •    %s"%[c.outings.EVENTS[choice.host],service,choice.steps.size(),pace],key.bind(ui,KEY_P),ui.RED)
 	elif m.school_routes: ui.copy("You have all school exchanges available on your railway.")
-	else: ui.copy("No stage serves a sponsoring school. The wagon must bring the requested goods.")
+	else: ui.copy("No exchange serves a sponsoring school. The wagon must bring the requested goods.")
 	ui.button(ui.sheet,"Esc    Back to markets",key.bind(ui,KEY_ESCAPE),ui.INK)
