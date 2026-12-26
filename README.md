@@ -60,6 +60,8 @@ After the night train, press **G** in [Council](docs/supply-start.jpg) to [compa
 
 Each run brings one extra supply, rising to two when the supplier has two works and three when it has four. **Plan nine works** lets you set when those increases happen. For example, from Red Bluff you can put four early works in Silver Bend to bring three hands back on every Valley Limited. Choose Cottonwood instead and Canyon Mail can bring up to three food alongside iron and hands.
 
+Press **W** on the checked train to see [Red Bluff iron](docs/supply-load-0.jpg), [Cottonwood apples](docs/supply-load-1.jpg) or [Silver Bend hands](docs/supply-load-2.jpg). Count the ivory diamonds on the wagon for the supplier’s share. Extra weight slows acceleration and lengthens braking distance. A gold stop at the final town earns one extra unit. If [workshop freight shares the wagon](docs/supply-load-3.jpg), the workshop keeps the bonus, and a collecting yard takes priority over both. The wagon view names the reward.
+
 [Works three and six](docs/switch-board-0.jpg) each start a round in which you may change suppliers once. Unused changes do not accumulate. A first signing uses that round’s opportunity. [Keep the current supplier or try for the other](docs/switch-choice-0.jpg) at the first stop. A missed run leaves your old deal in place. A successful switch changes the route and rate for future trains. Only the first signing pays four supplies. All deals [follow the supplier’s growth](docs/switch-triple.jpg) and end at work nine.
 
 Run `godot --headless -s tests/supply_contract.gd -- --integration` to check both suppliers across all 192 building histories, earlier saves, switching, missed tasks and rerouting at the junction.

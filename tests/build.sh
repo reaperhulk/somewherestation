@@ -31,6 +31,7 @@ run_suite pilot_run "Pilot run" -- --integration
 run_suite early_services "Early services" -- --integration
 run_suite home_contract "Home contract" -- --integration
 run_suite supply_contract "Supply contract" -- --integration
+run_suite supplier_car "Supplier car" -- --integration
 run_suite supply_plan "Supply plan" -- --integration
 run_suite works_plan "Works plan" -- --integration
 run_suite express_forecast "Express forecast" -- --integration

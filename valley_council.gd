@@ -159,6 +159,11 @@ func visit_mask(line: int,early := false) -> int:
 	if early and home==2 and line==4: return MASK[line]
 	return MASK[line] if line<3 else troupe.road.credit(self,line)
 
+func contracted_supplier(line: int) -> int:
+	if not contract or built.size()>=9: return -1
+	var town := Contract.supplier(self)
+	return town if line==Contract.line_for(town) else -1
+
 func yield_for(line: int,early := false) -> Array:
 	var cargo := letters.bonus(line-3) if line>=3 else [0,0,0]
 	if home==1 and market.trees and line in [3,5]:
@@ -169,8 +174,8 @@ func yield_for(line: int,early := false) -> Array:
 	if line>=3:
 		var links := orders.bonus(self,line)
 		for i in 3: cargo[i] += links[i]
-	if contract and built.size()<9 and line==Contract.line_for(Contract.supplier(self)):
-		var source := Contract.supplier(self)
+	var source := contracted_supplier(line)
+	if source>=0:
 		cargo[source] += Contract.rate(self,source)
 	var mask: int = MASK[line]
 	var single := line<3

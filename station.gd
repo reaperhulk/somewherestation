@@ -1181,7 +1181,7 @@ func market_exchange():
 	add_child(market_car)
 	market_car.show()
 
-func stage_transfer(town: int,extra := []):
+func stage_transfer(town: int,extra := [],supplier := -1):
 	var amount: int = service.council.built.count(service.council.yard.host)
 	var source := "Yard"
 	if extra:
@@ -1191,13 +1191,23 @@ func stage_transfer(town: int,extra := []):
 			town = 2 if owner==2 else extra.find(extra.max())
 			amount = 0
 		else: source = "Yard"
+	var units := 0
+	if supplier>=0:
+		var c = service.council
+		units = c.Contract.rate(c,supplier)
+		extra = extra.duplicate() if extra else [0,0,0]
+		extra[supplier] += units
+		if town<0:
+			town = supplier
+			amount = 0
+			source = c.NAMES[town]
 	if transfer_car:
-		if not extra and transfer_car.source=="Yard" and transfer_car.origin==town and transfer_car.count==amount and transfer_car.manifest[town]==amount: return
+		if not extra and transfer_car.supplier<0 and transfer_car.source=="Yard" and transfer_car.origin==town and transfer_car.count==amount and transfer_car.manifest[town]==amount: return
 		transfer_car.free()
 		transfer_car = null
 	if town<0: return
 	transfer_car = TransferCar.new()
-	transfer_car.build(town,amount,extra,source)
+	transfer_car.build(town,amount,extra,source,supplier,units)
 	add_child(transfer_car)
 	# The inspector can open in the same frame as a delivery or restore.
 	transfer_car.place(path,PARKED-CAR_OFFSETS[3],0.,cars[3].transform)
@@ -1245,8 +1255,9 @@ func act(i):
 			last_journey = -1.
 		# Only the service that collected a waiting load changes its origin.
 		# Test the actual dispatch, since the points can override the booking.
-		if transfer_car or staged>=0 or service.council.workshop_load:
-			stage_transfer(staged if staged!=service.council.yard.origin else -1,service.council.workshop_load)
+		var supplier: int = service.council.contracted_supplier(service.council.LINES.find(service.register.entries[0].train))
+		if transfer_car or staged>=0 or service.council.workshop_load or supplier>=0:
+			stage_transfer(staged if staged!=service.council.yard.origin else -1,service.council.workshop_load,supplier)
 		if transfer>=0 and service.register.entries[0].train==service.council.LINES[water.line(service.council,transfer)]:
 			var after: Array = water.rail(before,transfer) if irrigation else water.step(before,transfer)
 			var amount: int = before[(transfer%16)/4]-after[(transfer%16)/4]

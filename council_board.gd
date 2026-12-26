@@ -264,8 +264,9 @@ func line_button(ui,row,line: int):
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.custom_minimum_size.x = 243
 	b.tooltip_text = cargo(ui.s,line)
-	if c.contract and c.built.size()<9 and line==c.Contract.line_for(c.Contract.supplier(c)):
+	if c.contracted_supplier(line)>=0:
 		b.tooltip_text += "\nContract    "+preload("res://home_contract.gd").reward(c)
+		b.tooltip_text += "\nW    Inspect the load aboard. Brake earlier with a heavy car."
 		b.text = b.text.replace(c.NAMES[line],c.NAMES[line]+"  ✓")
 	var transfer: String = c.plans.tip(c,line)
 	if c.yard.collects(c,line): b.tooltip_text += "\nCollect the wagon from "+c.NAMES[c.yard.origin]

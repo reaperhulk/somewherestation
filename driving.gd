@@ -406,6 +406,9 @@ func launch():
 	if game.tail_car():
 		add_key("W    "+wagon_title(),toggle_wagon)
 		wagon_button = buttons.get_child(-1)
+		var freight = game.transfer_car
+		if freight and freight.supplier>=0:
+			wagon_button.tooltip_text = s.council.NAMES[freight.supplier]+" ×%d    /    "%freight.units+wagon_title()+"    •    Final gold +1 "+freight.SINGLE[freight.origin]
 	add_key("Esc    Crew takes over",delegate,game.desk.INK)
 	if clerk_trip: add_key("K    Clerk",visit_clerk,game.desk.RED)
 	if s.council.tour.aboard:
@@ -1103,7 +1106,10 @@ func instruments():
 			label.text = "Ice cream cart    /    "+ingredient+"    •    ↑ Power or → Coast in green"
 		report.text = ("%d%%   ✓    •    " if score>=55 else "%d%%   Goal 55%%    •    ")%score+report.text
 	if game.transfer_car and watching_wagon and aim>4. and (speed>0. or lever==Lever.POWER):
-		label.text = wagon_title()+"    •    Final stop on gold earns +1 "+game.transfer_car.SINGLE[game.transfer_car.origin]
+		var car = game.transfer_car
+		label.text = wagon_title()+"    •    Final stop on gold earns +1 "+car.SINGLE[car.origin]
+		if car.supplier>=0:
+			label.text = wagon_button.tooltip_text
 	if direct>=0 and aim>3. and (not dairy or dairy.hits>=dairy.NEED):
 		var venue: String = game.service.fair.VENUES[direct]
 		if game.water_wagon:

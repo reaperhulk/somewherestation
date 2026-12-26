@@ -4,6 +4,8 @@ const SINGLE := ["iron","food","hand"]
 const UNITS := ["iron","food","hands"]
 const MASS := [.033,.021,.014]
 var origin := -1
+var supplier := -1
+var units := 0
 var manifest := [0,0,0]
 var slots := []
 var source := "Yard"
@@ -44,7 +46,9 @@ static func bays(loads: Array) -> Array:
 		for j in used[i]: result.append(i)
 	return result
 
-func build(town: int,amount: int,extra := [],label := "Yard"):
+func build(town: int,amount: int,extra := [],label := "Yard",partner := -1,quantity := 0):
+	supplier = partner
+	units = quantity
 	origin = town
 	source = label
 	if extra: manifest = extra.duplicate()
@@ -54,6 +58,7 @@ func build(town: int,amount: int,extra := [],label := "Yard"):
 	deck(LIVERY[town])
 	brake_wheel()
 	var frame: Array = groups[0].duplicate()
+	if supplier>=0: supplier_plate()
 	for i in slots.size():
 		var p := Vector3(-.214+(i-(slots.size()-1)*.5)*.418,.87,0)
 		places.append(p)
@@ -125,6 +130,20 @@ func select_detail(depth: float,pixels: float):
 		reduced = true
 	else:
 		super.select_detail(depth,pixels)
+
+# The board bridges the two side rails between the middle stakes.
+# Batch with the load so the lettering-scale detail drops at a distance.
+func supplier_plate():
+	for side in [-1,1]:
+		var p := Vector3(-.185,1.037,side*.503)
+		part(p,Vector3(.82,.274,.028),BRASS)
+		part(p+Vector3(0,0,side*.018),Vector3(.79,.244,.012),LIVERY[supplier])
+		for i in units:
+			var mark := p+Vector3(.206*(i-(units-1)*.5),0,.030*side)
+			part(mark,Vector3(.129,.129,.014),"ffe3a1",Vector3(0,0,PI/4))
+			part(mark+Vector3(0,0,.009*side),Vector3(.057,.057,.008),LIVERY[supplier],Vector3(0,0,PI/4))
+		for x in [-.357,.357]:
+			part(p+Vector3(x,0,.03*side),Vector3(.028,.028,.014),BRASS)
 
 func billet(p: Vector3):
 	# Paired iron sections strapped to oak sleepers.
