@@ -1668,7 +1668,20 @@ Each delivery leaves a permanent change in town. Open [Winter freight](docs/wint
 
 Watch the [Cottonwood cars before winding](docs/tin-before.jpg), [during the first exchange](docs/tin-trade.jpg) and [after all three pairs cross](docs/tin-1.jpg). Home gets three, two, one. [Red Bluff](docs/tin-0.jpg) keeps the original order. [Silver Bend](docs/tin-2.jpg) sends two, three, one. This demonstration leaves the real yard and workshop turn alone.
 
-Run `godot --headless -s tests/reunion_box.gd -- --integration` to check winding, rewinding and returning to the station. Use `godot --resolution 1280x720 -s tests/reunion_box.gd -- --integration --pictures` to inspect final wagon positions on the renderer. The 128 parts use two mesh batches with no shadow casters. Only the moving pair needs transform updates within each step. Putting the case away releases the model.
+**P** opens [seven switching puzzles](docs/tin-first.jpg). Return the crew town’s ivory-striped cars to the upper rail and home’s cars to the lower one. Sort each row from one to three diamonds, left to right. Each action counts as one move.
+
+| Key | Action |
+| --- | --- |
+| **1** | Move the top row one place left. Its first wagon wraps to the end. |
+| **2** | Move the bottom row one place right. Its last wagon wraps to the front. |
+| **3** | Trade the first bottom wagon with the first top wagon at Red Bluff, the third at Cottonwood or the second at Silver Bend. |
+| **4** | Exchange all three pairs the way the town’s winter crew does. |
+
+Use **Z** to undo and **R** to start that case again. **H** shows [one move on a shortest route](docs/tin-hint.jpg) from the current position. **N** cycles to the next case, discarding unfinished moves on this one. **P** returns to the demonstration. Reopen the puzzles to resume the current case, even after quitting the game.
+
+Each solved case earns a silver diamond on the frame. Match the fewest possible moves to [turn it gold](docs/tin-gold.jpg). Your best result survives replays. The final arrangement takes ten moves at Red Bluff, eleven at Cottonwood and nine at Silver Bend.
+
+Run `godot --headless -s tests/reunion_box.gd -- --integration` to check winding, rewinding and returning to the station. Use `godot --resolution 1280x720 -s tests/reunion_box.gd -- --integration --pictures` to inspect final wagon positions on the renderer. The 138 parts use two mesh batches with no shadow casters. Only moving cars need transform updates. Putting the case away releases the model.
 
 
 The trim records which crew you assigned, even if you finished the delivery without using their workshop move. Red Bluff paints it rust red, Cottonwood green and Silver Bend blue. A round without a signature uses dark wood. A town with no workplaces can still receive its delivery. The gift stands on its own without granting a free workplace.

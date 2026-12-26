@@ -12,6 +12,7 @@ const LETTERS := [
 	"Inés fills the school pantry. There’s enough flour to bake for every section crew until spring.",
 	"Mr. Bell saves three seats in the front row. Tonight’s tickets buy coal for the clinic."
 ]
+var tin := preload("res://tin_puzzles.gd").new()
 var trials := preload("res://express_trials.gd").new()
 var supplied := []
 var preferred := []

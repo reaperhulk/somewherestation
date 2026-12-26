@@ -2248,6 +2248,9 @@ func _unhandled_input(event):
 			return
 		if not edit_move or desk.page!="yard" or projection or special or darkroom.visible:
 			return
+	if reunion_box and event is InputEventKey and not event.alt_pressed and reunion_box.handles(event.keycode):
+		if event.pressed and not event.echo: reunion_box.choose(event.keycode)
+		return
 	if event is InputEventKey and event.keycode==KEY_D and event.pressed and not event.echo and not event.alt_pressed and service.council.dispatcher.next_button:
 		service.council.dispatcher.toggle_drive()
 		return

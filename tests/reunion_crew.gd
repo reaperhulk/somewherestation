@@ -110,6 +110,17 @@ func run():
 	case_key(KEY_ENTER)
 	assert(s.day==day and w.job<0 and w.supplied==[1])
 	ui.close()
+	w.tin.prepare(w.PAIRING[1])
+	for i in 3: w.tin.play(0)
+	var progress = reload_game(s).council.winter.tin
+	assert(progress.moves==[0,0,0] and progress.board==w.tin.board)
+	while w.tin.board!=w.tin.GOAL: w.tin.play(w.tin.hints[w.tin.board])
+	assert(reload_game(s).council.winter.tin.mark(0)==1)
+	w.tin.moves = []
+	w.tin.board = w.tin.starts[0]
+	while w.tin.board!=w.tin.GOAL: w.tin.play(w.tin.hints[w.tin.board])
+	var souvenir = reload_game(s).council.winter.tin
+	assert(souvenir.mark(0)==2 and souvenir.board==w.tin.GOAL)
 	assert(w.begin(c,0))
 	var target: Array = w.step(w.goal,4)
 	w.tracks = w.crew_order(1,w.REUNION,target)
