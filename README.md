@@ -362,7 +362,9 @@ Click four squares in any order, or move with the arrow keys and press **Space**
 
 **Esc** saves completed pieces and returns to the shift. Detours keep the load. **D** drives the delivery train immediately. An unfinished deck carries the normal cargo. A full deck sends the [extra iron](docs/wagon-packed-0.jpg) or [extra hands](docs/wagon-packed-1.jpg) on the same [physical wagon](docs/wagon-extra-1.jpg), including their effect on braking. Building the next work closes the shift.
 
-Run `godot --headless -s tests/wagon_deck.gd -- --integration` to verify both rewards across all 84 layouts, partial saves, detours, keyboard and mouse input, delivery manifests and train weight.
+Press **W** while driving to see your [finished pattern](docs/wagon-extra-0.jpg) in enamel on both sides of the car. A [peddler sharing the wagon](docs/wagon-trader.jpg) hangs the trade arrow above it. **Brake on gold at the final stop** for one more unit of the starred supply alongside the usual smooth-stop reward. The crew can take over without losing the two supplies you earned by packing.
+
+Run `godot --headless -s tests/wagon_deck.gd -- --integration` to verify both rewards across all 84 layouts, partial saves, detours, keyboard and mouse input, delivery manifests, train weight and the final stop bonus. The two signs share the wagon’s existing draw calls. Zooming out removes the 816 triangles of the enamel pattern along with the other small details.
 
 
 To reproduce the wagon check on Linux with a display, run `godot --audio-driver Dummy --resolution 1280x720 -s tests/shift_car.gd -- --integration --pictures`. The guild and co-op signs add 288 and 768 triangles respectively to the existing close-up batch. Neither adds triangles to the distant model. On Linux software Vulkan the mixed wagon used 8,256 triangles up close and 2,410 at distance. At the same distant camera position, switching from the intermediate to the distant model saved 2,774 visible and 1,712 shadow primitives on each of Eco, Balanced and Ultra. Scene draws stayed at 73 visible and 36 shadow. These are geometry counts. Apple Silicon frame rates remain unmeasured.

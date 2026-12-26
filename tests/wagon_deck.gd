@@ -143,11 +143,63 @@ func run():
 		for tick in 260:
 			if cab.metres>6.: break
 			game._process(.033)
+		var car = game.transfer_car
+		assert(car.star_supply==t and car.gold_load() in cab.wagon_button.tooltip_text)
+		var plain = preload("res://transfer_car.gd").new()
+		plain.build(car.origin,0,car.manifest,car.source,-1,0,car.founders)
+		assert(plain.get_child_count()==car.get_child_count())
+		car.select_detail(5.,1000.)
+		assert(triangles(car)-triangles(plain)==68*12)
+		car.select_detail(45.,1000.)
+		plain.select_detail(45.,1000.)
+		assert(triangles(car)==triangles(plain))
+		plain.free()
+		car.select_detail(5.,1000.)
 		await capture("wagon-extra-%d"%side)
-		case_key(KEY_ESCAPE)
+		if side:
+			case_key(KEY_ESCAPE)
+		else:
+			gain[t] += 1
+			gain[car.origin] += 1
+			for tick in 3800:
+				if not game.driver: break
+				if cab.booking.paused: case_key(KEY_ESCAPE)
+				elif cab.waiting<=0. and cab.lever!=2 and cab.target-cab.metres-cab.speed*cab.speed/(2.*cab.resistance)<=.23: case_key(KEY_SPACE)
+				game._process(1./30.)
 		home()
+		for j in 3: assert(c.stock[j]==stock[j]+gain[j])
+		assert(reload_game(s).council.stock==c.stock)
 		assert("Packed deck" in str(s.register.entries[0].notes))
 		assert(not reload_game(s).council.shift.deck.moves)
+	# The peddler also rides this through train, sharing the left sign bay.
+	c.built = [0,0,1,0,0]
+	c.shift.clear()
+	c.shift.ticket = 0
+	c.stock = [4,4,4]
+	dispatch(s,c.shift.next(c))
+	var plan = c.shift.deck
+	plan.setup(c)
+	for m in plan.solve(1).slice(0,5): assert(plan.place(m))
+	assert(plan.reward()==1)
+	game.refresh()
+	ui.open("council")
+	case_key(KEY_J)
+	case_key(KEY_1)
+	var driver = game.driver
+	assert(driver)
+	for tick in 300:
+		if not driver.junction: break
+		game._process(.05)
+	var shared = game.transfer_car
+	assert(shared.trade==1 and shared.star_supply==1 and shared.origin==2 and shared.gold_load()=="+1 hand +1 food")
+	assert(shared.get_child_count()<=4)
+	case_key(KEY_W)
+	for tick in 260:
+		if driver.metres>6.: break
+		game._process(.033)
+	await capture("wagon-trader")
+	case_key(KEY_ESCAPE)
+	home()
 	DirAccess.remove_absolute(slot)
 	game.free()
 	print("Wagon deck tests passed")

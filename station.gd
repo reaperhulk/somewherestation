@@ -1232,7 +1232,7 @@ func stage_transfer(town: int,extra := [],supplier := -1,founders := false,trade
 	if town<0: return
 	transfer_car = TransferCar.new()
 	transfer_car.trade = trade
-	transfer_car.build(town,amount,extra,source,supplier,units,partners)
+	transfer_car.build(town,amount,extra,source,supplier,units,partners,service.council.shift.deck if founders else null)
 	add_child(transfer_car)
 	# The inspector can open in the same frame as a delivery or restore.
 	transfer_car.place(path,PARKED-CAR_OFFSETS[3],0.,cars[3].transform)

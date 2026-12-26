@@ -7,6 +7,7 @@ var trade := -1
 var origin := -1
 var supplier := -1
 var founders := []
+var star_supply := -1
 var units := 0
 var manifest := [0,0,0]
 var slots := []
@@ -48,7 +49,7 @@ static func bays(loads: Array) -> Array:
 		for j in used[i]: result.append(i)
 	return result
 
-func build(town: int,amount: int,extra := [],label := "Yard",partner := -1,quantity := 0,partners := []):
+func build(town: int,amount: int,extra := [],label := "Yard",partner := -1,quantity := 0,partners := [],plan = null):
 	founders = partners
 	supplier = partner
 	units = quantity
@@ -63,6 +64,7 @@ func build(town: int,amount: int,extra := [],label := "Yard",partner := -1,quant
 	var frame: Array = groups[0].duplicate()
 	if supplier>=0: supplier_plate()
 	if founders: shift_plate()
+	if plan and plan.reward()>=0: packing_plate(plan)
 	if trade>=0: trade_plate()
 	for i in slots.size():
 		var p := Vector3(-.214+(i-(slots.size()-1)*.5)*.418,.87,0)
@@ -144,6 +146,11 @@ func trade_plate():
 	for side in [-1,1]:
 		var p := Vector3(-1.112,1.054,.503*side)
 		var out: Vector3 = Vector3.BACK*side
+		# Peddlers can share a through train with a guild delivery.
+		if star_supply>=0:
+			p.y = 1.454
+			for x in [-.224,.224]:
+				part(Vector3(p.x+x,1.307,p.z),Vector3(.036,.076,.024),WOOD)
 		part(p,Vector3(.62,.277,.028),BRASS)
 		for j in 2:
 			var town := trade/3 if j==0 else trade%3
@@ -194,6 +201,38 @@ func shift_plate():
 					var center := p+Vector3(.068*sign_x,0,(.037+(.005 if k<6 else -.005)*sign_x)*side)
 					var offset := Vector3(.086,0,0).rotated(Vector3.BACK,angle)
 					part(center+offset,Vector3(.024,.05,.007),"ffe6a0" if half==0 else "fffcda",Vector3(0,0,angle))
+
+# Read left to right on either side of the train. The dark gaps outline
+# each separate piece, even when neighboring loads share a livery.
+func packing_plate(plan):
+	star_supply = plan.reward()
+	for side in [-1,1]:
+		var p := Vector3(-1.11,1.074,.508*side)
+		var out := Vector3(0,0,side)
+		part(p,Vector3(.616,.424,.035),BRASS)
+		part(p+out*.021,Vector3(.59,.398,.011),"251c18")
+		for m in plan.moves:
+			var paint: String = plan.PAINT[plan.owner(m)]
+			for i in 24:
+				if not m&(1<<i): continue
+				var cell := p+Vector3((i%6-2.5)*side,1.5-i/6,0)*.095+out*.032
+				var right := .016 if i%6<5 and m&(2<<i) else 0.
+				var down := .016 if m&(64<<i) else 0.
+				part(cell+Vector3(right*side,-down,0)*.5,Vector3(.079+right,.079+down,.012),paint)
+				if plan.star&(1<<i):
+					for k in 4:
+						part(cell+out*(.009+k*.004),Vector3(.022,.089,.005),"fff0a4",Vector3(0,0,k*PI/4))
+		for i in 24:
+			if plan.floor_mask&(1<<i): continue
+			var blank := p+Vector3((i%6-2.5)*side,1.5-i/6,0)*.095+out*.032
+			for angle in [-.785,.785]:
+				part(blank,Vector3(.015,.09,.01),BRASS,Vector3(0,0,angle))
+
+func gold_load() -> String:
+	if star_supply==origin: return "+2 "+UNITS[origin]
+	var cargo: String = "+1 "+SINGLE[origin]
+	if star_supply>=0: cargo += " +1 "+SINGLE[star_supply]
+	return cargo
 
 func billet(p: Vector3):
 	# Paired iron sections strapped to oak sleepers.

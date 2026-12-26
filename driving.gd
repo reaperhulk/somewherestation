@@ -418,11 +418,11 @@ func launch():
 		wagon_button = buttons.get_child(-1)
 		var freight = game.transfer_car
 		if freight and freight.supplier>=0:
-			wagon_button.tooltip_text = s.council.NAMES[freight.supplier]+" ×%d    /    "%freight.units+wagon_title()+"    •    Final gold +1 "+freight.SINGLE[freight.origin]
+			wagon_button.tooltip_text = s.council.NAMES[freight.supplier]+" ×%d    /    "%freight.units+wagon_title()+"    •    Final gold "+freight.gold_load()
 		if freight and freight.founders:
 			var agreement: String = freight.shift_name()
 			if freight.supplier>=0: agreement += " + contract"
-			wagon_button.tooltip_text = agreement+"    /    "+freight.title()+"    •    Final gold +1 "+freight.SINGLE[freight.origin]
+			wagon_button.tooltip_text = agreement+"    /    "+freight.title()+"    •    Final gold "+freight.gold_load()
 	add_key("Esc    Crew takes over",delegate,game.desk.INK)
 	if clerk_trip: add_key("K    Clerk",visit_clerk,game.desk.RED)
 	if s.council.tour.aboard:
@@ -1006,7 +1006,9 @@ func advance(delta: float) -> float:
 			if game.transfer_car and (second_leg or selected!=2):
 				var supply: int = game.transfer_car.origin
 				s.council.stock[supply] += 1
-				s.register.entries[0].notes.append(game.transfer_car.source+" delivery    •    Smooth stop    +1 "+game.transfer_car.SINGLE[supply])
+				var packed: int = game.transfer_car.star_supply
+				if packed>=0: s.council.stock[packed] += 1
+				s.register.entries[0].notes.append(game.transfer_car.source+" delivery    •    Smooth stop    "+game.transfer_car.gold_load())
 			charges["Smooth stop"] = charges.get("Smooth stop",0)+tip
 			s.funds += tip
 			game.store_progress()
@@ -1029,7 +1031,7 @@ func advance(delta: float) -> float:
 		if second_leg and booking.kind>=0 and not bonus: game.stop_report = "Extra booking waiting    •    Retry on this line"
 		if precise and winter_pair and (winter_first or winter_crew): game.stop_report = shunt_result()
 		if precise and game.market_car: game.stop_report += "    •    Market freight +$%d"%game.market_car.reward
-		if precise and game.transfer_car: game.stop_report += "    •    "+game.transfer_car.source+" +1 "+game.transfer_car.SINGLE[game.transfer_car.origin]
+		if precise and game.transfer_car: game.stop_report += "    •    "+game.transfer_car.source+" "+game.transfer_car.gold_load()
 		if precise and game.water_wagon: game.stop_report += "    •    Water +$%d"%game.water_wagon.count
 		game.desk.instruction.text = game.stop_report
 		return end
@@ -1112,6 +1114,7 @@ func instruments():
 		if crew>=0: label.text = game.service.council.ditch.night.TOOLS[crew]+"    •    "+label.text
 	if game.transfer_car and aim>4. and (speed>0. or lever==Lever.POWER):
 		var reward := "    •    Gold earns +1" if second_leg or selected!=2 else "    •    Gold at the last stop earns +1"
+		if game.transfer_car.star_supply>=0: reward = "    •    Final gold "+game.transfer_car.gold_load()
 		label.text = destination+"    /    "+wagon_title()+reward
 	if game.market_car and aim>4. and (speed>0. or lever==Lever.POWER):
 		var car = game.market_car

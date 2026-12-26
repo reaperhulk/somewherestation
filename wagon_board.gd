@@ -50,7 +50,7 @@ func refresh():
 	var incoming: Array = c.yield_for(line)
 	for i in 3: shortfall[i] = maxi(0,shortfall[i]-incoming[i])
 	status.text = message if message else "Click a square or use arrows and Space. Crossed boards are occupied."
-	if t>=0: status.text = "Deck full    •    +2 "+c.GOODS[t]+" on delivery. Undo to change the load."
+	if t>=0: status.text = "Deck full    •    +2 "+c.GOODS[t]+" on delivery, +1 more on final gold."
 	drive.text = "D    "+("Deliver" if t>=0 else "Skip packing")+"    /    "+c.NAMES[line]+"    •    +"+c.quantities(c.yield_for(line))
 	queue_redraw()
 
