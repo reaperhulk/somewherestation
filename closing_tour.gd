@@ -42,6 +42,10 @@ var legacy := false
 # Orders are fulfilled in sequence. Later deliveries cannot move booked trains.
 var linked := [0,0,0]
 var aboard := []
+# Bit 0 is the Limited, 1 Canyon Mail, 2 the Flyer. Keep links even
+# when a faster record later replaces the journey that earned one.
+var post := 0
+
 var queues := [[],[]]
 var cursor := [0,0]
 var runs := []
@@ -56,6 +60,39 @@ var costs := {}
 var junction := []
 var tickets := 0
 var pilots := {}
+
+func connection(at: Array,line: int) -> int:
+	if next(at,0)!=line or not carries(at,1,line): return 0
+	var a: int = queues[0][at[0]][1]
+	var b: int = queues[1][at[1]][1]
+	return 0 if a==b else 1<<(a+b-1)
+
+# Least total departures subject to opening one more mail route.
+# The unearned mask is fixed until the first successful connection.
+func mail_hint(at: Array,known: int,cache: Dictionary) -> Array:
+	if known==7 or at[0]==9 or at[1]==9: return []
+	if cache.has(at): return cache[at]
+	var best := []
+	for line in options(at):
+		var after := advance(at,line)
+		var link := connection(at,line)&~known
+		var cost := 1
+		if link:
+			cost += remaining(after)
+		else:
+			var later := mail_hint(after,known,cache)
+			if not later: continue
+			cost += later[0]
+			link = later[2]
+		if not best or cost<best[0]: best = [cost,line,link]
+	cache[at] = best
+	return best
+
+func post_names(mask: int) -> String:
+	var names := []
+	for i in 3:
+		if mask&(1<<i): names.append(ABBR[3+i])
+	return ", ".join(names)
 
 func prepare(c):
 	if queues[0] or c.built.size()!=9: return
@@ -220,12 +257,15 @@ func arrive(c,line: int) -> bool:
 	if plan:
 		if plan.front()==line: plan.pop_front()
 		else: plan.clear()
+	var earned := connection(cursor,line)&~post
+	post |= earned
 	c.report = cargo(line)+" arrived"
 	cursor = advance(cursor,line)
 	runs.append(line)
 	if cursor==[9,9]:
 		remember()
 		c.report = (title(c) if charter else c.ENDINGS[c.home])+"    •    "+str(18-runs.size())+" shared trains"
+	if earned: c.report += "    •    Two-way mail on "+post_names(earned)
 	return true
 
 func pause_charter():

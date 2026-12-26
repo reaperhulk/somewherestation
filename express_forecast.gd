@@ -18,6 +18,7 @@ func open(ui):
 	if not draft and (ui.page!="winter" or c.winter.job>=0 or c.winter.supplied.size()>=2): return
 	var planner = ui.chapter.board.planner
 	trial = c.get_script().new()
+	trial.tour.post = c.tour.post
 	trial.home = planner.base if draft else c.home
 	trial.built = (planner.draft if draft else c.built).duplicate()
 	var spring: int = c.outings.sponsor if c.outings.sponsor>=0 else c.outings.host
@@ -39,6 +40,7 @@ func compare(c):
 		trial.winter.supplied = pair+[3-pair[0]-pair[1]]
 		var mail := []
 		trial.mail.delivered = [towns[2]]
+		trial.mail.networks[towns[2]] = trial.tour.post
 		for town in 3:
 			trial.mail.prepare(trial,town)
 			mail.append(trial.mail.target)
@@ -116,7 +118,7 @@ func page(ui):
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.disabled = fixed[i]
 		b.name = "Role"+str(i)
-	ui.copy("Try different towns above. The host and meter open mail routes from the depot. The office stamps passing mail. These previews leave your choices open.")
+	ui.copy("Tour mail already runs both ways on "+trial.tour.post_names(trial.tour.post)+". Try an express on a different route." if trial.tour.post else "Try different towns above. The host and meter open mail routes from the depot. The office stamps passing mail. These previews leave your choices open.")
 	if selected<0:
 		var mail_counts := []
 		var coach_counts := []

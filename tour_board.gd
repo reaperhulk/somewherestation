@@ -15,6 +15,7 @@ var c
 var t
 var at := []
 var numbers := [[],[]]
+var future := 0
 var status: Label
 var advice: Button
 var crew: Button
@@ -34,6 +35,8 @@ func setup(desk):
 	advice = ui.button(tools,"Ask the dispatcher",suggest,ui.INK)
 	advice.name = "Advice"
 	advice.size_flags_horizontal = SIZE_EXPAND_FILL
+	var mail = ui.button(tools,"L   Mail hint",key.bind(KEY_L),ui.INK)
+	mail.tooltip_text = "Find the shortest finish that adds a two-way autumn mail route. Repeat after each ticket."
 	ui.button(tools,"Z   Undo",key.bind(KEY_Z),ui.GREEN)
 	ui.button(tools,"X   Clear",key.bind(KEY_X),ui.GREEN)
 	crew = ui.button(tools,"C    Crew 3×",key.bind(KEY_C),ui.RED)
@@ -48,20 +51,28 @@ func refresh():
 	for row in numbers:
 		row.resize(9)
 		row.fill(0)
+	future = t.post
 	for step in t.plan.size():
 		var line: int = t.plan[step]
+		future |= t.connection(at,line)
 		for row in 2:
 			if t.carries(at,row,line): numbers[row][at[row]] = step+1
 		at = t.advance(at,line)
 	var total: int = t.runs.size()+t.plan.size()+t.remaining(at)
 	var shared: int = at[0]+at[1]-t.cursor[0]-t.cursor[1]-t.plan.size()
-	status.text = "%d planned    •    %d shared in plan    •    Best finish with this plan    %d trains  /  +$%d"%[t.plan.size(),shared,total,18-total]
-	if t.tickets and at!=[9,9]: status.text += "    •    Yard tickets left    %d"%t.left(at)
+	status.text = "%d planned  •  %d shared  •  Best %d trains / +$%d"%[t.plan.size(),shared,total,18-total]
+	if t.tickets and at!=[9,9]: status.text += "  •  Yard %d"%t.left(at)
+	if future:
+		status.text += "  •  Mail ↔ "+t.post_names(future)+(" *" if future!=t.post else "")
+	else: status.text += "  •  Pair different towns for two-way mail"
+	status.tooltip_text = "Pair a guest and freight from different towns to open both directions for autumn mail. * includes planned links. Permanent links: "+(t.post_names(t.post) if t.post else "none")
 	crew.disabled = at!=[9,9]
-	advice.text = "Ask the dispatcher" if crew.disabled else "Plan ready    /    Drive below or send the crew"
+	advice.text = "Ask the dispatcher" if crew.disabled else "Plan ready    /    Drive or send crew"
 	for line in drives:
 		var note: String = t.hint(line)
 		if t.plan: note = "Next in plan" if t.plan.front()==line else "Change course and clear plan"
+		var link: int = t.connection(t.cursor,line)&~t.post
+		if link: note += "  •  Mail ↔ "+t.post_names(link)
 		drives[line].text = "Drive "+c.NAMES[line]+"    /    "+t.cargo(line)+"    •    "+note
 	queue_redraw()
 
@@ -94,10 +105,18 @@ func key(code: Key):
 	elif code==KEY_Z and t.plan: edit(0,t.plan.size()-1)
 	elif code==KEY_X and t.plan: edit(0,0)
 	elif code==KEY_H: suggest()
+	elif code==KEY_L:
+		var tip: Array = t.mail_hint(at,future,{})
+		if tip:
+			var row := "1  Coach" if tip[1]==t.next(at,0) else "2  Freight"
+			var extra: int = tip[0]-t.remaining(at)
+			advice.text = row+" for "+t.post_names(tip[2])+" mail   •   "+("No extra trips" if not extra else ("+1 train" if extra==1 else "+%d trains"%extra))
+		else:
+			advice.text = "All mail lines paired" if future==7 else "No new link from here"
 	elif code==KEY_C and not crew.disabled:
 		c.dispatcher.start(ui,c.dispatcher.Duty.TOUR)
 		if not c.dispatcher.banner and ui.page=="council":
-			advice.text = "Finish your station booking before calling the crew"
+			advice.text = "Finish your station booking first"
 
 func cell(p: Vector2) -> int:
 	var col := floori((p.x-LEFT)/PITCH)

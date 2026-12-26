@@ -16,6 +16,10 @@ const DEPOT := 3
 # Low two bits hold the bag location, then six stamps, then signature count.
 const START := 3
 const END := (4<<8)|255
+# Each bag keeps the lines open on its first departure, including
+# on replays. Later tour awards cannot invalidate a gold run.
+var networks := [0,0,0]
+var links := 0
 var delivered := []
 var best := [0,0,0]
 var gold := [false,false,false]
@@ -35,8 +39,10 @@ var plan := []
 func unlocked(c) -> bool:
 	return c.water.served.size()==3 and c.outings.sponsor>=0 and c.winter.supplied.size()==3 and c.built.size()==9
 
-func prepare(c,town: int):
+func prepare(c,town: int,restoring := false):
 	job = town
+	if not restoring and town not in delivered: networks[town] = c.tour.post
+	links = networks[town]
 	planning = false
 	plan = []
 	state = START
@@ -53,8 +59,8 @@ func prepare(c,town: int):
 		for b in 4:
 			if a==b: continue
 			if a==DEPOT and b not in [c.water.served[0],c.outings.sponsor]: continue
-			if a!=DEPOT and b!=DEPOT and b!=(a+1)%3 and c.winter.supplied[2] in [a,b]: continue
 			var line: int = c.MASK.find(((1<<a)|(1<<b))&7)
+			if line>=3 and b!=(a+1)%3 and c.winter.supplied[2] in [a,b] and not links&(1<<(line-3)): continue
 			routes[a].append([b,line])
 	target = search(START)[0]
 
@@ -87,6 +93,7 @@ func search(start: int,goal := END) -> Array:
 func forecast(c,town: int) -> int:
 	var trial = get_script().new()
 	trial.delivered = [town]
+	trial.networks[town] = c.tour.post
 	var total := 0
 	for i in 3:
 		trial.prepare(c,i)
@@ -100,12 +107,19 @@ func fee(a: int,b: int) -> int:
 	return 4+2*int(gold[delivered.front()])+2*int(gold[other])
 
 func pack() -> Array:
-	return [delivered,best,job,state,runs,plan]
+	var data := [delivered,best,job,state,runs,plan]
+	if networks.max(): data.append(networks)
+	return data
 
 func restore(c,data: Variant):
-	if not unlocked(c) or not data is Array or data.size() not in [5,6]: return
+	if not unlocked(c) or not data is Array or data.size() not in [5,6,7]: return
 	if not data[0] is Array or data[0].size()>3 or not data[1] is Array or data[1].size()!=3: return
 	var check = get_script().new()
+	if data.size()==7:
+		if not data[6] is Array or data[6].size()!=3: return
+		for mask in data[6]:
+			if not mask is int or mask not in range(8) or mask&~c.tour.post: return
+		check.networks = data[6].duplicate()
 	for town in data[0]:
 		if not town is int or town not in range(3) or town in check.delivered: return
 		check.delivered.append(town)
@@ -118,19 +132,20 @@ func restore(c,data: Variant):
 		check.prepare(c,town)
 		if score<check.target: return
 		check.gold[town] = score==check.target
+	networks = check.networks
 	delivered = check.delivered
 	best = data[1].duplicate()
 	gold = check.gold
 	if not data[2] is int or data[2] not in range(3): return
 	if not data[3] is int or data[3]<START or data[3]>=END or not data[4] is int or data[4]<0: return
-	check.prepare(c,data[2])
+	check.prepare(c,data[2],true)
 	var distance: int = check.search(START,data[3])[0]
 	if distance<0 or distance>data[4]: return
-	prepare(c,data[2])
+	prepare(c,data[2],true)
 	state = data[3]
 	runs = data[4]
 	# Discard only the penciled route if it no longer fits the saved bag.
-	if data.size()==6 and data[5] is Array and data[5] and trace(data[5]):
+	if data.size()>=6 and data[5] is Array and data[5] and trace(data[5]):
 		plan = data[5].duplicate()
 		planning = true
 
@@ -251,6 +266,8 @@ func page(ui):
 		ui.heading("Autumn mail    /    %d of 3"%delivered.size())
 		ui.copy("Your first town opens a night office. Arrive there on any line to collect its local stamp on the other two jobs." if not delivered else NAMES[delivered[0]]+" stamps its local on any arrival. Replay the first job under its original rules.")
 		ui.copy("Through bookings between the office and a finished town earn $4 plus $2 per gold end. Totals show the shortest three-job route." if not delivered else "Through bookings from the office to a finished town earn $4 plus $2 per gold end.")
+		if c.tour.post and delivered.size()<3:
+			ui.label(ui.sheet,"New jobs    •    Tour crews carry mail both ways on "+c.tour.post_names(c.tour.post),16,ui.RED,true)
 		for town in 3:
 			ui.copy(REPLIES[town] if best[town] else REQUESTS[town])
 			var title: String = NAMES[town]+"    /    "+JOBS[town]
@@ -272,7 +289,7 @@ func page(ui):
 		else:
 			ui.heading(JOBS[job]+"    /    %d trains    •    Gold in %d"%[runs,target])
 			ui.copy("Follow the arrows. Ride all six lines, sign in order once per arrival and return the bag to the depot. Repeated names need separate visits.")
-			ui.label(ui.sheet,"Depot to "+NAMES[c.outings.sponsor]+(" and "+NAMES[c.water.served[0]] if c.water.served[0]!=c.outings.sponsor else " only")+"    •    Winter express both ways",16,ui.RED,true)
+			ui.label(ui.sheet,"Depot to "+NAMES[c.outings.sponsor]+(" and "+NAMES[c.water.served[0]] if c.water.served[0]!=c.outings.sponsor else " only")+"    •    Both ways    "+c.tour.post_names(links|(1<<(c.winter.supplied[0]+c.winter.supplied[1]-1))),16,ui.RED,true)
 		var chart := preload("res://mail_chart.gd").new()
 		chart.setup(ui,self,path)
 		ui.sheet.add_child(chart)

@@ -42,6 +42,7 @@ run_suite charter_tour "Charter tour" -- --integration
 run_suite tour_pilots "Tour pilots" -- --integration
 run_suite tour_crew "Tour crew" -- --integration
 run_suite tour_guests "Tour guests" -- --integration
+run_suite tour_post "Tour post" -- --integration
 run_suite charter_flags "Charter flags" -- --integration
 run_suite railway_year "Railway year" -- --integration
 run_suite transfer_yard "Transfer yard" -- --integration
