@@ -316,6 +316,16 @@ When you’re short and an offer can cover the gap, [the depot](docs/bids-depot.
 
 For example, a [hiring hall](docs/bids-jacks.jpg) needs four iron, six food and seven hands as the fourth work. Two Red Bluff works let you build it with eight iron, six food and five hands. Check the next project at the foot of the bill before you commit. Using your last iron may mean another trip to the forge.
 
+#### Pin a construction bill
+
+You can plan around a trade before you have enough supplies. In **Council → Neighbours’ offers**, select a town, agreement or exchange. Compare the **Next train** and its load as you change the offer. Press **P** to pin that bill and return to the depot. Freight suggestions, stores still needed, peddler trains and trade circuit previews follow the new price. Previously booked routes still take priority.
+
+For instance, the packing shed normally needs five iron, six food and four hands as the third work. If your first two works were in Red Bluff, the [guild’s bill](docs/pin-guild.jpg) asks for seven iron, five food and three hands. With four iron, five food and three hands in store, [one Red Bluff local](docs/pin-depot.jpg) can now finish the order. Press **1** at the depot to [review the funded bill](docs/pin-ready.jpg) before building.
+
+The pin survives a save. Reopen the offer and press **P** to remove it, or choose another offer and press **P** to replace it. **X** previews the standard price. Building or changing sites clears the pin. No supplies change hands until construction succeeds.
+
+Run `godot --headless -s tests/bid_pin.gd -- --integration` to check the previews against actual train suggestions. Starting one short of each standard supply, 7,094 of 10,176 valid offers across 192 building paths changed the first suggested train. This compares recommendations at a fixed shortage, not the total trips saved.
+
 #### Town exchanges
 
 Your [fifth and eighth works](docs/barter-plan.jpg) open exchanges. Each handles two one-for-one trades on every later bill. Red Bluff trades iron for food, Cottonwood trades food for hands and Silver Bend trades hands for iron. The council shows [the terms before you build](docs/barter-choice.jpg).

@@ -135,8 +135,9 @@ func page(ui):
 		for town in c.options():
 			var n: int = c.built.count(town)
 			var text: String = s.TOWNS[town]+"    /    "+c.name_for(town)
-			var price: String = c.quantities(c.price(town))
-			if c.goal()!=town: text = "Plan    •    "+text
+			var price: String = c.quantities(c.planned_price(town))
+			if c.bid_pin and town==c.goal(): text = "Review pinned bill    •    "+text
+			elif c.goal()!=town: text = "Plan    •    "+text
 			elif not c.missing(town).max() and s.celebrated and not c.needs_fair(s): text = (job.TITLES[town] if c.needs_job(town) else "Build")+"    •    "+text
 			else: text = "Planned    •    "+text
 			var reward: String = c.PERKS[n] if c.built.size()<8 else "Unlock "+c.ENDINGS[c.home]
@@ -153,7 +154,8 @@ func page(ui):
 			if n==1 and c.built.size()<8:
 				reward += "    •    Peddler"
 				if c.plans.stage_line(town)>=0: reward += " + 2× stage"
-			var pick: Button = ui.button(ui.sheet,text+"\n"+price+"    /    "+reward,project.bind(ui,town),ui.RED if c.goal()==town else ui.GREEN)
+			var action := bids.begin.bind(ui) if c.bid_pin and town==c.goal() else project.bind(ui,town)
+			var pick: Button = ui.button(ui.sheet,text+"\n"+price+"    /    "+reward,action,ui.RED if c.goal()==town else ui.GREEN)
 			if links: pick.tooltip_text = c.orders.JOBS[town]+"    •    Carry both bookings in Platform letters to recruit a winter crew."
 			if c.built.size() in [3,6]:
 				pick.tooltip_text = detail+"\nMidnight wire    /    "+c.midnight.RULES[town]+("\n"+pick.tooltip_text if pick.tooltip_text else "")
@@ -169,7 +171,7 @@ func page(ui):
 				if road>=0: pick.tooltip_text += "\n"+c.NAMES[road]+" receives 4 "+c.GOODS[town]+" by stage instead of 2."
 				pick.tooltip_text += "\nJ → R    Open a two-train trade circuit. Spend "+c.peddler.supply(c,town)+" for up to 2 supplies at the first stop and 3 at the second."
 			if c.peddler.waiting.max()>=0: pick.tooltip_text += "\nOpening this work ends all unfinished trade circuits."
-			pick.disabled = c.goal()==town and (c.missing(town).max()>0 or not s.celebrated or c.needs_fair(s))
+			pick.disabled = not c.bid_pin and c.goal()==town and (c.missing(town).max()>0 or not s.celebrated or c.needs_fair(s))
 		if Early.active(s): Early.board(ui)
 		elif not s.celebrated: ui.copy("Ride the first night train to open construction.")
 		else:
@@ -193,7 +195,8 @@ func page(ui):
 		if c.built.size()<9:
 			var who: int = bids.offer(c,c.goal())
 			var offer := "Neighbours’ offers"
-			if who>=0: offer += "    •    Ready with "+bids.name_of(c,who)
+			if c.bid_pin: offer += "    •    Pinned ×%d"%c.bid_pin[3]
+			elif who>=0: offer += "    •    Ready with "+bids.name_of(c,who)
 			ui.button(ledger,offer,bids.begin.bind(ui),ui.RED if who>=0 else ui.GREEN)
 	if c.Contract.available(s):
 		var back := HBoxContainer.new()
@@ -501,7 +504,7 @@ func sync(ui):
 						tip = "★ Clock in "+c.NAMES[c.plans.target]+"    •    %d left"%pinned.size()
 				captions.append("Drive "+c.NAMES[line]+"    /    "+gain+"\n"+cargo(s,line)+"\n"+tip)
 			# Keep a train available, but offer the funded work before another haul.
-			if ready(c,s) and not c.market.plan and not c.troupe.road.plan:
+			if not c.bid_pin and ready(c,s) and not c.market.plan and not c.troupe.road.plan:
 				var town: int = c.goal()
 				var task: String = job.TITLES[town] if c.needs_job(town) else "Review construction"
 				h.keys = [-4,h.keys.front()]
@@ -517,7 +520,7 @@ func sync(ui):
 			elif not s.fair.opened and s.fair.ready(): h.build_now.text = "Open the valley fair"
 			elif c.needs_fair(s): h.build_now.text = "Valley fair    /    %d of 6 guests"%(s.fair.guests[0]+s.fair.guests[1]+s.fair.guests[2])
 			elif c.built.size()<9:
-				h.build_now.text = "%d / 9    •    %s    /    %s"%[c.built.size(),c.name_for(c.goal()),c.quantities(c.missing(c.goal()))]
+				h.build_now.text = ("Pinned    •    " if c.bid_pin else "")+"%d / 9    •    %s    /    %s"%[c.built.size(),c.name_for(c.goal()),c.quantities(c.missing(c.goal()))]
 			elif not c.tour.legacy:
 				ui.left.text = "Guests %d/9    •    Loads %d/9"%c.tour.cursor.slice(0,2)
 				h.build_now.text = "Tour timetable"

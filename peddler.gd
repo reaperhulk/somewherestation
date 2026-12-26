@@ -210,7 +210,7 @@ func page(ui):
 		var line: int = c.orders.corridor(c,a,b)
 		var gain: Array = c.yield_for(line)
 		gain[b] += amount(c,a)
-		var left: Array = c.price(c.goal())
+		var left: Array = c.planned_price(c.goal())
 		for j in 3: left[j] = maxi(0,left[j]-c.stock[j]-gain[j]+(2 if j==a else 0))
 		var why := reason(ui.s,key)
 		var label: String = "%d    "%(i+1)+c.NAMES[a]+" → "+c.NAMES[b]+"    /    2 "+c.GOODS[a]+" for %d "%amount(c,a)+c.GOODS[b]
@@ -246,7 +246,7 @@ func circuit_page(ui):
 		var gain: Array = c.yield_for(line)
 		gain[b] += extra
 		var left := [0,0,0]
-		var cost: Array = c.price(c.goal())
+		var cost: Array = c.planned_price(c.goal())
 		for j in 3: left[j] = maxi(0,cost[j]-c.stock[j]-gain[j]+int(start and j==owner))
 		var why := circuit_reason(ui.s,owner,key)
 		var title: String = "%d    "%(i+1)+c.NAMES[owner]+("    →    " if start else "    /    Finish    •    "+c.NAMES[a]+" → ")+c.NAMES[b]+"    +"+supply(c,b,extra)

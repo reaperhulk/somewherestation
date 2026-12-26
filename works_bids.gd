@@ -94,6 +94,7 @@ static func need(c,cost: Array) -> Array:
 
 static func offer(c,town: int) -> int:
 	var shortage: Array = c.missing(town)
+	if c.bid_pin and c.bid_pin[1]==town: return -1 if shortage.max() else c.bid_pin[2]
 	if not shortage.max(): return -1
 	for who in [4,5]:
 		var swap := bill(c,town,who,shortage.max())
@@ -110,6 +111,11 @@ static func local_offer(c,town: int,shortage: Array) -> int:
 
 func begin(ui):
 	var c = ui.s.council
+	if c.bid_pin:
+		source = c.bid_pin[2]
+		units = c.bid_pin[3]
+		ui.open("works_bids")
+		return
 	source = offer(c,c.goal())
 	units = 1 if source==PACT else c.missing(c.goal()).max() if source>=0 else 0
 	ui.open("works_bids")
@@ -135,7 +141,20 @@ func select(ui,who: int):
 	source = who if units else -1
 	ui.open("works_bids")
 
+func pinned(c) -> bool:
+	return c.bid_pin==[c.built.size(),c.goal(),source,units]
+
+func pin(ui):
+	var c = ui.s.council
+	if source<0 and not c.bid_pin: return
+	if pinned(c) or source<0: c.bid_pin.clear()
+	else: c.pin_bill([c.built.size(),c.goal(),source,units])
+	if ui.game.store_progress(): ui.close()
+
 func key(ui,code: int):
+	if code==KEY_P:
+		pin(ui)
+		return
 	if code==KEY_ESCAPE: ui.open("council")
 	elif code==KEY_X:
 		source = -1
@@ -168,7 +187,7 @@ func page(ui):
 	var cost := bill(c,town,source,units)
 	ui.sheet.add_theme_constant_override("separation",3 if c.built.size()>=5 else 6)
 	ui.heading(c.name_for(town)+"    /    Neighbours’ offers")
-	ui.copy("Pick one offer. Repeat a town to add trades. Pay only when you build.")
+	ui.copy("Repeat a town to add trades. Pin a bill to guide supply trains until you build or change sites.")
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
 	for i in 3:
@@ -221,13 +240,18 @@ func page(ui):
 	var missing := need(c,cost)
 	var next := next_work(c,cost)
 	var note := "Still needed next    /    "+next if next else "Nothing is spent until you build."
-	if missing.max(): note = "Still needed    •    "+c.quantities(missing)
+	if missing.max():
+		var line: int = c.suggestions(s,missing).front()
+		note = "Need "+c.quantities(missing)+"    /    Next train    •    "+c.NAMES[line]+"    +"+c.quantities(c.yield_for(line))
 	elif c.needs_fair(s): note = "Open the valley fair to begin the next round."
 	ui.label(ui.sheet,note,17,ui.RED,true)
 	var tools := HBoxContainer.new()
 	ui.sheet.add_child(tools)
 	ui.button(tools,"Esc    Council",ui.open.bind("council"),ui.INK)
 	ui.button(tools,"X    Standard bill",key.bind(ui,KEY_X),ui.INK)
+	var label := "P    Unpin" if pinned(c) or source<0 else ("P    Replace pin" if c.bid_pin else "P    Pin bill")
+	if source>=0 or c.bid_pin:
+		ui.button(tools,label,pin.bind(ui),ui.GREEN)
 	var action: String = ui.chapter.board.job.TITLES[town] if c.needs_job(town) else "Build "+c.name_for(town)
 	var go: Button = ui.button(tools,action,accept.bind(ui),ui.RED)
 	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -845,6 +845,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if council.plans.road_pin>=0: data.set_value("station","road_pin",council.plans.road_pin)
 	if council.home>=0:
 		data.set_value("station","council",council.pack())
+		if council.bid_pin: data.set_value("station","bid_pin",council.bid_pin)
 		if council.built.size()==9 and council.first.seals:
 			data.set_value("station","tour_pilots",council.first.seals)
 		if council.first.active(council):
@@ -1279,6 +1280,7 @@ func try_restore(path: String) -> int:
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
 	council = preload("res://valley_council.gd").new()
 	council.restore(self,data.get_value("station","council",[]))
+	council.pin_bill(data.get_value("station","bid_pin",[]))
 	var contract = data.get_value("station","home_contract",-1)
 	council.Contract.restore(council,contract)
 	council.peddler.restore_partners(council,data.get_value("station","circuit_partners",[]))

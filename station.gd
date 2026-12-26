@@ -2649,7 +2649,7 @@ func _unhandled_input(event):
 		if desk.page=="founders_shift" and not event.alt_pressed:
 			service.council.shift.key(desk,event.keycode)
 			return
-		if desk.page=="works_bids" and not event.is_command_or_control_pressed() and not event.alt_pressed and event.keycode in [KEY_ESCAPE,KEY_X,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6]:
+		if desk.page=="works_bids" and not event.is_command_or_control_pressed() and not event.alt_pressed and event.keycode in [KEY_P,KEY_ESCAPE,KEY_X,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6]:
 			desk.chapter.board.bids.key(desk,event.keycode)
 			return
 		if desk.page=="works_plan" and not event.is_command_or_control_pressed() and not event.alt_pressed and event.keycode in [KEY_ESCAPE,KEY_Z,KEY_B,KEY_L,KEY_R,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6]:

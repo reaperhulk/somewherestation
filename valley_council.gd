@@ -98,8 +98,22 @@ func price(town: int) -> Array:
 func needs_fair(s) -> bool:
 	return built.size()>=3 and not s.fair.opened
 
+# Keep the offer, never a cached price. A pin can guide the railway
+# but cannot authorize a purchase or change the standard bill.
+var bid_pin := []
+
+func pin_bill(data):
+	if not data is Array or data.size()!=4 or not built or built.size()>=9: return
+	if not data.all(func(n): return n is int): return
+	if data[0]!=built.size() or data[1]!=goal() or data[2] not in range(6): return
+	if Bids.bill(self,goal(),data[2],data[3]): bid_pin = data.duplicate()
+
+func planned_price(town: int) -> Array:
+	if bid_pin and town==bid_pin[1]: return Bids.bill(self,town,bid_pin[2],bid_pin[3])
+	return price(town)
+
 func missing(town: int) -> Array:
-	var need := price(town)
+	var need := planned_price(town)
 	for i in 3: need[i] = maxi(0,need[i]-stock[i])
 	return need
 
@@ -114,6 +128,7 @@ func invest(s,town: int,job=null,source := -1,units := 0) -> bool:
 	if not cost or Bids.need(self,cost).max(): return false
 	if needs_job(town) and (not job or job.town!=town or job.stage!=built.count(town)/2 or not job.solved()): return false
 	for i in 3: stock[i] -= cost[i]
+	bid_pin.clear()
 	report = name_for(town)+" opened"
 	opening.clear()
 	if sites: sites[built.size()] = town
@@ -317,6 +332,7 @@ var sites := []
 func prioritize(town: int):
 	if town not in options(): return
 	if goal()!=town:
+		bid_pin.clear()
 		partnership = []
 		opening.clear()
 		morning.clear()
@@ -351,14 +367,14 @@ func pair_for(s,line: int) -> int:
 	if s.fair.loads[p]<s.fair.loads[f] or (s.fair.built[f] and s.fair.guests[f]<2 and not s.fair.built[p]): return f*3+p
 	return key
 
-func score(s,line: int) -> int:
+func score(s,line: int,shortage := []) -> int:
 	var key := pair_for(s,line)
 	var value := 0
 	if not s.fair.opened:
 		if s.fair.loads[key%3]<2: value += 3
 		if s.fair.built[key/3] and s.fair.guests[key/3]<2: value += 3
 		if needs_fair(s): value *= 20
-	var need := missing(goal())
+	var need := missing(goal()) if shortage.is_empty() else shortage
 	var gain := yield_for(line)
 	if plans.picks_up(line) and not plans.loaded: value += 4
 	# A pickup and a home charge together score ten. They must never
@@ -373,12 +389,12 @@ func score(s,line: int) -> int:
 	if home==2 and visit_mask(line)&~charge: value += 6
 	return value
 
-func suggestions(s) -> Array:
+func suggestions(s,shortage := []) -> Array:
 	if built.size()==9:
 		if finished(): return []
 		return [itinerary()[finale]] if tour.legacy else tour.choices(self)
 	var ranks := []
-	for i in 6: ranks.append(score(s,i))
+	for i in 6: ranks.append(score(s,i,shortage))
 	var preferred := ranks.find(ranks.max())
 	if shift.next(self)>=0: preferred = shift.next(self)
 	if plans.target>=0 and plans.partner>=0 and plans.host<0:
