@@ -14,6 +14,7 @@ var shunt: Button
 var yard_run: Button
 var engine: Button
 var inspect: Button
+var timetable: Button
 var workshop: Button
 var drive: Button
 var hint: Button
@@ -89,6 +90,7 @@ func setup(desk):
 	hint = ui.button(tools,"H   Suggest",key.bind(KEY_H),ui.INK)
 	ui.button(tools,"Z   Undo",key.bind(KEY_Z))
 	ui.button(tools,"X   Clear",key.bind(KEY_X))
+	timetable = ui.button(tools,"A   All crews",key.bind(KEY_A),ui.GREEN)
 	inspect = ui.button(tools,"See load",show_load,ui.INK)
 	workshop = ui.button(tools,"R    "+c.WORKS[c.built[0]][0]+"    /    "+c.first.WINTER[c.built[0]],key.bind(KEY_R),ui.GREEN)
 	workshop.add_theme_font_size_override("font_size",16)
@@ -121,6 +123,9 @@ func depart():
 
 func key(code: int):
 	gesture.reset(self)
+	if code==KEY_A:
+		if not yard.plan: ui.open("yard_timetable")
+		return
 	if code==KEY_R:
 		if workshop.visible: ui.open("winter_workshop")
 		return
@@ -229,6 +234,8 @@ func refresh():
 			shunt.text = "S    Free shunt    •    Leave %d waiting    •    %d rides left    •    %s"%[seats.size(),skipped.left,pace]
 			shunt.tooltip_text = "Waiting    /    "+c.outings.names(c.outings.at,seats)
 			if not free and yard.credit and yard.plan.front()==yard.siding: shunt.text += "    •    Keep credit"
+	timetable.visible = not yard.plan
+	inspect.visible = not timetable.visible
 	inspect.disabled = not yard.plan or ui.s.manifest!=[-1,-1]
 	workshop.visible = not yard.plan and not yard.workshop_used
 	drive.visible = not workshop.visible

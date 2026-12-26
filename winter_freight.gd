@@ -25,6 +25,7 @@ var runs := 0
 var credit := false
 var engine_used := false
 var clock_used := false
+var reserve_gold := false
 var workshop_used := false
 var sizes := []
 var goal := []
@@ -37,6 +38,7 @@ func freight_only(line: int) -> bool:
 
 func pack() -> Array:
 	var data := [supplied,job,tracks,plan,runs,credit,held]
+	if reserve_gold and credit and job>=0: return data+[engine_used,clock_used,workshop_used,true]
 	if engine_used or clock_used or workshop_used: data.append(engine_used)
 	if clock_used or workshop_used: data.append(clock_used)
 	if workshop_used: data.append(true)
@@ -109,6 +111,7 @@ func begin(c,town: int) -> bool:
 	engine_used = false
 	clock_used = false
 	workshop_used = false
+	reserve_gold = false
 	prepare(c)
 	tracks = initial(c,town)
 	runs = 0
@@ -330,6 +333,7 @@ func check_delivery(c,notes: Array):
 		engine_used = false
 		clock_used = false
 		workshop_used = false
+		reserve_gold = false
 		supplied.append(job)
 		if supplied.size()==3: credit = false
 		c.report = TARGETS[job]+"    •    Delivered in %d trains"%runs
@@ -344,7 +348,7 @@ func check_delivery(c,notes: Array):
 
 func restore(c,data: Variant):
 	# A return engagement suspends the yard until the next closing night.
-	if c.built.size()!=9 or not data is Array or data.size() not in range(5,11): return
+	if c.built.size()!=9 or not data is Array or data.size() not in range(5,12): return
 	if not data[0] is Array or data[0].size()>3: return
 	var done := []
 	for town in data[0]:
@@ -361,7 +365,8 @@ func restore(c,data: Variant):
 	tracks = data[2].duplicate()
 	runs = data[4]
 	engine_used = data.size()>=8 and data[7] is bool and data[7]
-	workshop_used = data.size()==10 and data[9] is bool and data[9]
+	reserve_gold = data.size()==11 and credit and data[10] is bool and data[10]
+	workshop_used = data.size()>=10 and data[9] is bool and data[9]
 	clock_used = data.size()>=9 and data[8] is bool and data[8] and c.plans.host>=0
 	if not data[3] is Array or data[3].size()>18: return
 	var at := tracks

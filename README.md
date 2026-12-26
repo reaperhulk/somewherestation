@@ -1058,6 +1058,14 @@ Run `godot --headless -s tests/clock_pull.gd -- --integration` to compare 54 win
 
 The engine's home offers one free pull per delivery. A [gold shunt](docs/engine-gold.jpg) lets you pull at any town with three or more works. The free pull takes priority at home. No day passes and all excursion groups stay on the platform. For example, on the pictured pantry job, pulling wagon 6 in Cottonwood brings the blankets forward and cuts the remaining moves from five to three. Pulling wagon 7 would increase them to six. Freight and passenger forecasts assume the current arrangement, so check them again after a pull.
 
+**How do my towns work together?** With an empty plan at the [winter board](docs/all-crews.jpg), open **A · All crews**. The forecast combines the first workplace, partner crew, switch engine, clock and any gold shunt already earned. It counts departures for the current freight delivery only. Check spring passengers separately before committing to a short route.
+
+At the [benefit concert](docs/all-fast.jpg), Red Bluff’s crew alone needs seven departures. Trade Cottonwood’s rear wagon for Silver Bend’s lead with the packing shed. Then [pull the lamps forward](docs/all-pull.jpg) with Cottonwood’s engine. **1 · Fewest trains** spends gold to finish in two departures. **2 · No gold shunt** [takes three](docs/all-save.jpg) and leaves the credit available until the winter deliveries end. When both plans need the same number of trains, the first one also saves the credit.
+
+Use **←** and **→** to inspect each change. **Return** always applies the first yard move or queues the opening sequence of trains, even when previewing a later step. Run any queued trains, then press **A** again. The board remembers your confirmed preference for this delivery across saves. **Esc** cancels the preview.
+
+Run `godot --headless -s tests/yard_timetable.gd -- --integration --exhaustive` for 72 comparisons with an independent search across three construction orders, three delivery stages, four partner setups and two gold policies. In 57 the first workplace cut at least one train from the engine forecast. In 55 the route used both the workplace and a pull.
+
 **When should I use the engine?** Open the switch engine with **W**, then press **H** for a freight route. The red line compares the fewest departures using ordinary trains and partner crews with the fewest using the pulls and gold shunt you have now. The two columns of wagons show just the first move. **Return** confirms that pull or queues one train. **Esc** leaves without booking.
 
 * **1–6** are the train numbers on the winter board.

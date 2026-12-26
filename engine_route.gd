@@ -4,6 +4,8 @@ extends RefCounted
 # (9..17, numbered by the wagon's position when the engine arrives).
 const SHUNT := 6
 const PULL := 9
+const WORK := 18 # 18..20, other town for the first workplace
+const WORKSHOP := 8
 const LOAN := 1
 const GOLD := 2
 const CLOCK := 4
@@ -30,11 +32,12 @@ func lower_bound(w,at: Array,outside: int) -> int:
 	if outside<0: return (wrong+1)/2
 	return singles+(maxi(0,wrong-2*singles)+3)/4
 
-func find(c):
+func find(c,combine := false,save_gold := false):
 	var w = c.winter
 	w.tariff(c.plans.partner)
 	var home: int = w.engine_home(c.built)
-	var available := (0 if w.engine_used else LOAN) | (GOLD if w.credit else 0) | (CLOCK if w.clock_ready(c) else 0)
+	var available := (0 if w.engine_used else LOAN) | (GOLD if w.credit and not save_gold else 0) | (CLOCK if w.clock_ready(c) else 0)
+	if combine and not w.workshop_used: available |= WORKSHOP
 	var initial := base_cost(w,w.tracks)
 	ordinary = initial/w.TRAIN
 	var best := [ordinary,0,initial%w.TRAIN]
@@ -45,7 +48,8 @@ func find(c):
 	# Within one breadth layer every path has the same number of moves.
 	# Only a cheaper arrival with the same remaining credits can improve it.
 	var outside: int = 3-w.supplied[0]-w.supplied[1] if w.supplied.size()==2 else -1
-	var seen := [{},{},{},{},{},{},{},{}]
+	var seen := []
+	for mask in available+1: seen.append({})
 	var queue := [[w.tracks,available,0,[]]]
 	seen[available][w.tracks] = 0
 	var index := 0
@@ -66,8 +70,17 @@ func find(c):
 			keep = left
 		if not left or at==w.goal: continue
 		var minimum := lower_bound(w,at,outside)
+		# The forge and packing shed can make one cross-town exchange
+		# without a train. The hiring hall only rotates local rows.
+		if left&WORKSHOP and c.built[0]!=2: minimum = maxi(0,minimum-1)
 		if [paid+minimum,(available-left)&GOLD,path.size()+minimum]>=best: continue
 		expanded += 1
+		if left&WORKSHOP:
+			for town in 3:
+				var after: Array = w.workshop_move(c.built[0],town,at)
+				if after and paid<seen[left-WORKSHOP].get(after,999):
+					seen[left-WORKSHOP][after] = paid
+					queue.append([after,left-WORKSHOP,paid,path+[WORK+town]])
 		for town in 3:
 			var token := LOAN if town==home and left&LOAN else GOLD
 			if token!=LOAN and town==c.plans.host and left&CLOCK: token = CLOCK
@@ -100,7 +113,8 @@ func find(c):
 func summary() -> String:
 	var codes := []
 	for move in route:
-		if move>=PULL: codes.append("W"+str(move-PULL+1))
+		if move>=WORK: codes.append("R·"+["Bluff","Cottonwood","Bend"][move-WORK])
+		elif move>=PULL: codes.append("W"+str(move-PULL+1))
 		elif move>=SHUNT: codes.append("S"+str(move-SHUNT+1))
 		else: codes.append(str(move+1))
 	return "Trains    %d → %d    /    "%[ordinary,trains]+"  ".join(codes)
