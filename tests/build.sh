@@ -61,6 +61,7 @@ run_suite excursions Excursion -- --integration
 run_suite charters Charter -- --integration
 run_suite stagecoach Stagecoach -- --integration
 run_suite night_office "Night office" -- --integration
+run_suite post_plates "Post plates" -- --integration
 run_suite mail_network "Mail network"
 run_suite autumn_mail "Autumn mail" -- --integration
 run_suite midnight_wire "Midnight wire" -- --integration

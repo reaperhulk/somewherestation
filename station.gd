@@ -1308,6 +1308,7 @@ func build_night_office():
 		night_office.light(evening)
 	else:
 		night_office.sort_mail(post)
+	night_office.update_routes(service.council)
 
 func at_visitors() -> bool:
 	return headgate!=null and headgate.visitors.focus>=0 and focus.is_equal_approx(headgate.position+headgate.visitors.CENTRE)
@@ -1319,7 +1320,7 @@ func at_garden() -> bool:
 	return headgate!=null and not moving and not follow and distance<=14.5 and (focus.is_equal_approx(headgate.centre()) or focus.is_equal_approx(headgate.position+Vector3(0,.47,0)) or at_visitors() or at_cabinet()) and service.council.finished()
 
 func at_night_office() -> bool:
-	return night_office!=null and not moving and not follow and distance<=7. and focus.is_equal_approx(night_office.to_global(night_office.TARGET)) and service.council.finished()
+	return night_office!=null and not moving and not follow and distance<=7. and (focus.is_equal_approx(night_office.to_global(night_office.TARGET)) or night_office.examining(self)) and service.council.finished()
 
 func build_landmarks():
 	build_night_office()
@@ -2052,7 +2053,9 @@ func _unhandled_input(event):
 			if desk.page=="" and (wide or at_night_office()) and night_office.hit(camera,event.position):
 				if event.pressed: night_office.pressed = event.position
 				elif point.distance_to(event.position)<5.:
+					var plate: int = night_office.plate_at(camera,event.position)
 					if wide: service.council.mail.visit(desk)
+					elif plate>=0 and night_office.plate_at(camera,point)==plate: night_office.inspect(self,plate)
 					else: desk.open("autumn_mail")
 				return
 		if order_at_site():
@@ -2257,6 +2260,10 @@ func _unhandled_input(event):
 				KEY_BRACKETRIGHT: shelf_room.read_book(desk,desk.volume+1)
 				KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6:
 					if event.keycode-KEY_1<shelf_room.shelf.size(): shelf_room.read_book(desk,event.keycode-KEY_1)
+			return
+		if event.keycode==KEY_R and desk.page=="" and not event.alt_pressed and not event.shift_pressed and at_night_office():
+			if night_office.examining(self): service.council.mail.visit(desk)
+			else: night_office.inspect(self,0)
 			return
 		if event.keycode in [KEY_ENTER,KEY_KP_ENTER] and not event.alt_pressed and not event.shift_pressed and not event.is_command_or_control_pressed() and desk.page=="" and (at_night_office() or at_garden()):
 			if at_cabinet(): headgate.cabinet.read_entry(desk,headgate.cabinet.selected)
@@ -4417,6 +4424,9 @@ func update_view():
 		garden_hint = at_garden()
 		if not garden_hint and headgate: headgate.visitors.rest(headgate)
 		desk.chapter.sync()
+	if night_office and night_office.selected>=0 and not night_office.examining(self):
+		night_office.select(-1)
+		desk.chapter.sync()
 	if night_office_hint!=at_night_office():
 		night_office_hint = at_night_office()
 		desk.chapter.sync()
@@ -4463,6 +4473,7 @@ func update_view():
 		var blocked := DEPOT_OBSTRUCTION.intersects_segment(focus,camera.position)!=null
 		if blocked!=scenery.cut_open: scenery.cutaway(blocked)
 	camera.look_at(aim)
+	if night_office: night_office.fit_rail(camera.position)
 	if valley_far or homework[2]: fit_homework()
 	fit_drivers()
 	fit_band()

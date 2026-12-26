@@ -92,6 +92,7 @@ func build(mail):
 			part(p+Vector3(.059*side,.035,.012),Vector3(.138,.009,.006),"945535",Vector3(0,0,side*.508),5)
 		part(p+Vector3.BACK*.021,Vector3(.047,.047,.014),PAINT[i],Vector3(0,0,PI/4),5)
 	for i in 12: layout.append(groups[5][rack[0]+i][0])
+	engrave()
 	finish(true)
 	for node in get_children():
 		if node is MeshInstance3D: node.visibility_range_end = 13.
@@ -119,3 +120,89 @@ func hit(camera: Camera3D,pixel: Vector2) -> bool:
 	var origin := to_local(camera.project_ray_origin(pixel))
 	var ray := global_basis.inverse()*camera.project_ray_normal(pixel)
 	return ray.z<0. and FRONT.intersects_ray(origin,ray)!=null
+
+# The rail is in the same shadowless brass batch as the letter seals.
+# Order endpoints in the direction of the ordinary one-way post.
+const ENDS := [[0,1],[2,0],[1,2]]
+const RAIL := Vector3(0,.468,.329)
+var plates := []
+var reverses := []
+var heads := []
+var first_detail := 0
+var two_way := -1
+var selected := -1
+var near_rail := true
+
+func engrave():
+	first_detail = groups[5].size()
+	for i in 3:
+		var p := RAIL+Vector3.RIGHT*((i-1)*.26)
+		plates.append(groups[5].size())
+		part(p-Vector3.BACK*.017,Vector3(.249,.108,.011),BRASS,Vector3.ZERO,5)
+		part(p-Vector3.BACK*.009,Vector3(.239,.098,.008),"172026",Vector3.ZERO,5)
+		for side in [-1,1]:
+			var end: Vector3 = p+Vector3.RIGHT*(.083*side)
+			part(end,Vector3(.052,.052,.009),CREAM,Vector3(0,0,PI/4),5)
+			part(end+Vector3.BACK*.006,Vector3(.043,.043,.006),PAINT[ENDS[i][int(side>0)]],Vector3(0,0,PI/4),5)
+			part(end+Vector3.BACK*.011,Vector3(.012,.012,.004),BRASS,Vector3.ZERO,5)
+		part(p,Vector3(.073,.008,.008),CREAM,Vector3.ZERO,5)
+		for side in [1,-1]:
+			if side<0: reverses.append(groups[5].size())
+			for y in [-1,1]:
+				part(p+Vector3(side*.031,.009*y,.001),Vector3(.027,.008,.008),CREAM,Vector3(0,0,-side*y*.74),5)
+				if side<0: heads.append(groups[5].back()[0])
+
+func update_routes(c):
+	var winter: Array = c.winter.supplied
+	var mask: int = c.tour.post
+	if winter.size()>=2: mask |= 1<<(winter[0]+winter[1]-1)
+	if mask==two_way: return
+	two_way = mask
+	for i in 3:
+		for k in 2:
+			var pose: Transform3D = heads[2*i+k]
+			if not mask&(1<<i): pose.origin.z -= .021
+			batches[5].set_instance_transform(reverses[i]+k,pose)
+
+func fit_rail(camera_position: Vector3):
+	var close := camera_position.distance_squared_to(to_global(RAIL))<49.
+	if close==near_rail: return
+	near_rail = close
+	batches[5].visible_instance_count = -1 if close else first_detail
+
+func plate_at(camera: Camera3D,pixel: Vector2) -> int:
+	if not near_rail: return -1
+	var origin := to_local(camera.project_ray_origin(pixel))
+	var ray := global_basis.inverse()*camera.project_ray_normal(pixel)
+	if ray.z>=0.: return -1
+	var p := origin+ray*((RAIL.z-origin.z)/ray.z)-RAIL
+	if absf(p.y)>.071 or absf(p.x)>.39: return -1
+	return 1+roundi(p.x/.26)
+
+func examining(g) -> bool:
+	return g.focus.is_equal_approx(to_global(RAIL)) and g.distance<3.
+
+func select(i: int):
+	if selected==i: return
+	selected = i
+	for k in 3:
+		batches[5].set_instance_color(plates[k]+1,linear_paint("28665c" if k==i else "172026"))
+
+func inspect(g,i: int):
+	select(i)
+	g.focus = to_global(RAIL)
+	g.yaw = rotation.y+.145*(i-1)
+	g.pitch = .125
+	g.distance = 1.09*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
+	g.update_view()
+	g.desk.chapter.sync()
+
+func caption(c) -> String:
+	var tour: bool = c.tour.post&(1<<selected)!=0
+	var winter: bool = c.winter.supplied.size()>=2 and c.winter.supplied[0]+c.winter.supplied[1]==selected+1
+	if tour and not winter and c.mail.job>=0 and not c.mail.links&(1<<selected):
+		return "Two-way tour mail    •    New jobs only"
+	if tour and winter: return "Both ways    •    Winter express and tour"
+	if tour: return "Both ways    •    Shared tour train"
+	if winter: return "Both ways    •    Winter express"
+	return "One way    •    Pair these towns on tour"

@@ -406,6 +406,10 @@ The first town you finish keeps the [night office](docs/mail-relay.jpg). On the 
 
 After your first delivery, use **Visit** on the Autumn mail sheet, or open the works ledger, visit the host town and click the **Night Post** booth. Look for it by the [Red Bluff foundry](docs/night-post-0-dusk.jpg), behind the [Cottonwood platform](docs/night-post-1-wide.jpg) by the [lamp](docs/night-post-1-dusk.jpg) or on [Silver Bend’s square](docs/night-post-services.jpg). In close-up, click the booth or press **Return** to reopen the relay. The three pigeonholes hold the replies in town order. A gold seal marks a shortest run.
 
+At the [Night Post](docs/post-plate-office.jpg), press **R** or click a plate just below the letter slot. The three plates show the Valley Limited, Canyon Mail and Orchard Flyer from left to right. Each diamond marks a town. Red is Red Bluff, green is Cottonwood and blue is Silver Bend. Follow the [single arrow](docs/post-plate-one.jpg) for ordinary mail. A second arrow appears when a [tour pairing](docs/post-plate-tour.jpg), the winter express or [both](docs/post-plate-dusk.jpg) open the return route. The plates show routes for new jobs. Follow the chart for a bag already in service or a replay.
+
+Click any plate or press **1** to cycle. **2** or **R** pulls back to the office. **Return** opens the mail chart or job list.
+
 When the second reply arrives, the counter offers its through service. The third reply adds the other route. Press **1** or **2** to book the train shown, with postage listed separately from the regular fare. Finish an active relay, water job, excursion or clock challenge to bring the counter departures back. They work in daylight too.
 
 The Linux route test checks 15,552 combinations of construction and seasonal choices across all 192 building orders. Shortest routes take 6 to 13 trains per job and 20 to 37 for all three. The 16-leg planner can hold every shortest job. A separate integration test checks 162 seasonal orders on one railway, then plays through the planner, dispatch and save controls.
@@ -2625,6 +2629,8 @@ The boiler, brass domes, smokebox and bell share a 512 × 512 texture. Its chann
 Ultra uses Forward+ with ambient occlusion, depth of field and 4× MSAA by default. Reflected colors on the engine approximate the sky and ground. Godot 4.8 [documents ray queries and ray tracing pipelines as Vulkan-only and unavailable on macOS](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/RenderingDevice.xml). Switching to Ultra on an M5 Max won't enable hardware ray tracing.
 
 ## Performance practice
+
+The Night Post plates share the letter seals’ existing draw call. On Linux software Vulkan at 1280 × 720 the Cottonwood close-up added 468 triangles on every tier. With the HUD hidden, camera and shadow calls stayed at 11 and 5 on Eco and Balanced, 11 and 7 on Ultra. Pulling the camera beyond seven scene units drops the plates from the batch. Run `godot --audio-driver Dummy --resolution 1280x720 -s tests/post_plates.gd -- --integration --pictures` with a Vulkan display to compare the same view with the plates hidden and visible. These counts describe rendering work. Mac frame rates require hardware measurements.
 
 Linux CI reuses Mesa's disk cache and Godot’s compiled shaders on compatible runners. The key includes the engine, Mesa and LLVM packages, CPU flags, project settings and shader sources. A shader edit starts a new cache. Main builds publish it as soon as the presets, release portraits and reading rooms pass, while the rest of the campaign renders. If the preset renderer traps on an illegal instruction, the retry uses empty caches and skips publication. The cache excludes saves, captures and the app bundle. Release portraits keep a separate temporary player profile.
 

@@ -25,7 +25,7 @@ const PAIRS := {
 const LAYOUT := ["scale-first","scale-preview","printing-day","register","market-register","market-notes","errand-week"]
 
 const PROFILE_PREFIXES := [
-	"platform-drive-",
+	"post-plate-", "platform-drive-",
 	"trestle-hoist", "trestle-built-",
 	"cottonwood-", "evening-", "pinned-", "goods-door", "tag-", "balcony-art-", "windows-",
 	"projected-", "makers-pottery", "coach-emblem", "coach-paint", "glass-door-", "keeper-",

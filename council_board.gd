@@ -444,9 +444,17 @@ func sync(ui):
 			ui.left.text = guests.PEOPLE[guests.focus]+"    /    "+c.NAMES[guests.focus]
 			ui.instruction.text = "Click a guest or press Return to read"
 	if ui.game.at_night_office():
-		ui.instruction.text = "Mail    •    Click booth or press Return"
+		ui.instruction.text = "Return    Mail    •    R    Route plates"
 		var m = c.mail
-		if m.delivered.size()>1 and m.job<0 and c.clocks.active<0 and c.outings.host<0 and c.water.job<0 and s.district.pledge<0 and s.album.selected<0:
+		var booth = ui.game.night_office
+		if booth.selected>=0:
+			var i: int = booth.selected
+			var ends: Array = booth.ENDS[i]
+			ui.instruction.text = booth.caption(c)
+			ui.left.text = c.NAMES[ends[0]]+("  /  " if booth.two_way&(1<<i) else " → ")+c.NAMES[ends[1]]
+			h.keys = [-17,-18]
+			captions = ["Next plate\n"+c.NAMES[3+(i+1)%3],"Back to office    /    R\nPress Return for mail"]
+		elif m.delivered.size()>1 and m.job<0 and c.clocks.active<0 and c.outings.host<0 and c.water.job<0 and s.district.pledge<0 and s.album.selected<0:
 			var host: int = m.delivered[0]
 			ui.left.text = c.NAMES[host]+"    /    Night office"
 			h.keys = []
@@ -472,6 +480,8 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-18: ui.s.council.mail.visit(ui)
+	elif line==-17: ui.game.night_office.inspect(ui.game,(ui.game.night_office.selected+1)%3)
 	elif line==-16: ui.s.council.coach.key(ui,KEY_D)
 	elif line==-15: ui.s.council.ditch.visit(ui)
 	elif line==-14: ui.open("last_coach")
