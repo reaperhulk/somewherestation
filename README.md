@@ -310,6 +310,10 @@ After all six Last Coach evenings, open **Market days** at the depot or [in Coun
 * Point at a train or focus it with the keyboard to [preview the load](docs/market-load.jpg). Five crates fit. The oldest sits at the left and falls off first when you run out of space. Press **H** for the first step of a shortest finish from the current load.
 * Return to the railway to keep a day in progress. Choose **Leave day and clear load** to discard that day’s load and try another. [Finish each market](docs/market-finale.jpg) for a letter and a permanent $1 freight premium from your supplier, up to $6. Repeat a day for gold without losing the premium.
 
+Press **W** on the market board to [inspect the parked wagon](docs/market-parked.jpg) once you have a load. Press **W** while driving to [ride with the crates](docs/market-mixed.jpg) and again to return to the engine. Tin sheets, fruit and cloth sit in ticket order from the van toward the brake wheel. On through trains compare the [outbound load](docs/market-outbound.jpg) with the [return load](docs/market-return.jpg) after the first stop. The warehouse marks its newest crate with a gold band and a red seal for the return trip.
+
+Tin weighs more than fruit and cloth. Allow more braking distance with a full wagon. A gold stop at the final platform earns an extra $1 per crate picked up or delivered on the booked order. The crew still exchanges cargo if you hand over the controls.
+
 The shortest schedules across 21 town size combinations and three warehouse sites take 48–59 departures. In the example railway with three Red Bluff works, five Cottonwood works and one Silver Bend work, the Silver Bend warehouse supplies scarce cloth and takes 53 trains. Cottonwood takes 59.
 
 ### Last coach
@@ -2640,6 +2644,14 @@ The boiler, brass domes, smokebox and bell share a 512 × 512 texture. Its chann
 Ultra uses Forward+ with ambient occlusion, depth of field and 4× MSAA by default. Reflected colors on the engine approximate the sky and ground. Godot 4.8 [documents ray queries and ray tracing pipelines as Vulkan-only and unavailable on macOS](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/RenderingDevice.xml). Switching to Ultra on an M5 Max won't enable hardware ray tracing.
 
 ## Performance practice
+
+The market wagon drops crate trim and truck fittings at middle distance, then simplifies round stock and wheels. Five identical crates gave these model triangle counts in `tests/market_car.gd` on Linux. The test zooms back in to check that full detail returns. The counts exclude the rest of the scene.
+
+| Five crates | Close | Middle | Wide |
+|---|---:|---:|---:|
+| Tin | 3,920 | 1,248 | 1,104 |
+| Fruit | 4,780 | 2,588 | 1,544 |
+| Cloth | 4,700 | 1,628 | 1,324 |
 
 The Night Post plates share the letter seals’ existing draw call. On Linux software Vulkan at 1280 × 720 the Cottonwood close-up added 468 triangles on every tier. With the HUD hidden, camera and shadow calls stayed at 11 and 5 on Eco and Balanced, 11 and 7 on Ultra. Pulling the camera beyond seven scene units drops the plates from the batch. Run `godot --audio-driver Dummy --resolution 1280x720 -s tests/post_plates.gd -- --integration --pictures` with a Vulkan display to compare the same view with the plates hidden and visible. These counts describe rendering work. Mac frame rates require hardware measurements.
 

@@ -15,8 +15,6 @@ var fine_boxes: MultiMesh
 var plain_boxes: MultiMesh
 var body: MultiMeshInstance3D
 var details: MultiMeshInstance3D
-static var small_round: ArrayMesh
-static var small_drum: ArrayMesh
 
 func title() -> String:
 	var items := []
@@ -54,13 +52,7 @@ func build(town: int,amount: int,extra := [],label := "Yard"):
 	count = manifest[0]+manifest[1]+manifest[2]
 	slots = bays(manifest)
 	deck(LIVERY[town])
-	# The brake wheel and column sit outside the load fences.
-	part(Vector3(1.34,1.17,0),Vector3(.064,.66,.064),IRON,Vector3.ZERO,1)
-	for i in 12:
-		var angle := TAU*i/12.
-		part(Vector3(1.34,1.492,0)+Vector3.RIGHT.rotated(Vector3.UP,angle)*.146,Vector3(.022,.029,.08),BRASS,Vector3(0,angle,0))
-		if i%4==0:
-			part(Vector3(1.34,1.492,0)+Vector3.RIGHT.rotated(Vector3.UP,angle)*.075,Vector3(.15,.018,.021),IRON,Vector3(0,angle,0))
+	brake_wheel()
 	var frame: Array = groups[0].duplicate()
 	for i in slots.size():
 		var p := Vector3(-.214+(i-(slots.size()-1)*.5)*.418,.87,0)
@@ -109,21 +101,7 @@ func build_small(frame: Array):
 		plain_boxes.set_instance_color(i,item[1])
 		plain_boxes.set_instance_custom_data(i,item[2])
 	groups[0].clear()
-	if not small_round and batches.has(2):
-		var fruit := SphereMesh.new()
-		fruit.radial_segments = 5
-		fruit.rings = 1
-		fruit.material = part_mesh(2).surface_get_material(0)
-		small_round = round_mesh(fruit)
-	if not small_drum:
-		var drum := CylinderMesh.new()
-		drum.top_radius = .5
-		drum.bottom_radius = .5
-		drum.height = 1.
-		drum.radial_segments = 8
-		drum.rings = 0
-		drum.material = part_mesh(1).surface_get_material(0)
-		small_drum = capped_mesh(drum)
+	prepare_small()
 
 # A .136 apple spans less than four internal pixels at the transition.
 # Restore the full batch before the truck detail switches back on.

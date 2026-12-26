@@ -32,6 +32,7 @@ var hint := -1
 var sizes := []
 var targets := []
 var last := -1
+var gift := false
 
 func available(c) -> bool:
 	return c.coach.available(c) and c.coach.job<0 and not 0 in c.coach.best
@@ -83,10 +84,10 @@ func search(day: int,source: int,start: Array) -> Array:
 	return [-1,-1]
 
 func pack() -> Array:
-	return [supplier,best,job,state,runs,last]
+	return [supplier,best,job,state,runs,last,gift]
 
 func restore(c,data):
-	if 0 in c.coach.best or not data is Array or data.size()!=6: return
+	if 0 in c.coach.best or not data is Array or data.size() not in [6,7]: return
 	if not data[0] is int or data[0] not in range(3) or not data[1] is Array or data[1].size()!=6: return
 	prepare(c)
 	for i in 6:
@@ -103,9 +104,11 @@ func restore(c,data):
 	job = data[2]
 	state = data[3].duplicate()
 	runs = data[4]
+	gift = data.size()==7 and data[6] is bool and data[6] and state.size()>1 and state.back()==supplier and state[0]>0
 
 func begin(index: int):
 	job = index
+	gift = false
 	runs = 0
 	state = [0]
 	pending = -1
@@ -119,6 +122,7 @@ func arrive(c,line: int,notes: Array):
 	var after := step(job,supplier,state,line)
 	if not after: return
 	state = after
+	gift = line>=3
 	runs += 1
 	hint = -1
 	c.report = ("Loaded "+GOODS[line] if line<3 else ORDERS[job][line-3]+" delivered")+"    •    "+DAYS[job]
@@ -149,6 +153,16 @@ func key(ui,code: int):
 	var line := code-KEY_1
 	if job<0:
 		if line>=0: choose(ui,line)
+	elif code==KEY_W and ui.game.market_car:
+		var g = ui.game
+		ui.close()
+		g.leave_porch()
+		g.reset_view()
+		g.focus = g.market_car.transform*Vector3(-.15,.79,0)
+		g.yaw = g.market_car.rotation.y+.19
+		g.pitch = .59
+		g.distance = 4.86*maxf(1.,1.68/g.get_viewport().get_visible_rect().size.aspect())
+		g.update_view()
 	elif code==KEY_H:
 		hint = search(job,supplier,state)[1]
 		ui.open("market_days")
@@ -216,4 +230,7 @@ func board(ui,c):
 				var loadout := []
 				for town in after.slice(1): loadout.append(GOODS[town])
 				b.tooltip_text = "Market complete" if after[0]==7 else "Next load    •    "+" / ".join(loadout)
-	ui.button(ui.sheet,"H    Suggest a train" if hint<0 else "H    Try "+c.NAMES[hint]+" next",key.bind(ui,KEY_H),ui.INK)
+	var tools := HBoxContainer.new()
+	ui.sheet.add_child(tools)
+	if ui.game.market_car: ui.button(tools,"W    Inspect wagon",key.bind(ui,KEY_W),ui.GREEN)
+	ui.button(tools,"H    Suggest a train" if hint<0 else "H    Try "+c.NAMES[hint]+" next",key.bind(ui,KEY_H),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

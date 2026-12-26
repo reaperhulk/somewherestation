@@ -69,6 +69,8 @@ const WaterWagon = preload("res://water_wagon.gd")
 var water_wagon: WaterWagon
 const TransferCar = preload("res://transfer_car.gd")
 var transfer_car: TransferCar
+const MarketCar = preload("res://market_car.gd")
+var market_car: MarketCar
 
 var mechanism := preload("res://motion.gd").new()
 var sounds := AudioStreamPlayer.new()
@@ -1147,7 +1149,36 @@ func west_view():
 	update_view()
 
 func tail_car() -> Flatcar:
+	if market_car: return market_car
 	return water_wagon if water_wagon else transfer_car
+
+func park_market():
+	var m = service.council.markets
+	if m.job<0 or m.state.size()==1:
+		if market_car:
+			market_car.free()
+			market_car = null
+		return
+	if market_car and market_car.slots==m.state.slice(1) and not market_car.returning: return
+	if market_car: market_car.free()
+	market_car = MarketCar.new()
+	market_car.build(m.supplier,m.state.slice(1),m.gift)
+	add_child(market_car)
+	market_car.place(path,PARKED-CAR_OFFSETS[3],0.,cars[3].transform)
+	last_journey = -1.
+
+func market_exchange():
+	var next = market_car.returning
+	market_car.remove_child(next)
+	if driver:
+		var factor: float = market_car.weight()/next.weight()
+		driver.thrust *= factor
+		driver.resistance *= factor
+		if driver.wagon_button and not driver.watching_wagon: driver.wagon_button.text = "W    "+next.title()
+	market_car.free()
+	market_car = next
+	add_child(market_car)
+	market_car.show()
 
 func stage_transfer(town: int,extra := []):
 	var amount: int = service.council.built.count(service.council.yard.host)
@@ -1179,6 +1210,10 @@ func act(i):
 	var winter = service.council.winter
 	var planned: int = winter.plan.front() if i==3 and winter.plan and service.council.finished() else -1
 	var staged: int = service.council.yard.origin
+	var market = service.council.markets
+	var booked: int = market.pending
+	var day: int = market.job
+	var crates: Array = market.state
 	var irrigation: bool = service.council.ditch.pending>=0
 	var water = service.council.ditch if irrigation else service.council.water
 	var transfer: int = water.pending if i==3 and water.job>=0 else -1
@@ -1199,6 +1234,14 @@ func act(i):
 				scenery.crane.start()
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
 	elif i == 3 and not moving and service.dispatch(westbound(),east!=null and east.active,canyon!=null and canyon.active,flats!=null and flats.active,flyer!=null and flyer.active,bend_stop!=null and bend_stop.active):
+		if market_car:
+			market_car.free()
+			market_car = null
+		if booked>=0 and market.state!=crates and service.register.entries[0].train==service.council.LINES[booked]:
+			market_car = MarketCar.new()
+			market_car.book(market,day,booked,crates)
+			add_child(market_car)
+			last_journey = -1.
 		# Only the service that collected a waiting load changes its origin.
 		# Test the actual dispatch, since the points can override the booking.
 		if transfer_car or staged>=0 or service.council.workshop_load:
@@ -1680,6 +1723,7 @@ func fit_colours():
 
 func refresh():
 	fit_colours()
+	if not moving and (market_car or service.council.markets.job>=0): park_market()
 	if not moving and (transfer_car or service.council.yard.origin>=0):
 		stage_transfer(service.council.yard.origin)
 	var ditch = service.council.ditch
@@ -2169,7 +2213,7 @@ func _unhandled_input(event):
 		if event.keycode==KEY_ESCAPE and desk.page in ["spring_coaches","coach_forecast"]:
 			desk.open("works_plan" if desk.page=="coach_forecast" else "excursions")
 			return
-		if desk.page=="market_days" and (event.keycode in range(KEY_1,KEY_6+1) or event.keycode==KEY_H) and not event.alt_pressed:
+		if desk.page=="market_days" and (event.keycode in range(KEY_1,KEY_6+1) or event.keycode in [KEY_H,KEY_W]) and not event.alt_pressed:
 			service.council.markets.key(desk,event.keycode)
 			return
 		if desk.page=="last_coach" and (event.keycode in range(KEY_1,KEY_6+1) or event.keycode in [KEY_H,KEY_R,KEY_P,KEY_C,KEY_Z,KEY_X,KEY_D]) and not event.is_command_or_control_pressed() and not event.alt_pressed:
@@ -4018,8 +4062,10 @@ func position_train():
 		var offset := fposmod(PARKED-CAR_OFFSETS[i]+progress,length)
 		cars[i].transform = line.sample_baked_with_rotation(offset,true).rotated_local(Vector3.UP,-PI/2)
 
-	if water_wagon or transfer_car:
-		tail_car().place(line,PARKED-CAR_OFFSETS[3]+progress,journey*branch.duration-branch.arrival if branch else 0.,cars[3].transform)
+	if water_wagon or transfer_car or market_car:
+		var elapsed: float = journey*branch.duration-branch.arrival if branch else 0.
+		if market_car and market_car.returning and elapsed>=0.: market_exchange()
+		tail_car().place(line,PARKED-CAR_OFFSETS[3]+progress,elapsed,cars[3].transform)
 	if transfer_car and transfer_car.arms:
 		transfer_car.greet(progress,camera.position)
 	if west and bluff.neighbors: bluff.neighbors.pass_train(cars[0].position)
@@ -4159,7 +4205,7 @@ func fit_drivers():
 	for i in range(2,4):
 		var axles: Vector3 = cars[i].transform*Vector3(0,0.42,0)
 		cars[i].fit_trucks((camera.position-axles).dot(camera.basis.z)-1.5,pixels_at_unit_depth)
-	if water_wagon or transfer_car:
+	if water_wagon or transfer_car or market_car:
 		var tank: Vector3 = tail_car().transform*Vector3(0,.8,0)
 		tail_car().select_detail((camera.position-tank).dot(camera.basis.z)-1.85,pixels_at_unit_depth)
 

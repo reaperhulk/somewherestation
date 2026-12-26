@@ -57,3 +57,32 @@ func place(line: Curve3D,offset: float,_seconds: float,van: Transform3D):
 	var basis := Basis(Vector3.UP,atan2(-axis.z,axis.x)).scaled_local(Vector3(axis.length(),.081,.087))
 	link_pose = Transform3D(basis,(hitch+end)*.5)
 	batches[0].set_instance_transform(drawbar,link_pose)
+
+func brake_wheel():
+	# The brake wheel and column sit outside the load fences.
+	part(Vector3(1.34,1.17,0),Vector3(.064,.66,.064),IRON,Vector3.ZERO,1)
+	for i in 12:
+		var angle := TAU*i/12.
+		part(Vector3(1.34,1.492,0)+Vector3.RIGHT.rotated(Vector3.UP,angle)*.146,Vector3(.022,.029,.08),BRASS,Vector3(0,angle,0))
+		if i%4==0:
+			part(Vector3(1.34,1.492,0)+Vector3.RIGHT.rotated(Vector3.UP,angle)*.075,Vector3(.15,.018,.021),IRON,Vector3(0,angle,0))
+
+static var small_round: ArrayMesh
+static var small_drum: ArrayMesh
+
+func prepare_small():
+	if not small_round and batches.has(2):
+		var fruit := SphereMesh.new()
+		fruit.radial_segments = 5
+		fruit.rings = 1
+		fruit.material = part_mesh(2).surface_get_material(0)
+		small_round = round_mesh(fruit)
+	if not small_drum:
+		var drum := CylinderMesh.new()
+		drum.top_radius = .5
+		drum.bottom_radius = .5
+		drum.height = 1.
+		drum.radial_segments = 8
+		drum.rings = 0
+		drum.material = part_mesh(1).surface_get_material(0)
+		small_drum = capped_mesh(drum)

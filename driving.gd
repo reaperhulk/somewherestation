@@ -305,7 +305,7 @@ func launch():
 	line = game.branch_line()
 	if game.tail_car():
 		# Same tractive force and brakes acting on the heavier consist.
-		var mass: float = game.transfer_car.weight() if game.transfer_car else 1.06+.017*game.water_wagon.count
+		var mass: float = 1.06+.017*game.water_wagon.count if game.water_wagon else game.tail_car().weight()
 		thrust /= mass
 		resistance /= mass
 	winter_pair = selected==2 and planned>=3 and game.service.register.entries[0].train==council.LINES[planned] and winter.supplied.size()<3
@@ -403,7 +403,7 @@ func launch():
 	if seed_start and not automatic: sow()
 
 func begin_delivery():
-	if connection or game.water_wagon: return
+	if connection or game.water_wagon or game.market_car: return
 	var s = game.service
 	var place: int = s.TOWNS.find(destination) if line else s.register.entries[0].pair[1]
 	if flags.calls or not Cream.available(s,place) or target-metres<23.: return
@@ -635,6 +635,7 @@ func visit_spring():
 	spring_view.visit(self,spring_seats)
 
 func wagon_title() -> String:
+	if game.market_car: return game.market_car.title()
 	if game.transfer_car: return game.transfer_car.title()
 	return game.service.council.water.barrels(game.water_wagon.count)
 
@@ -644,7 +645,7 @@ func toggle_wagon():
 	wagon_button.text = "W    Engine" if watching_wagon else "W    "+wagon_title()
 	if watching_wagon:
 		game.coach_view(0)
-		if game.transfer_car: instruments()
+		if game.transfer_car or game.market_car: instruments()
 	else:
 		game.engine_view()
 		game.update_view()
@@ -921,6 +922,11 @@ func advance(delta: float) -> float:
 				charges["Water wagon"] = bonus_pay
 				s.funds += bonus_pay
 				s.register.entries[0].notes.append("Water wagon    •    Smooth delivery    +$%d"%bonus_pay)
+			if game.market_car and (second_leg or selected!=2):
+				var reward: int = game.market_car.reward
+				charges["Market freight"] = reward
+				s.funds += reward
+				s.register.entries[0].notes.append("Market freight    •    Smooth delivery    +$%d"%reward)
 			if game.transfer_car and (second_leg or selected!=2):
 				var supply: int = game.transfer_car.origin
 				s.council.stock[supply] += 1
@@ -944,6 +950,7 @@ func advance(delta: float) -> float:
 		if express: game.stop_report = bonus if bonus else express.retry()
 		if second_leg and booking.kind>=0 and not bonus: game.stop_report = "Extra booking waiting    •    Retry on this line"
 		if precise and winter_pair and (winter_first or winter_crew): game.stop_report = shunt_result()
+		if precise and game.market_car: game.stop_report += "    •    Market freight +$%d"%game.market_car.reward
 		if precise and game.transfer_car: game.stop_report += "    •    "+game.transfer_car.source+" +1 "+game.transfer_car.SINGLE[game.transfer_car.origin]
 		if precise and game.water_wagon: game.stop_report += "    •    Water +$%d"%game.water_wagon.count
 		game.desk.instruction.text = game.stop_report
@@ -1023,6 +1030,10 @@ func instruments():
 	if game.transfer_car and aim>4. and (speed>0. or lever==Lever.POWER):
 		var reward := "    •    Gold earns +1" if second_leg or selected!=2 else "    •    Gold at the last stop earns +1"
 		label.text = destination+"    /    "+wagon_title()+reward
+	if game.market_car and aim>4. and (speed>0. or lever==Lever.POWER):
+		var car = game.market_car
+		var loadout: String = car.waybill() if watching_wagon else destination+"    /    "+car.title()
+		label.text = loadout+("    •    "+car.order if car.returning else "    •    Gold +$%d"%car.reward)
 	if winter_crew and aim>4.:
 		label.text = destination+("    /    Brake on gold for a free shunt" if second_leg else "    /    Crew covers this stop for the shunt")
 	elif winter_pair and aim>4. and (not second_leg or winter_first):
