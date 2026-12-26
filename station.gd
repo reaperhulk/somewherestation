@@ -1256,6 +1256,7 @@ func act(i):
 	var night_crew: int = service.council.ditch.night.mode if irrigation else -1
 	var water = service.council.ditch if irrigation else service.council.water
 	var transfer: int = water.pending if i==3 and water.job>=0 else -1
+	var brigade: int = water.brigade if transfer>=0 and not irrigation else -1
 	var before: Array = water.tanks
 	var previous_routes: int = service.show.finished
 	var previous_bills: int = service.council.troupe.road.bills.size()
@@ -1296,6 +1297,7 @@ func act(i):
 			var owners: Array = service.council.built.slice(0,2) if not irrigation and transfer>=48 else []
 			if night_crew>=0: sunset = true
 			water_wagon.gate_crew = night_crew
+			if brigade>=0: water_wagon.equip(brigade,water.drills,water.medals)
 			water_wagon.build(amount,transfer%4,transfer%32>=16,owners)
 			add_child(water_wagon)
 			last_journey = -1.

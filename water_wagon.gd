@@ -12,6 +12,9 @@ var enamel: MeshInstance3D
 var motion := []
 var pump_title := ""
 var gate_crew := -1
+var brigade := -1
+var honors := []
+var reel := false
 
 func build(amount: int,town: int,measured: bool,owners := []):
 	founders = owners.duplicate()
@@ -42,11 +45,14 @@ func build(amount: int,town: int,measured: bool,owners := []):
 			part(VALVE,Vector3(.018,.317,.018),"bd341c",Vector3(0,0,PI*k/3),0,2)
 			spokes.append([groups[0].size()-1,groups[0].back()[0]])
 		part(VALVE+Vector3.BACK*.02,Vector3(.069,.051,.069),BRASS,Vector3(PI/2,0,0),1)
+	reel = brigade>=0 and not founders and count<=4
+	if reel: brigade_frame()
 	running_parts()
 	for p in centers:
 		part(p+Vector3(.067, .482,0),Vector3(.054,.015,.054),BRASS,Vector3.ZERO,1)
 	if founders: fit_pump()
 	if gate_crew>=0: mark_gate()
+	if brigade>=0: fit_brigade()
 	finish(true)
 
 func place(line: Curve3D,offset: float,seconds: float,van: Transform3D):
@@ -187,3 +193,73 @@ func mark_gate():
 					part(centre+Vector3(.04*side,.041,0),Vector3(.138,.027,.008),ivory,Vector3(0,0,-side*.77))
 					part(centre+Vector3(.134*side,-.065,0),Vector3(.136,.022,.008),ivory)
 		if gate_crew!=0: part(centre+Vector3(0,.054 if gate_crew==1 else 0,.004*sign),Vector3(.03,.075 if gate_crew==1 else .156,.008),ivory)
+
+# Dispatch can finish the drill. Keep the departure town and take the
+# new award on board before the train rolls out.
+func equip(base: int,drills: Array,medals: Array):
+	brigade = base
+	for i in 3: honors.append(2 if medals[i] else 1 if drills[i] else 0)
+
+# The centre bay stays free for the founders' pump plate. The outer
+# stakes carry the brigade's crossed axes and three town medals.
+func fit_brigade():
+	var paint: String = LIVERY[brigade]
+	var across := Vector3(PI/2,0,0)
+	for side in [-1,1]:
+		var face: Vector3 = Vector3.BACK*side
+		var shield := Vector3(-1.113,1.087,.508*side)
+		for layer in [[0.,.422,BRASS],[.019,.384,paint]]:
+			part(shield+face*layer[0],Vector3(layer[1],.035,layer[1]),layer[2],across,1)
+		for sign_x in [-1,1]:
+			part(shield+face*(.044+sign_x*.005),Vector3(.025,.311,.009),"ffe2a2",Vector3(0,0,-.75*sign_x))
+			part(shield+face*.052+Vector3(.094*sign_x,.097,0),Vector3(.101,.058,.014),"fff2cc",Vector3(0,0,.54*sign_x))
+		var board := Vector3(.705,1.077,.509*side)
+		part(board,Vector3(.714,.252,.043),BRASS)
+		part(board+face*.023,Vector3(.691,.226,.012),"251f20")
+		for town in 3:
+			var p: Vector3 = board+Vector3.RIGHT*(town-1)*side*.219
+			part(p+face*.034,Vector3(.186,.012,.186),LIVERY[town],across,1)
+			if not honors[town]: continue
+			var metal := "ffd366" if honors[town]==2 else "d1d8da"
+			part(p+face*.044,Vector3(.135,.015,.135),metal,across,1)
+			part(p+face*.054,Vector3(.056,.056,.009),"864222",Vector3(0,0,PI/4))
+		if not founders:
+			# Brass branch pipe in leather loops along the middle rail.
+			var p := Vector3(-.18,1.072,.541*side)
+			part(p,Vector3(.077,.773,.077),BRASS,Vector3(0,0,PI/2),1)
+			for x in [-.244,.244]:
+				part(p+Vector3.RIGHT*x,Vector3(.109,.065,.109),"60291d",Vector3(0,0,PI/2),1)
+				part(p+Vector3.RIGHT*x-face*.037,Vector3(.065,.17,.042),"60291d")
+			part(p+Vector3.LEFT*.358,Vector3(.13,.077,.13),"cd792c",Vector3(0,0,PI/2),1)
+	if not reel: return
+	# A removable reel fits between the left fence and the first cask
+	# with at least 6 cm to spare. Wraps and flanges share the axle.
+	var hub := Vector3(-1.054,1.36,0)
+	for side in [-1,1]:
+		var face: Vector3 = Vector3.BACK*side
+		part(hub+face*.368+Vector3.DOWN*.457,Vector3(.651,.064,.085),IRON)
+		for leg in [-1,1]:
+			part(hub+face*.368+Vector3(leg*.127,-.206,0),Vector3(.071,.507,.073),"a72818",Vector3(0,0,leg*.55))
+		part(hub+face*.308,Vector3(.781,.043,.781),"a92916",across,1,2)
+		part(hub+face*.333,Vector3(.70,.012,.70),BRASS,across,1)
+		part(hub+face*.341,Vector3(.657,.01,.657),paint,across,1)
+		for spoke in 4:
+			part(hub+face*.35,Vector3(.614,.032,.014),"ebbb68",Vector3(0,0,PI*spoke/4))
+		part(hub+face*.39,Vector3(.17,.064,.17),BRASS,across,1)
+		part(hub+face*.427,Vector3(.084,.031,.084),IRON,across,1)
+	for k in 9:
+		part(hub+Vector3.BACK*(k-4)*.064,Vector3(.653,.061,.653),"d8b27a" if k%2 else "eaca93",across,1)
+	# Cast bell hanging over the other end of the bed.
+	for ring in [[1.6,.104,.092],[1.538,.241,.05],[1.49,.308,.055],[1.407,.341,.117],[1.327,.381,.047],[1.284,.438,.05],[1.25,.49,.04],[1.236,.408,.02]]:
+		part(Vector3(.702,ring[0],0),Vector3(ring[1],ring[2],ring[1]),IRON if ring[0]<1.24 else BRASS,Vector3.ZERO,1,2)
+	part(Vector3(.702,1.194,0),Vector3(.088,.104,.088),"783216",Vector3.ZERO,1)
+
+# Keep the reel, its pedestal, bell and yoke visible on the approach.
+# The close model sleeves these two cores with the hose and brass rings.
+func brigade_frame():
+	part(Vector3(-1.054,1.36,0),Vector3(.643,.58,.643),"b78a58",Vector3(PI/2,0,0),1)
+	part(Vector3(-1.054,.971,0),Vector3(.413,.205,.477),IRON)
+	part(Vector3(.702,1.409,0),Vector3(.295,.29,.295),BRASS,Vector3.ZERO,1)
+	for side in [-1,1]:
+		part(Vector3(.702,1.264,.279*side),Vector3(.06,.793,.063),LIVERY[brigade])
+	part(Vector3(.702,1.662,0),Vector3(.092,.074,.653),"af301c")

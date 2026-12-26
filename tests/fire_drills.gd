@@ -59,6 +59,7 @@ func photo(title: String):
 	assert(root.get_visible_rect().encloses(ui.sheet.get_parent().get_global_rect()))
 
 func run():
+	check_equipment()
 	if not render:
 		verify_drills()
 		if "--audit" in OS.get_cmdline_user_args():
@@ -161,3 +162,72 @@ func run():
 	await process_frame
 	print("Fire drills tests passed")
 	quit()
+
+func check_equipment():
+	var samples := 0
+	for i in 3:
+		for n in range(1,14):
+			var variants := [[]]
+			if n==1: variants.append([i,(i+1)%3])
+			if n==2: variants.append([i,i])
+			for owners in variants:
+				var base = preload("res://water_wagon.gd").new()
+				var car = preload("res://water_wagon.gd").new()
+				var measured: bool = n<=2
+				base.build(n,3,measured,owners)
+				car.equip(i,[0,9,8],[false,false,true])
+				car.build(n,3,measured,owners)
+				assert(car.honors==[0,1,2] and car.reel==(n<=4 and not owners))
+				assert(car.get_child_count()==base.get_child_count())
+				assert(car.simple==base.simple+(Vector2i(4,2) if car.reel else Vector2i.ZERO))
+				assert(car.centers==base.centers and car.motion==base.motion)
+				if car.reel:
+					for p in car.centers:
+						assert(p.x-.174>-1.054+.391+.06 and p.x+.174<.702-.245)
+				car.select_detail(32.,1000.)
+				for shape in 2:
+					assert(car.batches[shape].visible_instance_count==car.simple[shape])
+					assert(car.batches[shape].instance_count>base.batches[shape].instance_count)
+				car.select_detail(4.,1000.)
+				assert(not car.reduced)
+				base.free()
+				car.free()
+				samples += 1
+	print("Brigade wagon combinations ",samples)
+
+func capture(title: String):
+	await super.capture(title)
+	if title!="water-rolling-1": return
+	var car = game.water_wagon
+	assert(car.brigade==2 and car.honors==[2,2,2] and car.reel)
+	if not render: return
+	var plain = car.get_script().new()
+	plain.build(1,car.destination,true)
+	var pump = car.get_script().new()
+	pump.equip(0,[6,8,0],[true,false,false])
+	pump.build(2,1,true,[1,1])
+	var full = car.get_script().new()
+	full.equip(1,[0,0,0],[false,false,false])
+	full.build(10,1,false)
+	for part in [full,pump,plain]:
+		part.transform = car.transform
+		game.add_child(part)
+		part.hide()
+	for depth in [4.,32.]:
+		for part in [plain,car]:
+			plain.visible = part==plain
+			car.visible = part==car
+			part.select_detail(depth,1000.)
+			for frame in 3: await RenderingServer.frame_post_draw
+			print("Brigade ",depth," base ",part.brigade," visible draws ",root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)," primitives ",root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME))
+	# Stand-in loads use the same camera. Hide the original run’s cab.
+	game.driver.hide()
+	for part in [pump,full]:
+		car.hide()
+		part.show()
+		await super.capture("brigade-pump" if part==pump else "brigade-full")
+		part.hide()
+	for part in [full,pump,plain]: part.free()
+	game.driver.show()
+	car.show()
+	car.select_detail(4.,1000.)

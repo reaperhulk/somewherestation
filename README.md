@@ -917,6 +917,10 @@ The first town you supplied in winter keeps the hose wagon. Every ordinary trans
 
 On [this railway](docs/brigade-links.jpg), Silver Bend took the first winter shipment. A full load from the depot has to go to Silver Bend. Cottonwood got the meter and both founding works, so you can also send [one barrel there](docs/brigade-wagon.jpg) with **M** or two with **B**. Press **H** for a [preview of a shortest move](docs/brigade-hint.jpg). The three crews need six, seven and eight trains respectively for gold.
 
+Press **W** while driving to see the [brigade wagon](docs/brigade-reel.jpg). The crossed axes wear the brigade town’s colors. The rails still show where the water is going. A light load of up to four barrels leaves room for a canvas hose reel and brass bell. With a [larger load](docs/brigade-full.jpg) that space goes to casks. On a [pump run](docs/brigade-pump.jpg) the machinery takes both ends of the deck.
+
+The three sockets on the right are red for Red Bluff, green for Cottonwood and blue for Silver Bend. Each completed drill fills its socket with silver or gold. You can see a new medal on the train that finishes the drill.
+
 Each completed drill adds $2 per paid freight booking in that town. Gold raises that to $3. The [crew replies and best times](docs/brigade-finish.jpg) stay on the board. A slower replay keeps your best result. Your summer records and original replays remain separate.
 
 Run `godot --headless -s tests/fire_drills.gd -- --integration` to check 513 layouts. Reverse searches from each target covered all 227,817 reachable positions across the layouts. All 171 combinations of tank capacities, founding works and meter produced three different sets of targets when the brigade moved.
@@ -4012,6 +4016,8 @@ xvfb-run -a godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s 
 The [water wagon camera](docs/wagon-bend.jpg) rises over the north bank and uses 24 units of shadow coverage. Returning to the engine restores the usual range. From a distance, wheel journals, brass fasteners and barrel plugs drop out when the nearest wheel would be under 20 rendered pixels across. They return above 24 pixels to avoid flicker. The wheels, barrel bodies, moving drawbar and valve remain in the same two batches.
 
 On founding pump runs the piston, cylinders and pressure vessel share those batches up close. The four enamel badges share one shadowless surface. In a paired 1280 × 720 Linux software Vulkan test, adding the guild pump to the same two-barrel load increased visible draws from 42 to 43 and visible primitives from 87,854 to 89,126. Forcing the distant detail level on both wagons at that same camera position gave 42 draws and 86,294 primitives for each. Reproduce with `godot --audio-driver Dummy --resolution 1280x720 -s tests/water_trains.gd -- --integration --pictures --view=water-rolling-2`.
+
+The volunteer brigade uses the same two batches as a standard water wagon. A paired one-barrel test at 1280 × 720 on Linux software Vulkan held at 45 visible draws. The brigade raised visible primitives from 89,496 to 92,352 up close. Forcing the distant setting at the same camera position gave 87,980 and 88,116. Four boxes and two cylinders keep the reel and bell visible while removing 95% of the added geometry. The full and pump reference pictures swap test loads into the frozen scene with the cab hidden. Run `godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/fire_drills.gd -- --integration --pictures` to reproduce the comparison and check all 45 equipment combinations.
 
 The wagon comparison freezes five positions on each of the three branches at 1280 × 720 on Linux software Vulkan. Each pair uses the same camera angle, sunlight and load. Only the shadow settings change. The visible geometry and draw counts matched across all pairs. These figures measure work submitted to the renderer. They cannot predict frame rates on an M1 or M5 Max.
 

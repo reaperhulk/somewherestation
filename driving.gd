@@ -1140,6 +1140,9 @@ func instruments():
 		var crew: int = game.water_wagon.gate_crew
 		label.text = (owner+" pump    •    " if owner else "")+game.service.council.water.barrels(amount)+"    /    Brake on gold at "+destination+reward
 		if crew>=0: label.text = game.service.council.ditch.night.TOOLS[crew]+"    •    "+label.text
+		elif game.water_wagon.brigade>=0:
+			var base: String = game.service.council.NAMES[game.water_wagon.brigade]
+			label.text = base+" brigade   •   "+(owner+" pump   •   " if owner else "")+game.service.council.water.barrels(amount)+"   /   Gold at "+destination+("   +$%d"%amount if reward else "")
 	if game.transfer_car and aim>4. and (speed>0. or lever==Lever.POWER):
 		var reward := "    •    Gold earns +1" if second_leg or selected!=2 else "    •    Gold at the last stop earns +1"
 		if game.transfer_car.star_supply>=0: reward = "    •    Final gold "+game.transfer_car.gold_load()
