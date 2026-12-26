@@ -567,6 +567,16 @@ Match the opening target to earn gold. Press **N** on the [shift report](docs/mi
 
 Run `godot --headless -s tests/mixed_shift.gd -- --integration` to check 192 building orders with three express choices each, compare twelve targets against exhaustive search and play two shifts including a diversion and a crew run.
 
+#### Town sidings
+
+Before planning a mixed shift, press **T** to open the sidings. Every town with at least two works gets one switch per shift. You can use it at either freight dock to pull that town’s second crate ahead of a crate for a different town. [The board tells you when to wait](docs/sidings-wait.jpg). The switches reset at the start of the next shift. Press **T** again on an empty board to return to regular service.
+
+Press **R** to [highlight second crates](docs/sidings-pull.jpg), then **1–4** to pair one with a passenger party. Press **R** again to cancel. The [skipped crate](docs/sidings-held.jpg) must leave on the next train from that dock. The other dock remains free. Undoing a planned pull with **Z** returns the switch. **H** can suggest either type of pickup.
+
+Try **S** to bring a class along. In the pictured shift, pulling Cottonwood freight ahead of Silver Bend lets a local train leave first. The next party can visit Silver Bend on a connecting train for $7. The [shift report](docs/sidings-report.jpg) marks the pull with ↗.
+
+Run `godot --headless -s tests/town_sidings.gd -- --integration --exhaustive --audit` for six shifts across 192 building orders and three express pairs. Opening the sidings raised the gold target in 1,485 of 3,456 comparisons, by up to $4. In 29 cases every gold route needed a pull on the first departure. Changing work four alone raised the target in 23 of 270 comparisons with the same four queues, interchange bonuses and express line.
+
 #### School field trips
 
 Each [schoolbook](#school-parcels) lets a class ride on mixed shifts. Before planning, press **S** to cycle through the schools you helped and the regular timetable. Compare [Cottonwood’s five groups](docs/class-start.jpg) with [Silver Bend’s single group](docs/class-bend.jpg) on the same railway. The six sponsoring workplaces put their pupils in A1, B1, A2, B2, A3 and B3 in opening order. Only books earned for the invited school replace regular tickets.

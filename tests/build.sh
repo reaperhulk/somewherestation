@@ -142,6 +142,7 @@ run_suite valley_hospital "Hospital" -- --integration
 run_suite hospital_house "Hospital house" -- --integration
 run_suite night_register "Night register" -- --integration
 run_suite mixed_shift "Mixed shift" -- --integration
+run_suite town_sidings "Town sidings" -- --integration
 run_suite field_trips "Field trip" -- --integration
 run_suite mesa_connections "Mesa connections" -- --integration
 run_suite mesa_porches "Mesa porch" -- --integration
