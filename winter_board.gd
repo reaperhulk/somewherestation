@@ -20,6 +20,7 @@ var drive: Button
 var hint: Button
 var crew: Button
 var passengers: Button
+var joint: Button
 var hold: Button
 var actions := []
 var prediction := {}
@@ -61,6 +62,7 @@ func setup(desk):
 	ui.sheet.add_child(shared)
 	passengers = ui.button(shared,"",ui.open.bind("excursions"),ui.INK)
 	passengers.size_flags_horizontal = SIZE_EXPAND_FILL
+	joint = ui.button(shared,"T    Postcards",key.bind(KEY_T),ui.GREEN)
 	hold = ui.button(shared,"",key.bind(KEY_B),ui.GREEN)
 	hold.tooltip_text = "Change the last planned train. Leave groups waiting so they can share a later ride."
 	crew = ui.button(shared,"C    Crew 3×",key.bind(KEY_C),ui.RED)
@@ -124,6 +126,9 @@ func depart():
 
 func key(code: int):
 	gesture.reset(self)
+	if code==KEY_T:
+		if joint.visible: ui.open("winter_post")
+		return
 	if code==KEY_A:
 		if not yard.plan: ui.open("yard_timetable")
 		return
@@ -156,11 +161,15 @@ func key(code: int):
 		var line: int = yard.suggest(at)
 		var suffix := ""
 		if prediction and prediction.left:
-			var result: Array = yard.shared_hint(c,at,prediction.pos,{})
+			if prediction.get("with_cards",0)<0:
+				schedule.text = "Postcard missed. Undo a train or change requests with T on an empty plan."
+				hint.text = "H   Review"
+				return
+			var result: Array = yard.shared_hint(c,at,prediction.pos,{},prediction.get("requests",0))
 			line = result[2]
 			if result[3]: suffix = " + B"
 			var extra: int = result[0]+prediction.trains-c.outings.target
-			schedule.text = "Shortest freight plan    •    "+("Gold ticket possible" if not extra else "%d over gold"%extra)+"    •    %d passenger trains left after delivery"%result[1]
+			schedule.text = ("With cards" if c.outings.cards.wanted else "Shortest freight plan")+"    •    "+("Gold ticket possible" if not extra else "%d over gold"%extra)+"    •    %d passenger trains left after delivery"%result[1]
 		elif yard.siding>=0:
 			line = yard.economical(at)
 			var price: int = yard.prices[at]
@@ -178,7 +187,8 @@ func key(code: int):
 func seating():
 	var o = c.outings
 	prediction = o.forecast(c,yard.plan,yard.held)
-	hold.visible = o.host>=0
+	joint.visible = o.host>=0 and not yard.plan
+	hold.visible = o.host>=0 and not joint.visible
 	hold.disabled = not yard.plan
 	hold.text = "B   Allow riders" if yard.plan and yard.held&(1<<(yard.plan.size()-1)) else "B   Freight only"
 	if not prediction:
@@ -186,7 +196,16 @@ func seating():
 	else:
 		var pace := "Gold possible" if not prediction.extra else "%d over gold"%prediction.extra
 		if not prediction.left and not prediction.extra: pace = "Gold ticket"
-		passengers.text = "%s   •   %d/9 arrive   •   %d rides left   •   %s"%[o.EVENTS[o.host],prediction.arrived,prediction.left,pace]
+		var left: int = prediction.left
+		var title: String = o.EVENTS[o.host]
+		if o.cards.wanted:
+			title = "Postcards"
+			if prediction.with_cards<0: pace = "Card missed"
+			else:
+				left = prediction.with_cards
+				var extra: int = prediction.trains+left-o.target
+				pace = "Gold possible" if not extra else "%d over gold"%extra
+		passengers.text = "%s   •   %d/9 arrive   •   %d rides left   •   %s"%[title,prediction.arrived,left,pace]
 	for line in 6:
 		var b: Button = buttons[line]
 		var action: String = actions[line]

@@ -294,16 +294,22 @@ func forecast(c,lines: Array,held := 0) -> Dictionary:
 	if host<0: return {}
 	var pos := at.duplicate()
 	var trains := history.size()
+	var requests := cards.wanted
 	for i in lines.size():
 		if held&(1<<i): continue
 		var seats := riders(c,pos,lines[i])
 		if not seats: continue
+		if requests: requests &= ~cards.stamp(c,self,pos,lines[i],seats)
 		pos = step(pos,seats)
 		trains += 1
 		if pos==END: break
 	var remaining := distance(c,pos)
 	var arrived: int = pos[0]/2+pos[1]/2+pos[2]/2
-	return {"pos":pos,"trains":trains,"arrived":arrived,"left":remaining,"extra":trains+remaining-target}
+	var result := {"pos":pos,"trains":trains,"arrived":arrived,"left":remaining,"extra":trains+remaining-target}
+	if cards.wanted:
+		result.requests = requests
+		result.with_cards = cards.solve(c,self,pos,requests)[0] if requests else remaining
+	return result
 
 func clear_coach():
 	pass_pair = []

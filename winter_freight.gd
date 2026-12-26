@@ -192,14 +192,19 @@ func switches(c) -> Array:
 # Among shortest yard plans preserve the outing target, then minimize
 # departures (freight moves minus free shunts plus remaining rides).
 # Both positions matter because identical sidings can have different riders.
-func shared_hint(c,at: Array,pos: Array,cache: Dictionary) -> Array:
+func ride_cost(c,pos: Array,wanted: int) -> int:
+	var o = c.outings
+	if wanted: return o.cards.solve(c,o,pos,wanted)[0]
+	return o.distance(c,pos)
+
+func shared_hint(c,at: Array,pos: Array,cache: Dictionary,wanted := 0) -> Array:
 	var o = c.outings
 	if at==goal or (pos==o.END and c.plans.partner<0):
-		var left: int = o.distance(c,pos)
+		var left := ride_cost(c,pos,wanted)
 		return [left,left,suggest(at),false,0,0]
-	var key := [at,pos]
+	var key := [at,pos,wanted]
 	if cache.has(key): return cache[key]
-	var minimum: int = o.distance(c,pos)
+	var minimum := ride_cost(c,pos,wanted)
 	var best := [99,99,-1,false,99,0]
 	for line in 6:
 		var after := step(at,line)
@@ -210,8 +215,11 @@ func shared_hint(c,at: Array,pos: Array,cache: Dictionary) -> Array:
 			var next: Array = o.step(pos,seats) if board else pos
 			# Holding every remaining train always preserves the minimum.
 			# Discard any pickup that makes it impossible to match.
-			if board and o.distance(c,next)>=minimum: continue
-			var tail := shared_hint(c,after,next,cache)
+			var remaining := wanted
+			if board:
+				if wanted: remaining &= ~o.cards.stamp(c,o,pos,line,seats)
+				if ride_cost(c,next,remaining)!=minimum-1: continue
+			var tail := shared_hint(c,after,next,cache,remaining)
 			var total: int = tail[0]+int(board)
 			var holds: int = tail[4]+int(hold)
 			var free: int = tail[5]+int(not board and line==c.plans.partner)

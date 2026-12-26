@@ -1119,6 +1119,20 @@ If an outing is still running after a delivery, compare [its next freight partne
 
 With a freight partner, [the comparison](docs/yard-run-offers.jpg) also counts free yard moves. In [this timetable](docs/yard-run-plan.jpg), Red Bluff shifts two wagons before the first departure. Three trains finish the snow fences and eight more finish Apple blossom day. The planner keeps the shortest freight solutions and the fewest passenger rides, then minimizes total departures including partner shunts. Ties favour more shared rides. Shunts earned by braking are extra.
 
+#### Carry spring postcards on winter trains
+
+Start a winter job and a spring outing. With no freight moves queued, open [**T · Postcards**](docs/joint-start.jpg) at the sidings. Choose writers with **1–3**, or **4** for everyone. You can [compare the two schedules](docs/joint-post.jpg) before changing either plan.
+
+* **G · Fewest rides** keeps the quickest possible passenger finish, then fits as many selected cards as possible. Only the listed cards stay requested.
+* **M · All requests** keeps every selected card when that takes extra rides. If the senders can’t all make their trains together, remove a request or choose G.
+* **Esc** keeps your current requests and drafts. Picking a schedule replaces both drafts and saves the passenger holds. No train leaves until you send it.
+
+Both options use the fewest ordinary freight moves. The service days include the rides left after delivery and assume free partner shunts. Use **J** at the [freight board](docs/joint-ready.jpg) when offered, otherwise **C**. Then open **P** in Spring excursions to run the [remaining passenger draft](docs/joint-remaining.jpg). If you edit the freight plan by hand, **H** accounts for requested cards. A missed request may need an undo or a different selection.
+
+In the example, Red Bluff supplies the free shunts. One shared departure earns gold for Apple blossom day in nine rides and the whole job takes eleven days. With all three cards, passengers share three freight departures. The outing takes ten rides and misses gold by one, but both jobs finish in ten days. Each mailed card adds $1 per passenger booking in Cottonwood after the outing and can supply a stamp for its autumn letter.
+
+Run `godot --headless -s tests/winter_post.gd -- --integration` for the crew trip, save checks and 131 schedule previews across the three delivery stages.
+
 Run `godot --headless -s tests/yard_run.gd -- --integration` to compare the three partners with ordinary coaches on all 192 histories and nine opening pairings. Partner crews save up to three departures in 2,725 of 5,184 cases. In 72 cases the planner changes the sequence of services. Run `godot --headless -s tests/joint_service.gd -- --integration` to check 4,644 opening timetables across 192 building histories and all available coach assignments. The opening delivery can save zero to five departures.
 
 ### Winter freight
