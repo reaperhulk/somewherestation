@@ -22,6 +22,18 @@ Choose **Tomás & Mr. Bell** to [start with the ranch hands and sheet music](doc
 
 Look for **Early Flyer** on the [road map](docs/ranch-roads.jpg). Connect Cottonwood and Silver Bend, finish the schoolhouse and bandstand, then choose any railway home. Even with [Silver Bend as home](docs/ranch-flyer.jpg), **6** on the home board now sends one train to both towns before the night service opens. Cottonwood still gets this train with any opening once both platforms are ready.
 
+### Learn from your first passenger
+
+The [first flag](docs/teacher-first.jpg) decides who teaches you. On day two open **Town projects → Shift+1** to [compare the trains and read the lesson](docs/teacher-offer-0.jpg). Either ticket works. Drive the approach to the waving flag yourself.
+
+| First pickup | What to do | Permanent benefit |
+| --- | --- | --- |
+| Red Bluff · Marta | Press **Space** with the [diamond in blue](docs/teacher-approach-0.jpg). Stop within a quarter yard of the flag. | 15% stronger brakes |
+| Cottonwood · Tomás | Build speed, press **→** to [coast for three yards](docs/teacher-approach-1.jpg), then brake on gold. | [15% more pulling power](docs/teacher-reward-1.jpg) |
+| Silver Bend · Mr. Bell | Press **X** while rolling. Wait for the [second call](docs/teacher-whistle.jpg), press **X** again and brake on gold. | $3 extra for each smooth platform stop |
+
+The [reward](docs/teacher-earned-0.jpg) starts on your next drive carrying passengers or freight for the teacher’s town. A crew stop, backing up or missing the lesson still lets you finish the project. Try again at another ordinary local pickup before the dedication, while flags remain. The teacher stays the same even when you pick up a different town’s order.
+
 ### Day two    /    Compare roads
 
 After helping Marta, Tomás or Mr. Bell, press **Shift+1** in Town projects before booking your second train. Press **M** to compare all six roads from [Red Bluff](docs/opening-roads-0.jpg), [Cottonwood](docs/opening-roads-1.jpg) or [Silver Bend](docs/music-roads.jpg). Trip counts include today. Gold circles mark the larger stage stops. Arrows show the direction of the express delivery.

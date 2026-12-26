@@ -21,7 +21,9 @@ static func ranch(s) -> bool:
 	return (book.dates[3]==1 and book.early_freight[6]==1) or (book.dates[6]==1 and book.stage_guests&64 and s.seats.days[3]==1)
 
 static func sponsor(s) -> int:
-	if s.celebrated: return -1
+	return -1 if s.celebrated else founder(s)
+
+static func founder(s) -> int:
 	var book = s.charter
 	if ranch(s): return 1 if book.dates[3]==1 else 2
 	if book.dates[0]==1 and (book.early_freight[3]==1 or book.early_freight[6]==1): return 0

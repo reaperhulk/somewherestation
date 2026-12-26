@@ -119,6 +119,8 @@ static func available(s) -> bool:
 
 var parcel_town := 0
 var rehearsal := false
+var teacher
+var fitting := -1
 var assist := false
 var guided := false
 var ranch_first := false
@@ -282,6 +284,13 @@ func choose(index: int):
 func launch():
 	# Snapshot the instruction before the switch commits the train.
 	var council = game.service.council
+	var mentor: int = game.service.cab_teacher()
+	if mentor>=0 and mentor in game.service.manifest:
+		fitting = mentor
+		match fitting:
+			0: resistance *= 1.15
+			1: thrust *= 1.15
+			2: tip += 3
 	var early: bool = preload("res://early_services.gd").active(game.service) and not council.contract
 	var fittings: int = council.outings.tickets.earned
 	var post = council.mail
@@ -399,6 +408,11 @@ func launch():
 		if pennants: pennants.begin(self)
 		add_key("",road_call)
 		pass_button = buttons.get_child(-1)
+	if flags.calls and not guided and not pennants and not automatic and game.service.cab_ticket<0 and Flags.sponsor(game.service)>=0:
+		teacher = preload("res://cab_teacher.gd").new()
+		teacher.start(self)
+	if fitting==0: buttons.get_child(2).text = "Space    Brake +15%" if not return_brakes else "Space    Brake +26.5%"
+	elif fitting==1: buttons.get_child(0).text = "↑    Power +15%"
 	add_key("Q    Seeds",sow)
 	seed_button = buttons.get_child(-1)
 	if flags.calls and not (guided or rehearsal or pennants):
@@ -583,6 +597,7 @@ func long_stop() -> bool:
 func back_to_flag():
 	if backing>0. or speed>0. or not long_stop(): return
 	set_lever(Lever.BRAKE)
+	if teacher: teacher.assisted = true
 	reverse_from = metres
 	var gap := metres-aim_distance()
 	# A cubic start and stop has peak speed 1.5d/t and acceleration
@@ -866,7 +881,7 @@ func sound_call():
 	if order: order.whistle()
 	booking.whistle()
 	if pennants and flags.calls: pennants.sound(self)
-	else: game.whistle(true)
+	elif game.whistle(true) and teacher: teacher.whistle(self)
 
 func road_call():
 	if flags.calls:
@@ -901,6 +916,7 @@ func pass_flag():
 	assist = false
 	flags.lower(flags.calls.front().side,false)
 	flags.calls.pop_front()
+	if teacher: teacher.reset()
 	if pennants: pennants.reset(self)
 	if not flags.calls:
 		if flags.transfer>=0: update_transfer()
@@ -983,6 +999,7 @@ func advance(delta: float) -> float:
 			instruments()
 			return clock_at(metres)
 	if assist and flags.calls:
+		if teacher: teacher.assisted = true
 		delta = minf(delta,.05)
 		if aim_distance()-metres-speed*speed/(2.*resistance)<=.24:
 			assist = false
@@ -1003,6 +1020,7 @@ func advance(delta: float) -> float:
 	var changing := (next-speed)/a
 	var before := metres
 	metres += (speed+next)*.5*changing+next*(delta-changing)
+	if teacher and flags.calls: teacher.sample(self,metres-before)
 	if dairy: dairy.sample_speed(before,metres,speed,next)
 	var initial := speed
 	speed = next
@@ -1025,6 +1043,7 @@ func advance(delta: float) -> float:
 		elif speed==0. and absf(gap)<=TOLERANCE and lever==Lever.BRAKE:
 			var side: int = flags.calls.front().side
 			if flags.collect(game.service):
+				if teacher: teacher.collect(self,gap)
 				if game.spare_car:
 					var mass: float = game.spare_car.weight()
 					game.spare_car.board(flags,side,metres)
@@ -1199,10 +1218,10 @@ func lesson():
 	if stopped and flags.transfer>=0:
 		report.text = "Carry "+game.service.TOWNS[flags.transfer/3]+" passengers to use both flags"
 	if compare:
-		label.text = "Room for one pickup    /    The town you help lends a second bay on later trips"
+		label.text = "One pickup    /    Choose who lends a second bay and teaches you to drive"
 		report.text = "Paused on gold    •    V to look ahead"
-		buttons.get_child(2).text = "Space    Take the posts\nHelp finish the corral\nTwo pickups on Cottonwood locals" if ranch_first else "Space    Take the stakes\nMarta marks the road\nTwo pickups on Red Bluff locals"
-		pass_button.text = "2    Drive to "+guest+"\nHelp finish the "+site+"\nTwo pickups on "+stop+" locals"
+		buttons.get_child(2).text = "Space    Take the posts\nHelp finish the corral\nLearn +15% power at Cottonwood" if ranch_first else "Space    Take the stakes\nMarta marks the road\nLearn +15% brakes at Red Bluff"
+		pass_button.text = "2    Drive to "+guest+"\nHelp finish the "+site+"\n"+("Learn +$3 tips at Silver Bend" if band_first else "Learn +15% power at Cottonwood")
 	if scouting:
 		label.text = promise
 		report.text = "Click "+guest+" or press Space to leave the "+goods
@@ -1288,6 +1307,9 @@ func instruments():
 		var load_name: String = "the band" if flags.calls.front().side==1 else "sheet music"
 		var goal := "open Silver Bend"
 		match flags.calls.front().index:
+			0:
+				load_name = "survey stakes" if not flags.calls.front().side else "Marta"
+				goal = "open the canyon road"
 			3:
 				load_name = "Tomás" if flags.calls.front().side else "fence posts"
 				goal = "finish the corral"
@@ -1352,6 +1374,7 @@ func instruments():
 				report.text = "Stopping %.1f yd long"%-aim
 			scale_line.show_stop(left,stop)
 			return
+	if teacher: teacher.display(self,aim)
 	if guided: lesson()
 	if crane and lever!=Lever.BRAKE: crane.display(self)
 	if order:
@@ -1401,6 +1424,7 @@ func survey_signal(aim: float):
 	label.text = cue+("    /    Brake on gold at Red Bluff" if aim>TOLERANCE else "    /    Brake now at Red Bluff")
 
 class BrakeLine extends Control:
+	var survey := false
 	var signal_kind := -1
 	var transfer := -1.
 	var left := 0.
@@ -1431,6 +1455,7 @@ class BrakeLine extends Control:
 		marker = minf(size.x-9.,marker)
 		draw_line(Vector2(8,y),Vector2(size.x-8,y),Color("52726d"),4.)
 		draw_rect(Rect2(x-unit*TOLERANCE,2,2.*unit*TOLERANCE,size.y-4),Color("deb052"))
+		if survey: draw_rect(Rect2(x-unit*.25,2,.5*unit,size.y-4),Color("3289c4"))
 		draw_line(Vector2(train,y),Vector2(marker,y),Color("f6ecce"),3.)
 		draw_circle(Vector2(train,y),5.,Color("76cebd"))
 		var d := Vector2(marker,y)

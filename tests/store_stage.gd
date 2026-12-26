@@ -61,6 +61,9 @@ func run():
 	c.shift.shop.opened = 2
 	# Keep school trades from the store even if the best run changes.
 	var links: int = c.plans.links
+	# The founding coach also depends on those links. Isolate the store.
+	var pioneer: int = c.plans.pioneer
+	c.plans.pioneer = -1
 	c.plans.links = 0
 	for i in 2:
 		c.shift.shop.owner = i
@@ -72,6 +75,7 @@ func run():
 		c.markets.school_routes = 0
 		o.sponsor = -1
 	c.plans.links = links
+	c.plans.pioneer = pioneer
 	c.shift.shop.owner = 0
 	game.build_shop(4)
 	game.refresh()

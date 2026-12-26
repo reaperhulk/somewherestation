@@ -241,7 +241,7 @@ func first_routes(town: int):
 		waiting = "bandstand" if town==1 else "corral"
 	var local: String = s.TOWNS[town]
 	ui.heading("Day two    /    Where will the stage run?")
-	ui.copy("Both trains finish the "+waiting+". Stop at the flag to finish a second project. That project decides which roads you can build.").custom_minimum_size.x = 810
+	ui.copy("Both trains finish the "+waiting+". The flag pickup decides which roads open next.").custom_minimum_size.x = 810
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation",14)
 	ui.sheet.add_child(row)
@@ -260,7 +260,7 @@ func first_routes(town: int):
 		if music: image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		if town==2 and express: image.texture = preload("res://art/route-fountain.jpg")
 		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		image.custom_minimum_size.y = 174
+		image.custom_minimum_size.y = 156
 		var project: String = Booking.WORK[town][1] if express else ("Canyon road" if ranch else "Corral" if music else "Bandstand")
 		ui.label(col,project+"    /    "+("Express stage" if express else "Four road plans"),19,ui.RED,true)
 		var note: String
@@ -274,7 +274,9 @@ func first_routes(town: int):
 		var call: Dictionary = Flags.offers(s,[ticket/3,ticket%3]).front()
 		var mark := "◆    " if Survey.pinned(ui)==ticket else ""
 		ui.button(col,mark+"%d    Drive    /    $%d\nBrake for "%[i+1,s.pair_quote(ticket/3,ticket%3)]+call.load,book_bay.bind(i),ui.GREEN if not express else "73472f")
-	if ranch: ui.copy("Link Cottonwood and Silver Bend for the early Flyer from any home. Build the schoolhouse and bandstand first. Press 2 aboard for a crew stop.").custom_minimum_size.x = 810
+	var teacher = preload("res://cab_teacher.gd")
+	ui.label(ui.sheet,teacher.PEOPLE[town]+"    /    "+teacher.GOALS[town]+"    •    "+teacher.PRIZES[town]+" on "+local+" trains",16,ui.GREEN,true)
+	if ranch: ui.copy("Link Cottonwood and Silver Bend for the early Flyer after the schoolhouse and bandstand. Press 2 aboard for a crew stop.").custom_minimum_size.x = 810
 	else: ui.copy("Press 2 aboard for a crew stop. Tomorrow, press Shift 1 in Town projects to choose the road.")
 	Survey.footer(ui)
 

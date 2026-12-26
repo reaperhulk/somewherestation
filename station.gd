@@ -520,12 +520,17 @@ func store_progress() -> bool:
 	unreadable = false
 	return true
 
-func whistle(short_call := false):
+func whistle_ready() -> bool:
+	if (persist or record_train) and not muted: return not rail_sound.valve.playing
+	return mechanism.smoke.clock>=mechanism.smoke.busy_until
+
+func whistle(short_call := false) -> bool:
 	var audible := (persist or record_train) and not muted
 	var smoke = mechanism.smoke
-	if short_call and (rail_sound.valve.playing if audible else smoke.clock<smoke.busy_until): return
+	if short_call and not whistle_ready(): return false
 	smoke.pull(short_call)
 	if audible: rail_sound.whistle(short_call)
+	return true
 
 # A page can settle while the punch closes. Skip excess taps rather
 # than cutting a sample in half or taking over the station bell.

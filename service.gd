@@ -39,6 +39,13 @@ var ferry := preload("res://ferry_bell.gd").new()
 var parcels := preload("res://bluff_parcels.gd").new()
 var bluff_street := preload("res://bluff_street.gd").new()
 var day := 1
+# Record the pickup that earned the lesson. The day-one waybill
+# identifies the teacher even after the station dedication.
+var cab_ticket := -1
+
+func cab_teacher() -> int:
+	return preload("res://flag_stops.gd").founder(self) if cab_ticket>=0 else -1
+
 var relief := 0
 var switches := 0
 var funds := 0
@@ -859,6 +866,7 @@ func improve() -> bool:
 func save_game(path: String, quality: int, backup := "") -> Error:
 	var data := ConfigFile.new()
 	data.set_value("station","format",1)
+	if cab_ticket>=0: data.set_value("station","cab_ticket",cab_ticket)
 	if relief: data.set_value("station","relief",[relief,switches])
 	data.set_value("station","town_plans",[council.plans.focus,council.plans.partner,council.plans.loaded,council.plans.visits,council.plans.target])
 	if council.plans.driver_badges: data.set_value("station","driver_badges",council.plans.driver_badges)
@@ -1324,6 +1332,10 @@ func try_restore(path: String) -> int:
 	council.shift.deck.restore(council,data.get_value("station","wagon_deck",[]))
 	council.restore_sites(data.get_value("station","works_plan",[]))
 	council.plans.restore(self,data.get_value("station","town_plans",[]))
+	cab_ticket = -1
+	var lesson = data.get_value("station","cab_ticket",-1)
+	if lesson is int and lesson in range(9) and charter.dates[lesson]>1 and preload("res://flag_stops.gd").founder(self)>=0:
+		cab_ticket = lesson
 	var badges = data.get_value("station","driver_badges",0)
 	if badges is int and badges in range(64):
 		for line in 6:
