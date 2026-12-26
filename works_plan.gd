@@ -4,6 +4,7 @@ extends RefCounted
 # independently, even after another town has opened several works.
 const Plans = preload("res://service_plans.gd")
 const SITES := Plans.SITES
+var pairs := preload("res://founding_pairs.gd").new()
 var express := preload("res://express_forecast.gd").new()
 var services := Plans.new()
 var service_edits := []
@@ -158,6 +159,7 @@ func page(ui):
 	ui.label(ui.sheet,"Platform letters    /    %d remaining bookings can share a coach with this plan"%shared,16,ui.RED,true)
 	var actions := HBoxContainer.new()
 	ui.sheet.add_child(actions)
+	ui.button(actions,"F    First two works",pairs.begin.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(actions,"C    Spring coaches",preview.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(actions,"Esc    Discard changes",close.bind(ui,false),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var title := "Keep for practice" if c.home<0 else "Save building order"

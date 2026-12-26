@@ -2135,6 +2135,12 @@ func _unhandled_input(event):
 			if desk.page=="express_forecast" and event.keycode in [KEY_ESCAPE,KEY_R,KEY_S,KEY_W,KEY_N,KEY_1,KEY_2,KEY_3]:
 				desk.chapter.board.planner.express.key(desk,event.keycode)
 				return
+			if desk.page=="works_plan" and event.keycode==KEY_F:
+				desk.chapter.board.planner.pairs.begin(desk)
+				return
+			if desk.page=="founding_pairs" and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_A,KEY_B,KEY_C,KEY_D,KEY_Z,KEY_X,KEY_H,KEY_ESCAPE]:
+				desk.chapter.board.planner.pairs.key(desk,event.keycode)
+				return
 			if desk.page=="works_plan" and event.keycode==KEY_S:
 				desk.open("service_plans")
 				return

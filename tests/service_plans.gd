@@ -35,6 +35,27 @@ func survey():
 					checked += 1
 	print("Verified ",checked," minimum edits across 192 drafts at 10 construction stages")
 
+func compare_pairs(s,p):
+	var f = p.pairs
+	var before: Array = s.council.pack().duplicate(true)
+	for home in 3:
+		var results := []
+		for route in f.SAMPLES[home]:
+			f.trains = route.duplicate()
+			f.compare(s,home)
+			var winners := 0
+			for i in 4:
+				var option = f.choices[i]
+				var trial = option.railway
+				var standard: bool = not trial.missing(home).max()
+				var ready: bool = standard or trial.Bids.offer(trial,home)==trial.Bids.PACT
+				assert(ready==option.ready and option.allowed)
+				if ready: winners |= 1<<i
+			results.append(winners)
+		print("Founding routes ",home," ",results)
+		assert(results==[[6,1,8,4],[6,1,8,2],[1,3,15]][home])
+	assert(before==s.council.pack())
+
 func run():
 	if not render: survey()
 	game = preload("res://station.tscn").instantiate()
@@ -49,11 +70,35 @@ func run():
 	game.refresh()
 	var p = ui.chapter.board.planner
 	var c = ui.s.council
+	compare_pairs(ui.s,p)
 	ui.open("council")
 	press("Red Bluff")
 	press("Nine works")
 	case_key(KEY_L)
 	var initial: Array = p.draft.duplicate()
+	case_key(KEY_F)
+	assert(ui.page=="founding_pairs" and p.pairs.trains==[0,5,0,5])
+	await capture("founders-red")
+	fits()
+	case_key(KEY_H)
+	await capture("founders-guild")
+	fits()
+	assert(p.pairs.trains==[0,0,5,3])
+	case_key(KEY_X)
+	for n in 7: case_key(KEY_6)
+	assert(p.pairs.trains.size()==6)
+	case_key(KEY_Z)
+	assert(p.pairs.trains.size()==5)
+	await capture("founders-flyer")
+	fits()
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="works_plan" and p.draft==initial)
+	press("F    First two works")
+	case_key(KEY_C)
+	assert(ui.page=="works_plan" and p.service_edits==["1"] and p.draft.slice(0,2)==[2,1])
+	assert(c.home<0 and not c.sites)
+	case_key(KEY_Z)
+	assert(p.draft==initial and not p.service_edits)
 	case_key(KEY_S)
 	assert(ui.page=="service_plans" and p.services.choices.size()==9)
 	await capture("service-choices")
@@ -85,6 +130,12 @@ func run():
 	assert(c.invest(ui.s,1,solve(1,0)))
 	ui.open("council")
 	press("Edit nine works")
+	case_key(KEY_F)
+	case_key(KEY_D)
+	assert(ui.page=="founding_pairs" and not p.pairs.choices[3].allowed)
+	await capture("founders-fixed")
+	fits()
+	case_key(KEY_ESCAPE)
 	case_key(KEY_S)
 	assert(not p.history and not p.services.choices.has(1))
 	case_key(KEY_2)
