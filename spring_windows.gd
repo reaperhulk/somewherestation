@@ -49,6 +49,11 @@ var destinations := []
 var exchange := []
 # The winter crew and the second stop determine a three-window story.
 # The diagonal belongs to the local enabled by a third workplace.
+const HOME_TALK := [
+	["We left Red Bluff with a box of nails.", "Now the whole porch is riding back.", "Mind the swing. It’s still got wet paint."],
+	["They sent us up with the last of the apples.", "Did you save any for the ride home?", "Just the seeds. We’ll plant them by the fence."],
+	["That was our last tune for the winter.", "Then why are you carrying a fiddle?", "It’s spring by the time we get home."]
+]
 const RELIEF_TALK := [
 	[
 		["We dug the last post hole in frozen ground.", "My shovel still has a dent.", "Look up the grade. The fence held."],
@@ -448,7 +453,7 @@ func visit(owner_cab,roster: Array):
 		for dest in destinations:
 			if dest!=relief_base: other = dest
 		thanks = outing.thanks_ride
-		exchange = outing.Thanks.TALK[thanks] if thanks>=0 else RELIEF_TALK[relief_base][other]
+		exchange = outing.Thanks.TALK[thanks] if thanks>=0 else HOME_TALK[relief_base] if destinations.count(relief_base)==2 else RELIEF_TALK[relief_base][other]
 	if not tour and roster[0].size()==2 and outing.bench_town>=0:
 		bench_town = outing.bench_town
 		pair = outing.bench_seats
@@ -809,7 +814,7 @@ func look(index: int,dialogue := false):
 			var name: String = g.service.TOWNS[relief_base]+(" thank-you train" if thanks>=0 else " relief coach")
 			if whole:
 				driver.label.text = name+"    /    Choose 1, 2, 3 to hear the story"
-				driver.report.text = g.service.council.winter.REWARDS[thanks] if thanks>=0 else "Triple local" if destinations.count(relief_base)==3 else "One home, two to "+g.service.TOWNS[destinations[0] if destinations[0]!=relief_base else destinations[1]]
+				driver.report.text = g.service.council.winter.REWARDS[thanks] if thanks>=0 else "Triple local" if destinations.count(relief_base)==3 else "Two home to "+g.service.TOWNS[relief_base] if destinations.count(relief_base)==2 else "One home, two to "+g.service.TOWNS[destinations[0] if destinations[0]!=relief_base else destinations[1]]
 			else:
 				driver.label.text = exchange[index]
 				driver.report.text = name+("    •    Next %d"%(index+2) if index<2 else "")

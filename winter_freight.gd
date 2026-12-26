@@ -663,10 +663,11 @@ func relief_targets(c) -> Array:
 	o.sponsor = c.outings.sponsor if c.outings.sponsor>=0 else c.outings.host
 	var rows := []
 	for base in 3:
+		model.tour.relay_stops = c.tour.relay_stops
 		model.winter.supplied = [base]
 		var counts := []
 		for host in 3:
-			o.prepare(model,host,o.RELIEF)
+			o.prepare(model,host,o.relief_route(model))
 			counts.append(o.target)
 		rows.append(counts)
 	return rows
@@ -783,7 +784,9 @@ func page(ui):
 		targets = relief_targets(c)
 		var sponsor: int = c.outings.sponsor if c.outings.sponsor>=0 else c.outings.host
 		var condition: String = "each outing first" if sponsor<0 else c.NAMES[sponsor]+" first"
-		ui.label(ui.sheet,"Relief coach    /    Trains to picnic, blossoms, dance    •    "+condition,16,ui.GREEN,true)
+		var caption := "Relief coach    /    Trains to picnic, blossoms, dance    •    "+condition
+		if c.tour.relay_stops: caption = "Spring trains    /    Picnic, blossoms, dance    •    Two home lets a relay bring an extra group back."
+		ui.label(ui.sheet,caption,16,ui.GREEN,true)
 	if can_assign(c):
 		var slot: int = roster[supplied.size()]
 		var crew: Array = c.Builders.route(c,slot,c.builders[slot])
@@ -798,6 +801,7 @@ func page(ui):
 		if town not in supplied:
 			var extra := ""
 			if not supplied: extra = "    /    %d  ·  %d  ·  %d"%targets[town]+("    •    Triple local" if c.built.count(town)>=3 else "")
+			if not supplied and c.outings.relief_links(c,town): extra += "    •    Two home"
 			if supplied.size()==1: extra = "    •    $8 express on "+c.NAMES[c.orders.corridor(c,town,supplied.front())]
 			if c.peddler.partners[town]>=0: extra += "    •    Pact with "+c.NAMES[c.peddler.partners[town]]
 			if c.plans.school_town()==town and not credit: extra += "    •    Free shunt"

@@ -1609,8 +1609,12 @@ Run `godot --headless -s tests/breakfast_car.gd -- --integration` to check 64 Re
 
 **Relief coach** comes from the [first town you supply in winter](docs/relief-base.jpg). Press **C** and choose a count in the [Relief coach row](docs/relief-coaches.jpg) to [start an outing](docs/relief-outing.jpg). Hover or move keyboard focus across the grid to compare the rules. The crew can also join a [combined freight and passenger timetable](docs/relief-freight.jpg) after the first winter delivery.
 
-* If Cottonwood supplied the coach, a through train can take one group to Cottonwood and two to Red Bluff, or one to Cottonwood and two to Silver Bend. Two groups going to Cottonwood and one to Red Bluff need a different coach to ride together.
+* If Cottonwood supplied the coach, a through train can take one group to Cottonwood and two to Red Bluff, or one to Cottonwood and two to Silver Bend. Run a qualified Red Bluff–Cottonwood relay on the closing tour or a later charter and that train can also take **two home** to Cottonwood and one to Red Bluff.
 * At three works, the crew can also take three groups on its own local. Other trains follow ordinary boarding rules. The assignment lasts for one outing and is available again on replays. Finishing a winter delivery leaves an outing already in progress unchanged.
+
+Look for **Two home** on the [first winter delivery](docs/two-winter.jpg). Only a town at one end of an earned relay can offer the extra seat, and the third group must be going to the opposite end. If both lines ran, supplying the first workplace town first gives its coach both routes. Choose [Relay relief](docs/two-coaches.jpg) when booking. New routes apply to future bookings. A saved outing keeps its seats and gold target.
+
+For example, build six works in Cottonwood and three in Red Bluff, relay between them and supply Cottonwood first. On the [Canyon picnic](docs/two-outing.jpg), take the Valley Limited with [two groups going home](docs/two-coach.jpg). Press **P** then **2** to [hear from the middle window](docs/two-talk.jpg). The picnic takes seven trains instead of eight. Run `godot --headless -s tests/two_home.gd -- --integration` to check that ride, the old eight-train booking, save recovery and all 64 Red Bluff building orders with qualified pilots.
 
 When the relief coach fills all three windows, press **P** while driving to [visit the passengers](docs/spring-relief.jpg). Read the enamel plates left to right. The first diamond identifies the crew that lent the coach. The arrow points to each group’s destination. Red Bluff uses an anvil, Cottonwood an apple and Silver Bend a star.
 
