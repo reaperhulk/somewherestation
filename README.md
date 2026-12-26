@@ -488,6 +488,17 @@ On [later shifts](docs/store-return-2.jpg) with the same reservation, **R** lets
 
 Run `godot --headless -s tests/company_store.gd -- --integration` to compare all 192 construction paths and both reservations. Starting with empty stores after work two and the fair open, the test runs one shift, then follows depot suggestions through work nine. Diverting that shift to open a store changed the train count in 295 of 384 comparisons, ranging from six fewer trains to five more. The two store itineraries finished in different numbers of trains on 157 paths. These are suggested routes, not optimal solutions.
 
+#### Take the store stage in spring
+
+After the closing tour, open **Spring excursions → C** and choose a train count in the [Store stage row](docs/store-coaches.jpg). The line you supplied during construction determines where the stage waits. You can also [pair its trips with winter freight](docs/store-joint.jpg).
+
+* A **guild** sends a stage from the store local back to the town with your first two works. Carry one group for each town and take a third for either.
+* A **co-op** meets the store’s through train at home. One homebound group can bring up to two groups changing for the founding town that loaded the wagon. You can take one group for the other rail stop if there’s space.
+
+The [passenger board](docs/store-outing.jpg) marks connections with an arrow. Pick a departure with a transfer and press **P → S** while driving to [ride the stage](docs/store-road.jpg). The first transfer opens a school exchange for Market Days. You keep the exchange even if you later beat the outing with another coach.
+
+Run `godot --headless -s tests/store_stage.gd -- --integration --survey` to check both store choices across 192 railways and three outings, each played first. Switching stores changes the minimum train count in 222 of 576 comparisons. Against ordinary service, the stage saves trains in 444 of 576 guild schedules and 450 of 576 co-op schedules.
+
 #### Visit the counter
 
 After opening the store, press **S** in **Council → F** or **Council → [Works ledger](docs/counter-book.jpg)**. The ledger keeps the store accessible after the ninth work. The [shop interior](docs/counter-0.jpg) carries the line’s name and the founding workshops’ colors.

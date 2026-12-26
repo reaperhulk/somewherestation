@@ -13,6 +13,16 @@ func line(c,i: int) -> int:
 func goods(c,i: int) -> int:
 	return (c.built[0]+2-i)%3 if c.built[0]==c.built[1] else c.home
 
+func spring_stop(c,i: int) -> int:
+	return line(c,i) if c.built[0]==c.built[1] else c.home
+
+func spring_rule(c,i: int) -> String:
+	var stop := spring_stop(c,i)
+	var connection: String = c.NAMES[stop]+" → "+c.NAMES[c.built[i]]
+	if line(c,i)==stop:
+		return "Store stage    •    "+connection+". Take one or two groups to each town on the store local, up to three in all."
+	return "Store stage    •    "+connection+". On "+c.NAMES[line(c,i)]+", one home group lets up to two take the stage. One seat per rail stop."
+
 # Slots 0–2 are leads, 3–5 are rears. A guild's stock comes from
 # the town the regular service skips. A co-op sends stock from home.
 func winter_slots(c,i: int) -> Array:
@@ -74,6 +84,7 @@ func page(ui,c):
 		ui.copy(("This delivery leaves" if diverted else "Switch routes to leave")+" 1 "+c.Bids.SINGLE[goods(c,i)]+" and open your only store. It can later supply "+c.markets.GOODS[goods(c,i)].to_lower()+" to Valley Hospital.").custom_minimum_size.x = 760
 		ui.label(ui.sheet,benefit(c,i),16,ui.GREEN,true)
 		ui.label(ui.sheet,"Winter crew    /    "+itinerary(c,winter_slots(c,i))+" → back",16,ui.INK,true)
+		ui.label(ui.sheet,"Spring stage    /    "+c.NAMES[spring_stop(c,i)]+" → "+c.NAMES[c.built[i]]+"    •    Up to two groups by road",16,ui.GREEN,true)
 	# Only the selected route has the waiting wagon in yield_for.
 	var other := regular if diverted else alt
 	var gain: Array = c.yield_for(other)

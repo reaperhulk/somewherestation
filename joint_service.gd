@@ -22,6 +22,7 @@ func begin(ui):
 	forecast = c.get_script().new()
 	forecast.home = c.home
 	forecast.built = c.built.duplicate()
+	forecast.shift.shop.owner = c.shift.shop.owner
 	forecast.winter.supplied = c.winter.supplied.duplicate()
 	forecast.winter.prepare(forecast)
 	select(ui,c.outings.charter)
@@ -110,12 +111,12 @@ func page(ui):
 	else:
 		ui.copy("Pick a pairing to review both jobs. Counts assume a shortest freight route and the fewest passenger rides, with no free shunts.")
 	if o.host<0 and o.terminal(c)>=0:
-		for choices in [o.routes(c)+([o.road_service(c)] if c.plans.links else []),o.ruby_towns(c)+[o.Pass.ID]+([o.RELIEF] if w.supplied else [])]:
+		for choices in [o.routes(c)+([o.STORE] if c.shift.shop.owner>=0 else [])+([o.road_service(c)] if c.plans.links else []),o.ruby_towns(c)+[o.Pass.ID]+([o.RELIEF] if w.supplied else [])]:
 			if not choices: continue
 			var row := HBoxContainer.new()
 			ui.sheet.add_child(row)
 			for line in choices:
-				var title: String = "Relief coach" if line==o.RELIEF else o.road_name(line) if line in o.ROADS else o.Pass.title(c) if line==o.Pass.ID else "Ordinary coaches" if line<0 else "Extra coach    /    "+c.NAMES[line]
+				var title: String = "Store stage" if line==o.STORE else "Relief coach" if line==o.RELIEF else o.road_name(line) if line in o.ROADS else o.Pass.title(c) if line==o.Pass.ID else "Ordinary coaches" if line<0 else "Extra coach    /    "+c.NAMES[line]
 				if line in range(3): title = "Ruby    /    "+c.NAMES[line]
 				elif line in range(3,6) and o.stage(c)>=0: title = c.NAMES[line]+" + stage to "+c.NAMES[o.stage(c)]
 				var b = ui.button(row,title,select.bind(ui,line),ui.RED if route==line else ui.INK)
@@ -124,6 +125,7 @@ func page(ui):
 		var service := " with ordinary coaches"
 		if route in range(3): service = " with the ruby bench for "+c.NAMES[route]
 		elif route in o.ROADS: service = " with the "+o.road_name(route).to_lower()
+		elif route==o.STORE: service = " with the store stage"
 		elif route==o.RELIEF: service = " with the "+c.NAMES[w.supplied.front()]+" relief coach"
 		elif route==o.Pass.ID: service = " with the "+o.Pass.title(c)
 		elif route>=3: service = (" with the stage meeting " if o.stage(c)>=0 else " with the extra coach on ")+c.NAMES[route]
@@ -180,6 +182,7 @@ func detail(ui,c,w,o):
 	if o.sponsor<0: ui.copy(c.NAMES[pick.host]+" will keep a double local and send autumn mail from the depot.")
 	if route in range(3): ui.copy("Two places for "+c.NAMES[route]+" on both through lines and the local.")
 	elif route in o.ROADS: ui.copy(o.relay_rule(c,route))
+	elif route==o.STORE: ui.copy(o.coach_rule(c,route))
 	elif route==o.RELIEF: ui.copy(o.relief_rule(c))
 	elif route==o.Pass.ID: ui.copy(o.Pass.rule(c))
 	elif route>=3 and o.stage(c)>=0: ui.copy(c.NAMES[route]+" meets the stage to "+c.NAMES[o.stage(c)]+" at "+c.NAMES[o.terminal(c)]+".")

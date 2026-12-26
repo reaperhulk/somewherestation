@@ -45,6 +45,7 @@ func find_roads(c) -> Array:
 	var assignments := []
 	if c.plans.links: assignments.append(o.road_service(c))
 	if o.stage(c)>=0: assignments.append(o.routes(c)[1])
+	if c.shift.shop.owner>=0: assignments.append(o.STORE)
 	for coach in assignments:
 		for host in 3:
 			o.prepare(c,host,coach)

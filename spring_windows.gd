@@ -457,7 +457,10 @@ func seat_view(index: int):
 		return
 	driver.label.text = g.service.TOWNS[g.service.council.outings.stage_origin]+"    →    "+g.service.TOWNS[road.town]+"    /    "+" + ".join(stage_groups)
 	var express: int = g.service.council.outings.express_ride
-	if express>=0:
+	var store: int = g.service.council.outings.store_ride
+	if store>=0:
+		driver.report.text = "Store stage    •    From "+g.service.council.NAMES[store]
+	elif express>=0:
 		driver.report.text = "Express stage    •    From "+g.service.council.NAMES[express]
 	else:
 		driver.report.text = "Double stage" if stage_groups.size()==2 else "On the stage road"

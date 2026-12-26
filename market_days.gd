@@ -82,6 +82,11 @@ func restore_roads(c,mask):
 	if not c.finished() or not mask is int or mask not in range(512): return
 	if c.outings.sponsor<0 and not c.outings.history: return
 	var stage: int = c.outings.stage(c)
+	# A later gold run can replace the store outing in the record book.
+	var shop = c.shift.shop
+	if shop.owner>=0:
+		var bit := 1<<(3*int(c.built[shop.owner])+int(shop.spring_stop(c,shop.owner)))
+		school_routes |= mask & bit
 	for school in 3:
 		if school==c.home or school not in c.built: continue
 		for source in 3:
