@@ -2217,6 +2217,9 @@ func _unhandled_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if desk.page=="spring_plan" and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_ESCAPE,KEY_P,KEY_D,KEY_C,KEY_H,KEY_Z,KEY_X]:
+				service.council.outings.plan.key(desk,event.keycode)
+				return
 			if desk.page=="founders_week":
 				if event.keycode==KEY_ESCAPE: desk.open("sunday_book")
 				elif event.keycode==KEY_T and headgate: headgate.toys.village.visit(desk)
@@ -2379,6 +2382,9 @@ func _unhandled_input(event):
 			return
 		if desk.page=="excursions" and service.council.outings.host>=0 and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			var outing = service.council.outings
+			if event.keycode==KEY_P:
+				desk.open("spring_plan")
+				return
 			if event.keycode==KEY_R:
 				desk.open("return_tickets")
 				return

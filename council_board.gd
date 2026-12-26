@@ -410,6 +410,9 @@ func sync(ui):
 			if joint.available(c):
 				h.keys[1] = -12
 				captions[1] = "Pair freight and passengers\nCompare shared timetables"
+			if outing.host>=0 and outing.plan.steps and not c.winter.plan:
+				h.keys = [-23,-6]
+				captions = ["Review passenger timetable\n%d planned    /    "%outing.plan.steps.size()+c.NAMES[outing.plan.steps.front()],"Spring excursions\nChoose a train"]
 			if c.clocks.active>=0:
 				h.build_now.text = "Noon bells    /    All six trains"
 				ui.instruction.text = "Wind to noon    •    Red Bluff    /    Cottonwood    /    Silver Bend"
@@ -546,6 +549,7 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-23: ui.open("spring_plan")
 	elif line==-22: ui.open("founders_week")
 	elif line==-21: ui.game.night_office.keys.ring(ui.game,ui.game.night_office.keys.current)
 	elif line==-20: ui.open("sunday_book")

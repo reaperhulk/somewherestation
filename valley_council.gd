@@ -368,6 +368,7 @@ func season_title() -> String:
 	if winter.job>=0 and outings.host>=0:
 		return winter.TARGETS[winter.job]+"    +    "+outings.EVENTS[outings.host]
 	if winter.job>=0: return winter.TARGETS[winter.job]+"    •    %d trains planned"%winter.plan.size()
+	if outings.host>=0 and outings.plan.steps: return outings.EVENTS[outings.host]+"    •    %d planned"%outings.plan.steps.size()
 	if outings.host>=0: return outings.EVENTS[outings.host]+"    •    %d trains run"%outings.history.size()
 	if water.job>=0: return water.JOBS[water.job]
 	if mail.job>=0: return mail.JOBS[mail.job]

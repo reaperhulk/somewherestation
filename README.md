@@ -687,6 +687,18 @@ On the [excursion board](docs/spring-board.jpg), each row follows one round of c
 
 Use **1–6** to drive or **H** to highlight one shortest next step. Choose **[See passengers](docs/spring-ribbons.jpg)** to meet the suggested groups on the platform. Red rosettes come from Red Bluff, green from Cottonwood and blue from Silver Bend. Changing the switch counts the train you actually drove. You can carry the groups on other business, including winter freight or the noon bells. A repeat of the closing tour pauses excursions until the tour ends.
 
+#### Spring passenger timetable
+
+During an outing press **P** on the [passenger board](docs/spring-draft-entry.jpg). The three rows A, B and C each send their front group. The timetable uses your chosen coach and your railway’s actual building order. Planning spends no days.
+
+* Use **1–6** to add a departure. Each ticket lists the rows boarding. Point at it for names. Under the tickets, the [remaining groups](docs/spring-middle.jpg) update as you plan. **On pace** preserves the best finish still possible. A plus sign beside a trip count shows the cost of that choice.
+* **H** highlights a shortest next step from the end of your draft. Click an earlier ticket to undo from there, **Z** to undo one train or **X** to clear the draft. **Esc** returns to the passenger board and keeps the timetable.
+* Watch for [a chance to repeat a line](docs/spring-return.jpg). In this picnic, Canyon Mail followed by two Valley Limited departures gives the packers both rides and [earns stronger brakes](docs/spring-brakes.jpg). The [eight-train plan](docs/spring-ready.jpg) also earns Canyon Mail brakes and finishes at gold.
+* **D** drives the first departure. **C** lets the [crew](docs/spring-crew.jpg) run the draft at 3× even if you have only planned part of the outing. During a crew trip, press **D** to [take over the next train](docs/spring-takeover.jpg) or **Esc** to stop at the depot. The remaining tickets survive saving. The crew waits for a new instruction after loading.
+* A [winter freight plan](docs/spring-held.jpg) takes priority. You can still draft passenger trains. A freight-only run leaves the draft intact. A matching passenger train uses the first ticket. A different occupied passenger route changes the queues and clears the draft.
+
+#### Return tickets
+
 Press **R** during an outing to see [return tickets](docs/returns.jpg). Carry the same group on both legs using the same through line on consecutive occupied excursion trains. The group pays for **10% stronger brakes** on that line from the next run onward. Each of the three through lines can earn this once. A freight-only trip leaves the connection intact. A stagecoach ride counts only if both destinations are on the rail line.
 
 Choose a ticket with **1–3** to highlight its first train, then drive using the normal **1–6** keys. In the pictured dance, drive **6, 6** to earn the Orchard Flyer brakes with the Packers. Drive **6, 5** to leave the [Track hands waiting for Canyon Mail](docs/returns-change.jpg), then **5** again for [a second set of brakes](docs/returns-fitted.jpg). You can still finish in nine trains. If a connection would cost gold, you can always come back on a replay.

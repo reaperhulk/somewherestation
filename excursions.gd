@@ -9,6 +9,7 @@ const LETTERS := [
 	"Mr. Bell teaches the dancers a new turn. The last couple through the arch takes the next train home."
 ]
 const END := [6,6,6]
+var plan := preload("res://spring_plan.gd").new()
 var tickets := preload("res://return_tickets.gd").new()
 var host := -1
 var sponsor := -1
@@ -84,6 +85,7 @@ func fee(town: int) -> int:
 # and the outing. Local hosts exchange visits with the other two towns.
 func prepare(c,town: int,line := -1):
 	charter = line
+	plan.clear()
 	tickets.clear()
 	hub = terminal(c)
 	works = c.built.count(hub)
@@ -196,10 +198,13 @@ func distance(c,pos: Array) -> int:
 	return costs[key]
 
 func suggest(c) -> int:
-	var left := distance(c,at)
+	return suggest_from(c,at)
+
+func suggest_from(c,pos: Array) -> int:
+	var left := distance(c,pos)
 	for line in [3,4,5,0,1,2]:
-		var seats := riders(c,at,line)
-		if seats and distance(c,step(at,seats))<left: return line
+		var seats := riders(c,pos,line)
+		if seats and distance(c,step(pos,seats))<left: return line
 	return -1
 
 func names(pos: Array,seats: Array) -> String:
@@ -259,6 +264,7 @@ func arrive(c,line: int,notes: Array):
 			notes.append(Pass.title(c)+"    •    "+names(at,partners)+" share a seat.")
 	var guests := names(at,seats)
 	notes.append(EVENTS[host]+"    /    "+guests)
+	plan.arrive(line)
 	tickets.board(c,self,line,seats,notes)
 	history.append(line)
 	at = step(at,seats)
@@ -435,6 +441,8 @@ func page(ui):
 			b.disabled = not seats
 	var tools := HBoxContainer.new()
 	ui.sheet.add_child(tools)
+	var draft := "P    Plan trains" if not plan.steps else "P    %d planned"%plan.steps.size()
+	ui.button(tools,draft,ui.open.bind("spring_plan"),ui.GREEN)
 	ui.button(tools,"Suggest a train    ·    H" if hint<0 else "Try "+c.NAMES[hint],advise.bind(ui),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if hint>=0:
 		ui.button(tools,"See passengers",inspect.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -23,13 +23,13 @@ func clear():
 	group = ""
 	routes.clear()
 
-func board(c,o,line: int,seats: Array,notes: Array):
+func board(c,o,line: int,seats: Array,notes: Array,pos := []):
 	if line==pending:
 		earned |= 1<<(line-3)
 		notes.append(group+" paid for new brakes on "+c.NAMES[line]+". Braking power rises 10% from the next run.")
 	clear()
 	if line<3 or earned&(1<<(line-3)): return
-	group = match_pair(c,o,o.at,line,seats)
+	group = match_pair(c,o,pos if pos else o.at,line,seats)
 	if group: pending = line
 
 # Minimize the whole outing including the ticket, then prefer an early
