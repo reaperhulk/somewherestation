@@ -1029,6 +1029,7 @@ func open(which: String):
 		"founding_pairs": chapter.board.planner.pairs.page(self)
 		"works_plan": chapter.board.planner.page(self)
 		"joint_service": chapter.board.joint.page(self)
+		"return_tickets": s.council.outings.tickets.page(self)
 		"spring_coaches": s.council.outings.coaches(self,s.council,false)
 		"coach_forecast": chapter.board.planner.coaches(self)
 		"council": chapter.board.page(self)

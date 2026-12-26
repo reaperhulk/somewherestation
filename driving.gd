@@ -30,6 +30,7 @@ var order
 var speed := 0.
 var metres := 0.
 var target := 0.
+var return_brakes := false
 var resistance := 2.
 var lever := Lever.POWER
 var junction := false
@@ -263,6 +264,7 @@ func choose(index: int):
 func launch():
 	# Snapshot the instruction before the switch commits the train.
 	var council = game.service.council
+	var fittings: int = council.outings.tickets.earned
 	var winter = council.winter
 	var planned: int = winter.plan.front() if council.finished() and winter.plan and not winter.credit else -1
 	junction = false
@@ -318,6 +320,9 @@ func launch():
 	yard_crew = winter_pair and council.yard.crew(council,planned)
 	winter_crew = winter_pair and council.winter_crew(planned)
 	var actual: int = council.LINES.find(game.service.register.entries[0].train)
+	if actual in range(3,6) and fittings&(1<<(actual-3)):
+		return_brakes = true
+		resistance *= 1.10
 	if not automatic and ((pilot_line>=0 and actual==pilot_line) or (brake_test>=0 and actual==brake_test and game.market_car)):
 		pilot = preload("res://pilot_run.gd").new()
 		buttons.get_parent().add_child(pilot)
@@ -337,7 +342,7 @@ func launch():
 	scale_line.show()
 	add_key("↑    Power",set_lever.bind(Lever.POWER))
 	add_key("→    Coast",set_lever.bind(Lever.COAST))
-	add_key("Space    Brake",set_lever.bind(Lever.BRAKE))
+	add_key("Space    Brake +10%" if return_brakes else "Space    Brake",set_lever.bind(Lever.BRAKE))
 	if not game.desk.actions[0].disabled:
 		add_key(game.desk.actions[0].text,visit)
 		rider = buttons.get_child(-1)

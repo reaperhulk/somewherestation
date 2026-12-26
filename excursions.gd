@@ -7,6 +7,7 @@ const LETTERS := [
 	"Mr. Bell teaches the dancers a new turn. The last couple through the arch takes the next train home."
 ]
 const END := [6,6,6]
+var tickets := preload("res://return_tickets.gd").new()
 var host := -1
 var sponsor := -1
 var best := [[],[],[]]
@@ -64,6 +65,7 @@ func fee(town: int) -> int:
 # and the outing. Local hosts exchange visits with the other two towns.
 func prepare(c,town: int,line := -1):
 	charter = line
+	tickets.clear()
 	hub = terminal(c)
 	works = c.built.count(hub)
 	host = town
@@ -204,6 +206,7 @@ func arrive(c,line: int,notes: Array):
 			notes.append(names(at,[row])+" change at "+c.NAMES[hub]+" for the "+c.NAMES[town]+" stage.")
 	var guests := names(at,seats)
 	notes.append(EVENTS[host]+"    /    "+guests)
+	tickets.board(c,self,line,seats,notes)
 	history.append(line)
 	at = step(at,seats)
 	if at!=END:
@@ -225,7 +228,8 @@ func arrive(c,line: int,notes: Array):
 
 func pack() -> Array:
 	var data := [sponsor,best,host,history]
-	if charter>=0 or records.max()>=0: data.append(records+[charter])
+	if charter>=0 or records.max()>=0 or tickets.earned: data.append(records+[charter])
+	if tickets.earned: data.append(tickets.earned)
 	return data
 
 # Check every departure against this railway's actual construction order.
@@ -236,14 +240,15 @@ func replay(c,town: int,runs: Variant,route := -1) -> bool:
 		if not line is int: return false
 		var seats := riders(c,at,line)
 		if not seats: return false
+		if history.size()==runs.size()-1: tickets.board(c,self,line,seats,[])
+		history.append(line)
 		at = step(at,seats)
-	history = runs.duplicate()
 	return true
 
 func restore(c,data: Variant):
-	if c.built.size()!=9 or not data is Array or data.size() not in [4,5]: return
+	if c.built.size()!=9 or not data is Array or data.size() not in [4,5,6]: return
 	var assignments := [-1,-1,-1,-1]
-	if data.size()==5 and data[4] is Array and data[4].size()==4:
+	if data.size()>=5 and data[4] is Array and data[4].size()==4:
 		var allowed := routes(c)
 		for i in 4:
 			if data[4][i] is int and data[4][i] in allowed: assignments[i] = data[4][i]
@@ -262,6 +267,7 @@ func restore(c,data: Variant):
 	best = data[1].duplicate(true)
 	gold = check.gold.duplicate()
 	records = check.records.duplicate()
+	if data.size()==6 and data[5] is int and data[5] in range(8): tickets.earned = data[5]
 	if data[2] is int and data[2] in range(3):
 		if not replay(c,data[2],data[3],assignments[3]) or at==END:
 			charter = -1
@@ -323,6 +329,10 @@ func page(ui):
 		ui.copy(c.NAMES[charter]+" carries three groups. "+rule(c,hub)+" Double locals at "+", ".join(towns)+".")
 	else:
 		ui.copy("The green groups board from top to bottom, one per stop. Locals take two at towns with three works or the first host. Double seats today at "+", ".join(towns)+".")
+	var ticket := "R    Return tickets    •    Ride the same line twice with one group for stronger brakes"
+	if tickets.pending>=0: ticket = "R    "+tickets.group+" need "+c.NAMES[tickets.pending]+" again    •    Earn +10% braking"
+	elif tickets.earned==7: ticket = "R    All three through lines have stronger brakes    •    +10%"
+	ui.button(ui.sheet,ticket,ui.open.bind("return_tickets"),ui.RED if tickets.pending>=0 else ui.INK)
 	for row in 3:
 		var strip := HBoxContainer.new()
 		ui.sheet.add_child(strip)

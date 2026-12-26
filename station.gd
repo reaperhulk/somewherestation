@@ -2258,8 +2258,15 @@ func _unhandled_input(event):
 		if desk.page=="water_trains" and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_H,KEY_Z,KEY_M,KEY_B] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.water.key(desk,event.keycode)
 			return
+		if desk.page=="return_tickets" and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if event.keycode==KEY_ESCAPE: desk.open("excursions")
+			elif event.keycode in range(KEY_1,KEY_4): service.council.outings.tickets.choose(desk,event.keycode-KEY_1)
+			return
 		if desk.page=="excursions" and service.council.outings.host>=0 and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			var outing = service.council.outings
+			if event.keycode==KEY_R:
+				desk.open("return_tickets")
+				return
 			if event.keycode==KEY_H:
 				outing.advise(desk)
 				return
