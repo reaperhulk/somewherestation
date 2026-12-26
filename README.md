@@ -457,7 +457,7 @@ Run `godot --headless -s tests/founders_shift.gd -- --integration` to check both
 
 Each railway can open **one permanent store** between works two and nine. Compare the two locations under **Council → F** before you reserve a shift. After pickup, press **R** to change the delivery train. The new route leaves one unit of the wagon’s extra load at the store. Compare the [two deliveries](docs/store-offer-0.jpg) and check what the next work will still need. **R** switches back. **D** drives the selected train.
 
-The choice becomes permanent when the train delivers the wagon. Detours keep it loaded. You can also finish the shift normally and choose a store on a later shift.
+Check the [winter crew](#winter-freight) route before committing. The choice becomes permanent when the train delivers the wagon. Detours keep it loaded. You can also finish the shift normally and choose a store on a later shift.
 
 * A [Red Bluff guild](docs/store-options-0.jpg) can replace the Valley Limited with the Cottonwood local. Leave one hand to get an extra hand on every later Cottonwood local during construction. The other shift opens a store on the Silver Bend local instead, earning extra food.
 * A [Red Bluff and Silver Bend co-op](docs/store-options-2.jpg) with Cottonwood as home can start in Red Bluff and [deliver on the Orchard Flyer](docs/store-route-2.jpg). Leave one food to get extra food on later Flyers. Reverse the pickup order to put the store on the Valley Limited.
@@ -1287,6 +1287,15 @@ Press **R** at the [winter sidings](docs/winter-crew.jpg) with an empty plan. Pr
 **H** finds the best time to use the crew among ordinary moves. It leaves engine pulls, shunts and spring passengers out of the calculation. In the [pantry example](docs/winter-wait.jpg), the two rows would exchange identical flour wagons right away. Run two Cottonwood locals first and the shed can [trade a stove for flour](docs/winter-use.jpg). That cuts seven ordinary moves to six. When the hint recommends waiting, **Return** queues only the trains before the crew move. Run them, then press **R → H** to check the new yard before confirming.
 
 Run `godot --headless -s tests/winter_workshop.gd -- --integration --exhaustive` to compare the hints with an independent reverse search. Across 192 construction orders, six delivery orders and three stages, the crew shortened 2,981 of 3,456 starting schedules. In 2,102 cases the shortest route required waiting at least one move before calling the crew.
+
+**Where did you open the company store?** Its crew can move one wagon from each of the three towns in a single turn. With an empty plan, press **R → S** to [preview the rotation](docs/winter-store-move.jpg). Each wagon takes the next position shown, and the last wagon goes to the first position. **Return** commits the move. This uses the same crew as the first workplace or circuit pact. You keep your engine, clock and gold shunt.
+
+* A guild takes the rear wagon from the town that stocked the store, the lead wagon on the store’s local and the rear wagon at the guild. In the example, rope moves from Red Bluff to Silver Bend, posts go from Silver Bend to Cottonwood, and rails travel back to Red Bluff.
+* A co-op takes the rear wagon from home, the lead at the delivery town and the lead at the pickup town. Reversing the opening shift reverses the rotation.
+
+**H** checks whether to wait before sending the crew. **A** on the [sidings](docs/winter-store.jpg) includes the store in the [combined timetable](docs/winter-store-plan.jpg). Compare both routes on the [reservation screen](docs/store-options-2.jpg) before picking up the wagon.
+
+Run `godot --headless -s tests/store_yard.gd -- --integration --exhaustive` to compare both store sites across 192 construction orders and three winter jobs, supplying Red Bluff, Cottonwood and Silver Bend in that order. The choice changed the shortest route length in 226 of 576 setups using ordinary moves and one crew. A store improved on the first workshop alone in 194 guild and 158 co-op cases. A separate search checked 24 combined timetables with engine, clock, pact and gold options.
 
 **Which town signed the circuit?** Each [winter delivery](docs/rear-delivery.jpg) uses the receiving town’s own pact. Before planning a train, press **R**, then **3** to [preview a trade of the two rear wagons](docs/rear-swap.jpg). **Return** commits it. The pact and the founding workplace share one crew for that delivery. If the swap sorts every row, the town receives its supplies immediately and no day passes. **H** considers waiting for a better trade. The engine, clock and gold shunt remain available.
 

@@ -115,6 +115,7 @@ func forecast(c):
 	var v = c.get_script().new()
 	v.home = base
 	v.built = draft.duplicate()
+	v.shift.shop.owner = c.shift.shop.owner
 	v.plans.partner = c.plans.partner
 	v.plans.copy_roads(c.plans)
 	v.yard.host = c.yard.host

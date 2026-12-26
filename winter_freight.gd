@@ -30,6 +30,21 @@ var reserve_gold := false
 var workshop_used := false
 const PACT := 3 # Fourth workshop action, after the three town indices.
 var pact_partner := -1
+const STORE := 4
+var store_slots := []
+
+func fit_store(c):
+	var shop = c.shift.shop
+	store_slots = shop.winter_slots(c,shop.owner) if shop.owner>=0 else []
+
+func store_route(c) -> String:
+	return c.shift.shop.itinerary(c,store_slots)+" → back"
+
+func workshop_options() -> Array:
+	var options := [0,1,2]
+	if pact_partner>=0: options.append(PACT)
+	if store_slots: options.append(STORE)
+	return options
 var sizes := []
 var goal := []
 var distances := {}
@@ -112,6 +127,7 @@ func begin(c,town: int) -> bool:
 	if not c.finished() or job>=0 or town not in range(3) or town in supplied: return false
 	job = town
 	pact_partner = c.peddler.partners[job]
+	fit_store(c)
 	engine_used = false
 	clock_used = false
 	workshop_used = false
@@ -296,6 +312,14 @@ func pull(c,town: int,slot: int) -> bool:
 # The forge reaches past the leads, the shed trades its reserve and
 # the hiring hall sends two crews to turn the rows in opposite directions.
 func workshop_move(owner: int,town: int,start: Array) -> Array:
+	if town==STORE:
+		if not store_slots or job<0 or start==goal: return []
+		var rotated := start.duplicate()
+		var slots := []
+		for slot in store_slots:
+			slots.append(offsets[slot%3]+(sizes[slot%3]-1 if slot>=3 else 0))
+		for i in 3: rotated[slots[i]] = start[slots[i-1]]
+		return rotated if rotated!=start and distances.has(rotated) else []
 	if town==PACT:
 		if job<0 or pact_partner<0 or start==goal: return []
 		var rear: int = offsets[job]+sizes[job]-1
@@ -323,7 +347,8 @@ func call_workshop(c,town: int) -> bool:
 	if not after: return false
 	tracks = after
 	workshop_used = true
-	if town==PACT: c.report = c.NAMES[job]+"    •    Traded rear wagons with "+c.NAMES[pact_partner]
+	if town==STORE: c.report = "Store crew    •    "+store_route(c)
+	elif town==PACT: c.report = c.NAMES[job]+"    •    Traded rear wagons with "+c.NAMES[pact_partner]
 	else: c.report = c.WORKS[owner][0]+"    •    Moved wagons with "+c.NAMES[town]
 	check_delivery(c,[])
 	return true
@@ -333,12 +358,13 @@ func call_workshop(c,town: int) -> bool:
 func workshop_route(owner: int) -> Dictionary:
 	var best := {"moves":distances[tracks],"path":[],"town":-1}
 	var seen := {tracks:true}
+	var options := workshop_options()
 	var queue := [[tracks,[]]]
 	for item in queue:
 		var pos: Array = item[0]
 		var path: Array = item[1]
 		if path.size()>=best.moves: break
-		for town in (4 if pact_partner>=0 else 3):
+		for town in options:
 			var after := workshop_move(owner,town,pos)
 			if after and path.size()+distances[after]<best.moves:
 				best = {"moves":path.size()+distances[after],"path":path,"town":town}
@@ -386,6 +412,7 @@ func restore(c,data: Variant):
 	if data[2]==goal or not distances.has(data[2]): return
 	job = data[1]
 	pact_partner = c.peddler.partners[job]
+	fit_store(c)
 	tracks = data[2].duplicate()
 	runs = data[4]
 	engine_used = data.size()>=8 and data[7] is bool and data[7]

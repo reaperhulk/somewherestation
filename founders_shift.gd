@@ -153,7 +153,10 @@ func page(ui):
 			if step and ticket==i and shop.diverted:
 				text = label+"    /    "+c.NAMES[run(c,sites,i)[0]]+" → "+c.NAMES[shop.line(c,i)]+"    •    Store delivery"
 			elif not step and shop.eligible(c,i):
-				text += "\nOptional store    /    "+shop.benefit(c,i)
+				if shop.owner<0:
+					text += "\nOptional store    /    "+shop.benefit(c,i)
+					text += "\nWinter    /    "+shop.itinerary(c,shop.winter_slots(c,i))+" → back"
+				else: text += "\nStore route available    /    "+c.NAMES[shop.line(c,i)]
 			var b = ui.button(ui.sheet,text,select.bind(ui,i),ui.RED if ticket==i else ui.GREEN)
 			b.disabled = step>0
 		shop.page(ui,c)

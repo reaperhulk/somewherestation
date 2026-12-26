@@ -41,6 +41,11 @@ func setup_workshop(desk):
 		var b = ui.button(row,"%d    "%towns.size()+action+"    /    "+count,choose.bind(KEY_1+towns.size()-1),ui.GREEN)
 		b.disabled = not next
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
+	if yard.store_slots:
+		var next: Array = yard.workshop_move(founder,yard.STORE,at)
+		var count := "%d left"%yard.distances[next] if next else "No change"
+		var store = ui.button(ui.sheet,"S    Store    /    "+yard.store_route(c)+"    •    "+count,choose.bind(KEY_S),ui.GREEN)
+		store.disabled = not next
 	status = ui.label(ui.sheet,"Choose a town to preview the move. H checks whether waiting helps.",17,ui.GREEN,true)
 	note = ui.label(ui.sheet,COUNTS,16,ui.INK)
 	var tools := HBoxContainer.new()
@@ -69,6 +74,7 @@ func choose(code: int):
 		if not result: result = yard.workshop_route(founder)
 		town = result.town
 		path = result.path
+	elif code==KEY_S and yard.store_slots: town = yard.STORE
 	elif code-KEY_1 in range(towns.size()):
 		town = towns[code-KEY_1]
 	else: return
@@ -92,7 +98,7 @@ func choose(code: int):
 		confirm.text = "No move needed"
 		return
 	var remaining: int = yard.distances[at]
-	var title: String = "Pact" if town==yard.PACT else c.NAMES[town]
+	var title: String = "Store" if town==yard.STORE else ("Pact" if town==yard.PACT else c.NAMES[town])
 	status.text = "Ordinary moves    %d → %d    /    "%[yard.distances[yard.tracks],prefix.size()+remaining]
 	if prefix:
 		var steps := []
@@ -106,6 +112,7 @@ func choose(code: int):
 			status.add_theme_color_override("font_color",Color(ui.RED))
 			status.text += "    •    Longer route"
 		confirm.text = "Return    Swap rear wagons" if town==yard.PACT else "Return    Move wagons with "+title
+		if town==yard.STORE: confirm.text = "Return    Rotate three wagons"
 	confirm.grab_focus()
 
 func commit_move():

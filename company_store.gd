@@ -13,6 +13,18 @@ func line(c,i: int) -> int:
 func goods(c,i: int) -> int:
 	return (c.built[0]+2-i)%3 if c.built[0]==c.built[1] else c.home
 
+# Slots 0–2 are leads, 3–5 are rears. A guild's stock comes from
+# the town the regular service skips. A co-op sends stock from home.
+func winter_slots(c,i: int) -> Array:
+	if c.built[0]==c.built[1]:
+		return [3+goods(c,i),line(c,i),3+c.built[0]]
+	return [3+c.home,c.built[1-i],c.built[i]]
+
+static func itinerary(c,slots: Array) -> String:
+	var stops := []
+	for slot in slots: stops.append(c.NAMES[slot%3]+(" rear" if slot>=3 else " lead"))
+	return " → ".join(stops)
+
 func on_line(c,route: int) -> bool:
 	return owner>=0 and line(c,owner)==route
 
@@ -61,6 +73,7 @@ func page(ui,c):
 	if owner<0:
 		ui.copy(("This delivery leaves" if diverted else "Switch routes to leave")+" 1 "+c.Bids.SINGLE[goods(c,i)]+" and open your only store. Later trains earn the bonus.").custom_minimum_size.x = 760
 		ui.label(ui.sheet,benefit(c,i),16,ui.GREEN,true)
+		ui.label(ui.sheet,"Winter crew    /    "+itinerary(c,winter_slots(c,i))+" → back",16,ui.INK,true)
 	# Only the selected route has the waiting wagon in yield_for.
 	var other := regular if diverted else alt
 	var gain: Array = c.yield_for(other)

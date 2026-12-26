@@ -20,6 +20,15 @@ func departures(c,save: bool) -> int:
 				else:
 					later.append([next,item[1],item[2],item[3],item[4]])
 					if line<3 and item[2]: queue.append([next,item[1],false,item[3],item[4]])
+			if item[4] and w.store_slots:
+				var next := pos.duplicate()
+				var prev: int = w.store_slots.back()
+				for slot in w.store_slots:
+					var a: int = w.goal.rfind(prev%3) if prev>=3 else w.goal.find(prev)
+					var b: int = w.goal.rfind(slot%3) if slot>=3 else w.goal.find(slot)
+					next[b] = pos[a]
+					prev = slot
+				queue.append([next,item[1],item[2],item[3],false])
 			if item[4] and w.pact_partner>=0:
 				var next := pos.duplicate()
 				var a: int = w.goal.rfind(w.job)

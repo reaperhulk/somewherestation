@@ -266,6 +266,7 @@ func circuit_page(ui):
 func winter_offers(v,legs: Array) -> Dictionary:
 	var yard = v.winter
 	yard.prepare(v)
+	yard.fit_store(v)
 	var offers := {}
 	for leg in legs:
 		var owner: int = leg[0]
