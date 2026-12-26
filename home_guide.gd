@@ -223,7 +223,7 @@ func trial(s):
 	c.home = town
 	c.plans.partner = s.council.plans.partner
 	c.plans.loaded = s.council.plans.loaded
-	c.plans.links = s.council.plans.links
+	c.plans.copy_roads(s.council.plans)
 	c.plans.visits = s.council.plans.visits.duplicate()
 	c.plans.host = s.council.plans.host
 	c.focus = target
@@ -331,7 +331,10 @@ func page(ui):
 		var lock := Early.platform(ui.s,line,town) if today else ""
 		var detail: String = lock if lock else "+"+c.quantities(c.yield_for(line,today))
 		var title: String = "%d    %s\n"%[line+1,c.NAMES[line]]+detail
+		var delivery: String = c.plans.stage_note(c,line)
+		if delivery: title = title.replace(c.NAMES[line],c.NAMES[line]+" + stage")
 		var b: Button = ui.button(trains,title,edit.bind(ui,KEY_1+line),ui.GREEN)
+		if delivery: b.tooltip_text = delivery+"    /    Two works there double the delivery."
 		b.custom_minimum_size.x = 211
 		b.disabled = route.size()>=6 or not lock.is_empty()
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL

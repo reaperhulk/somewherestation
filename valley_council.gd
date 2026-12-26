@@ -121,6 +121,8 @@ func invest(s,town: int,job=null,source := -1,units := 0) -> bool:
 	shift.clear()
 	peddler.clear()
 	if built.size()<9 and built.count(town)==2: report += "    •    Council → Peddler trains"
+	if built.size()<9 and built.count(town)==2 and plans.stage_line(town)>=0:
+		report += "    •    "+plans.stage_note(self,plans.stage_line(town))
 	if built.size()==1: report += "    •    Council → "+first.TITLES[town]+" to choose a destination"
 	if built.size()==9:
 		sites.clear()
@@ -209,6 +211,9 @@ func yield_for(line: int,early := false) -> Array:
 	shift.apply(self,line,cargo)
 	yard.apply(self,line,cargo)
 	plans.apply(line,cargo)
+	if plans.stage_source(line)>=0:
+		var stage := plans.stage_load(self,line)
+		for i in 3: cargo[i] += stage[i]
 	return cargo
 
 func arrive(s, train: String, notes: Array,early := false):
@@ -249,6 +254,8 @@ func arrive(s, train: String, notes: Array,early := false):
 		report = ENDINGS[home]+"    "+str(finale)+" / "+str(itinerary().size())
 	else:
 		var gain := yield_for(line,early)
+		var stage := plans.stage_note(self,line)
+		if stage: notes.append(stage)
 		var receiving := plans.destination(line)
 		var contest := plans.host<0
 		if first.active(self):
@@ -354,7 +361,13 @@ func score(s,line: int) -> int:
 	var need := missing(goal())
 	var gain := yield_for(line)
 	if plans.picks_up(line) and not plans.loaded: value += 4
-	for i in 3: value += mini(need[i],gain[i])*4
+	# A pickup and a home charge together score ten. They must never
+	# outrank completing the bill, or the two can alternate forever.
+	var completes: bool = need.max()>0
+	for i in 3:
+		value += mini(need[i],gain[i])*4
+		if gain[i]<need[i]: completes = false
+	if completes and not needs_fair(s): value += 11
 	if home==0 and not charge and iron.steel(line): value += 6
 	if home==1 and not charge and market.loads(line): value += 6
 	if home==2 and visit_mask(line)&~charge: value += 6

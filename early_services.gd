@@ -81,6 +81,10 @@ static func board(ui):
 				if gifts: text += "   •   +%d lamp%s"%[gifts.size(),"" if gifts.size()==1 else "s"]
 				tip = s.request(0,pair[0])+" + "+s.request(1,pair[1])+"    /    $%d"%s.pair_quote(pair[0],pair[1])
 				for note in s.charter.preview(s,pair[0],pair[1]): tip += "\n"+note
+				var stage: String = c.plans.stage_note(c,line)
+				if stage:
+					text = text.replace(c.NAMES[line],c.NAMES[line]+" + stage")
+					tip += "\n"+stage
 			else: text += "\n"+lock
 			if line==SPECIAL[c.home] and not lock:
 				text = text.replace(c.NAMES[line],c.NAMES[line]+("  ✓" if c.contract else "  ★"))

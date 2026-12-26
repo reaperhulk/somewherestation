@@ -21,7 +21,7 @@ static func copy(c):
 	v.contract_source = c.contract_source
 	v.plans.partner = c.plans.partner
 	v.plans.loaded = c.plans.loaded
-	v.plans.links = c.plans.links
+	v.plans.copy_roads(c.plans)
 	v.plans.visits = c.plans.visits.duplicate()
 	v.plans.host = c.plans.host
 	v.first.restore(v,[c.first.target,c.first.reserve,c.first.last,c.first.seals])

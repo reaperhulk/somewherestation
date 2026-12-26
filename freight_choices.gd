@@ -28,7 +28,7 @@ func calculate(c):
 		model = plan.forecast(c)
 	else:
 		model = plan.projected(c)
-	model.plans.links = c.plans.links
+	model.plans.copy_roads(c.plans)
 	for i in 6:
 		var source := i/2
 		var town := (source+1+i%2)%3

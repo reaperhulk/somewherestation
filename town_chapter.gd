@@ -187,7 +187,7 @@ func bay_routes() -> Array:
 func last_road_page(s,town: int):
 	ui.heading("Last road    /    Choose the stage stop")
 	ui.copy(s.TOWNS[town]+" lends its spare wagon to the other two towns. Finish both projects to open the last road and recruit the third winter crew.").custom_minimum_size.x = 745
-	ui.copy("The passengers you collect at Stage road keep the large stagecoach. On spring outings their local takes three groups. Two can continue together to either neighbour.")
+	ui.copy("The stage brings supplies to the train below. Two works in the stage town double the load. In spring its local takes three groups. Two can go on together by road.")
 	var routes := bay_routes()
 	for i in routes.size():
 		var p: int = routes[i]/3
@@ -195,7 +195,8 @@ func last_road_page(s,town: int):
 		ui.label(ui.sheet,"Wagon landing    /    "+s.CARGO[p][2]+"    →    Stage road    /    "+s.PEOPLE[f][2],17,ui.GREEN,true)
 		var jobs: String = Booking.WORK[p][2]+" + "+Booking.WORK[f][2]
 		var title: String = "%d    Large stage at "%(i+1)+s.TOWNS[f]+"    •    $%d"%s.pair_quote(p,f)
-		ui.button(ui.sheet,title+"\n"+jobs+"    /    "+s.TOWNS[p]+" first",book_bay.bind(i),ui.RED if not i else ui.GREEN)
+		var stage: String = s.council.NAMES[5-f]+" +2 "+s.council.GOODS[f]
+		ui.button(ui.sheet,title+"\n"+jobs+"    /    "+stage,book_bay.bind(i),ui.RED if not i else ui.GREEN)
 	var plans = s.council.plans
 	if plans.partner<0:
 		ui.copy("Set a priority in Town plans to sign a freight partner free. Hiring later costs $%d."%plans.PRICE if plans.focus<0 else "Finish both projects to sign "+s.TOWNS[plans.focus]+" as your freight partner.")
@@ -226,7 +227,7 @@ func bay_page():
 		b.tooltip_text = "Upgrade this spring road to two groups in either direction." if linked else s.council.NAMES[line]+"    •    In winter, brake on gold at the second stop to earn a free shunt."
 	ui.copy("Brake at each flag or press V then Space for a crew stop. Press ↑ after the first pickup to continue. W shows the wagon.")
 	if plans.links and s.stamps.count(2)==2 and s.stamps.count(1)==1 and not s.charter.waiting() and s.stamps[town]==2:
-		ui.copy("New road    •    Serve a different town to unlock one last two-stop train between the neighbours. Double stage    •    Both linked locals carry three groups in spring.")
+		ui.copy("New road opens a final train between neighbours. Double stage brings supplies from the other town on both locals. Each seats three groups in spring.")
 	elif plans.links:
 		ui.copy("New road    •    Link another town for spring trips and winter freight. Double stage    •    Both locals carry three groups in spring. Two can take the stage.")
 	else:

@@ -50,6 +50,37 @@ func read_waybills(book):
 	# On a complete triangle, the last roadside party keeps the stage.
 	if links==7: stage_hub = guest
 
+func copy_roads(other):
+	links = other.links
+	double_stage = other.double_stage
+	stage_hub = other.stage_hub
+
+# A large stage meets the through train which skips its own town.
+# A doubled road instead brings each local goods from the opposite end.
+func stage_source(line: int) -> int:
+	if line in range(3,6) and stage_hub==5-line: return stage_hub
+	if double_stage and line in range(3):
+		for other in 3:
+			if other!=line and double_stage & (1<<(3-line-other)): return other
+	return -1
+
+func stage_line(source: int) -> int:
+	for line in 6:
+		if stage_source(line)==source: return line
+	return -1
+
+func stage_load(c,line: int) -> Array:
+	var cargo := [0,0,0]
+	var source := stage_source(line)
+	if source>=0 and c.built.size()<9:
+		cargo[source] = 4 if c.built.count(source)>=2 else 2
+	return cargo
+
+func stage_note(c,line: int) -> String:
+	var source := stage_source(line)
+	if source<0 or c.built.size()>=9: return ""
+	return c.NAMES[source]+" stage    •    +"+c.quantities(stage_load(c,line))
+
 func linked(a: int,b: int) -> bool:
 	return a>=0 and b>=0 and a!=b and bool(links&(1<<(3-a-b)))
 

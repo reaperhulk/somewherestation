@@ -150,7 +150,9 @@ func page(ui):
 				reward = c.PERKS[n]+"    •    Night watch %d    /    "%(1+c.built.size()/3)+c.midnight.TOOLS[town]
 			if c.built.size() in [4,7]:
 				reward = c.PERKS[n]+"    •    "+bids.promise(c.built+[town])
-			if n==1 and c.built.size()<8: reward += "    •    Peddler"
+			if n==1 and c.built.size()<8:
+				reward += "    •    Peddler"
+				if c.plans.stage_line(town)>=0: reward += " + 2× stage"
 			var pick: Button = ui.button(ui.sheet,text+"\n"+price+"    /    "+reward,project.bind(ui,town),ui.RED if c.goal()==town else ui.GREEN)
 			if links: pick.tooltip_text = c.orders.JOBS[town]+"    •    Carry both bookings in Platform letters to recruit a winter crew."
 			if c.built.size() in [3,6]:
@@ -163,6 +165,8 @@ func page(ui):
 				var backhaul: String = "Two crates from the town you skip. All six freight bonuses go to "+c.NAMES[town] if town==c.built[0] else "A crate from each partner, in building order. Partners split six freight bonuses"
 				pick.tooltip_text += "\nFounders’ Week    •    "+backhaul+"."
 			if n==1 and c.built.size()<8:
+				var road: int = c.plans.stage_line(town)
+				if road>=0: pick.tooltip_text += "\n"+c.NAMES[road]+" receives 4 "+c.GOODS[town]+" by stage instead of 2."
 				pick.tooltip_text += "\nJ → R    Open a two-train trade circuit. Spend "+c.peddler.supply(c,town)+" for up to 2 supplies at the first stop and 3 at the second."
 			if c.peddler.waiting.max()>=0: pick.tooltip_text += "\nOpening this work ends all unfinished trade circuits."
 			pick.disabled = c.goal()==town and (c.missing(town).max()>0 or not s.celebrated or c.needs_fair(s))
@@ -300,6 +304,10 @@ func line_button(ui,row,line: int):
 		b.tooltip_text += "\nContract    "+preload("res://home_contract.gd").reward(c)
 		b.tooltip_text += "\nW    Inspect the load aboard. Brake earlier with a heavy car."
 		b.text = b.text.replace(c.NAMES[line],c.NAMES[line]+"  ✓")
+	var stage: String = c.plans.stage_note(c,line)
+	if stage:
+		b.text = b.text.replace(c.NAMES[line],c.NAMES[line]+" + stage")
+		b.tooltip_text += "\n"+stage+"    /    Two works there double the delivery."
 	var transfer: String = c.plans.tip(c,line)
 	if c.yard.collects(c,line): b.tooltip_text += "\nCollect the wagon from "+c.NAMES[c.yard.origin]
 	if transfer: b.tooltip_text += "\n"+transfer
@@ -472,6 +480,7 @@ func sync(ui):
 				var gain: String = "+"+c.quantities(c.yield_for(line)) if c.built.size()<9 else c.ENDINGS[c.home]
 				var tip: String = c.power() if c.built.size()<9 else "Leg %d of %d    •    Other trains keep your place"%[c.finale+1,c.itinerary().size()]
 				var exchange: String = c.plans.tip(c,line)
+				if c.plans.stage_source(line)>=0 and c.built.size()<9: tip = c.plans.stage_note(c,line)
 				if exchange: tip = exchange
 				if c.troupe.needs(c,line): tip = "Bring "+c.troupe.PEOPLE[line*2]+" and "+c.troupe.PEOPLE[line*2+1]+" aboard"
 				if c.letters.request(c,line-3)>=0: tip = "Stop on gold for "+c.letters.TITLES[line-3].to_lower()
