@@ -33,6 +33,7 @@ var job := -1
 var state := START.duplicate()
 var history := []
 var pending := -1
+var plan := preload("res://coach_plan.gd").new()
 var aboard := []
 var lender := -1
 var hint := -1
@@ -103,6 +104,7 @@ func departures(c) -> Dictionary:
 	return groups
 
 func begin(c,index: int):
+	plan.clear()
 	job = index
 	current = 0
 	state = START.duplicate()
@@ -161,10 +163,10 @@ func restore(c,data):
 			return
 		history.append(to)
 
-func riders(after: Array) -> String:
+func riders(after: Array,before := state) -> String:
 	var names := []
 	for i in 3:
-		if after[i+1]!=state[i+1]: names.append(GUESTS[i])
+		if after[i+1]!=before[i+1]: names.append(GUESTS[i])
 	return ", ".join(names) if names else "Empty coach"
 
 func arrive(c,actual: int,notes: Array):
@@ -172,6 +174,10 @@ func arrive(c,actual: int,notes: Array):
 	var to := pending
 	pending = -1
 	if actual!=line(c,origin_for(to),to%4): return
+	if plan.steps:
+		if plan.steps.front()==to: plan.steps.pop_front()
+		else: plan.clear()
+		if not plan.steps: plan.editing = false
 	if to>=16: lender = c.winter.supplied[fleet-1]
 	var after: Array = choices(c,state)[to]
 	c.report = riders(after)+"    •    "+STOPS[origin_for(to)]+" to "+STOPS[to%4]
@@ -198,6 +204,13 @@ func start(ui,index: int):
 	ui.game.refresh()
 	ui.open("last_coach")
 
+func send(ui,action: int):
+	var c = ui.s.council
+	if job<0 or not available(c) or ui.s.done&3 or pending>=0 or not choices(c,state).has(action): return
+	pending = action
+	ui.chapter.board.choose(ui,line(c,origin_for(action),action%4))
+	if not ui.game.driver: pending = -1
+
 func key(ui,code: int):
 	var c = ui.s.council
 	if not available(c): return
@@ -217,6 +230,8 @@ func key(ui,code: int):
 	var to := code-KEY_1
 	if job<0:
 		if to in range(6): start(ui,to)
+	elif plan.editing or code==KEY_P:
+		plan.key(ui,code)
 	elif code==KEY_H:
 		hint = solve(c,state)[1]
 		current = 4 if hint>=16 else 0
@@ -224,9 +239,7 @@ func key(ui,code: int):
 	elif to>=0 and not ui.s.done&3:
 		var options := departures(c).keys()
 		if to>=options.size(): return
-		pending = options[to]
-		ui.chapter.board.choose(ui,line(c,origin_for(pending),pending%4))
-		if not ui.game.driver: pending = -1
+		send(ui,options[to])
 
 func page(ui):
 	var c = ui.s.council
@@ -250,48 +263,14 @@ func page(ui):
 			if runs[i]:
 				result = ("Gold" if awards[i] else "Best")+"    %d trains"%runs[i]
 			ui.button(ui.sheet,"%d    %s    /    %s"%[i+1,TITLES[i],result],start.bind(ui,i),ui.RED if i==runs.find(0) else ui.GREEN)
+	elif plan.editing:
+		plan.page(ui)
 	else:
-		var origin: int = state[current]
-		ui.label(ui.sheet,("Relief at " if current else "Main at " if fleet else "Coach at ")+STOPS[origin]+"    •    %d trains run    /    Gold in %d"%[history.size(),par],20,ui.GREEN,true)
-		if fleet:
-			var other: String = "Main" if current else "Relief"
-			ui.button(ui.sheet,"R    Switch to "+other+" at "+STOPS[state[4-current]],key.bind(ui,KEY_R),ui.INK)
-		else:
-			ui.copy("Each ticket starts where its owner waits. Choose who boards for the next stop or run empty to fetch someone.")
-		for i in 3:
-			var path: Array = ROUTES[job][i]
-			var stops := []
-			for town in path.slice(state[i+1]): stops.append(STOPS[town])
-			var waiting: bool = path[state[i+1]]==origin and stops.size()>1
-			ui.label(ui.sheet,GUESTS[i]+"    /    "+"   →   ".join(stops)+("    •    Home" if stops.size()==1 else ""),18,ui.RED if waiting else ui.INK,true)
-		if fleet: ui.copy("Both coaches stay where you leave them. Three works in the lending town give the relief coach a third seat.")
-		else: ui.copy("Three works add a seat on arrivals, four on departures. The winter express adds one each way. Three seats maximum.")
-		var groups := departures(c)
-		var options := groups.keys()
-		var focus := hint
-		if focus<0:
-			for option in options:
-				if groups[option].slice(1,4)!=state.slice(1,4):
-					focus = option
-					break
-		for to in 4:
-			if to==origin: continue
-			var count := relief_seats(c) if current else seats(c,origin,to)
-			var line_row := HBoxContainer.new()
-			ui.sheet.add_child(line_row)
-			var title = ui.label(line_row,STOPS[to]+"   /   %d "%count+("seat" if count==1 else "seats"),16,ui.INK)
-			title.custom_minimum_size.x = 210
-			title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			for action in options:
-				if action%4!=to: continue
-				var n := options.find(action)
-				var text := "%d    "%(n+1)+riders(groups[action])
-				var b = ui.button(line_row,text,key.bind(ui,KEY_1+n),ui.RED if hint==action else ui.GREEN)
-				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				if focus==action: b.name = "CoachHint"
+		show_tickets(ui,state,true)
 		var row := HBoxContainer.new()
 		ui.sheet.add_child(row)
-		ui.button(row,"Shortest next leg    [H]",key.bind(ui,KEY_H),ui.INK)
+		ui.button(row,"P    Plan trips",key.bind(ui,KEY_P),ui.GREEN)
+		ui.button(row,"H    Hint",key.bind(ui,KEY_H),ui.INK)
 		ui.button(row,"Restart evening",start.bind(ui,job),ui.INK)
 		ui.button(row,"Abandon evening",start.bind(ui,-1),ui.INK)
 	var links := HBoxContainer.new()
@@ -299,3 +278,48 @@ func page(ui):
 	if ui.game.headgate and ui.game.headgate.cabinet.selected>=0:
 		ui.button(links,"Keepsake cabinet    /    %d of 6"%(6-best.count(0)),ui.game.headgate.cabinet.visit.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(links,"Valley council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+func show_tickets(ui,at: Array,editable: bool):
+	var c = ui.s.council
+	var origin: int = at[current]
+	if not plan.editing: ui.label(ui.sheet,("Relief at " if current else "Main at " if fleet else "Coach at ")+STOPS[origin]+"    •    %d trains run    /    Gold in %d"%[history.size(),par],20,ui.GREEN,true)
+	if editable and fleet:
+		var other: String = "Main" if current else "Relief"
+		ui.button(ui.sheet,(("Relief" if current else "Main")+" at "+STOPS[origin]+"    /    " if plan.editing else "")+"R    Switch to "+other+" at "+STOPS[at[4-current]],key.bind(ui,KEY_R),ui.INK)
+	elif not plan.editing:
+		ui.copy("Each ticket starts where its owner waits. Choose who boards for the next stop or run empty to fetch someone.")
+	for i in 3:
+		var path: Array = ROUTES[job][i]
+		var stops := []
+		for town in path.slice(at[i+1]): stops.append(STOPS[town])
+		var waiting: bool = path[at[i+1]]==origin and stops.size()>1
+		ui.label(ui.sheet,GUESTS[i]+"    /    "+"   →   ".join(stops)+("    •    Home" if stops.size()==1 else ""),18,ui.RED if waiting else ui.INK,true)
+	if not editable: return
+	if plan.editing:
+		if not fleet: ui.label(ui.sheet,"Add a train from "+STOPS[origin],17,ui.GREEN,true)
+	elif fleet: ui.copy("Both coaches stay where you leave them. Three works in the lending town give the relief coach a third seat.")
+	else: ui.copy("Three works add a seat on arrivals, four on departures. The winter express adds one each way. Three seats maximum.")
+	var groups := {}
+	add_choices(c,at,current,groups)
+	var options := groups.keys()
+	var focus := hint
+	if focus<0:
+		for option in options:
+			if groups[option].slice(1,4)!=at.slice(1,4):
+				focus = option
+				break
+	for to in 4:
+		if to==origin: continue
+		var count := relief_seats(c) if current else seats(c,origin,to)
+		var line_row := HBoxContainer.new()
+		ui.sheet.add_child(line_row)
+		var title = ui.label(line_row,STOPS[to]+"   /   %d "%count+("seat" if count==1 else "seats"),16,ui.INK)
+		title.custom_minimum_size.x = 210
+		title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		for action in options:
+			if action%4!=to: continue
+			var n := options.find(action)
+			var text := "%d    "%(n+1)+riders(groups[action],at)
+			var b = ui.button(line_row,text,key.bind(ui,KEY_1+n),ui.RED if hint==action else ui.GREEN)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if focus==action: b.name = "CoachHint"

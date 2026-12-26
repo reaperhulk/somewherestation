@@ -816,6 +816,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 			data.set_value("station","excursions",council.outings.pack())
 		if council.coach.job>=0 or council.coach.best.count(0)<6:
 			data.set_value("station","last_coach",council.coach.pack())
+			if council.coach.plan.steps: data.set_value("station","coach_plan",council.coach.plan.steps)
 		if council.ditch.hub>=0:
 			data.set_value("station","acequia",council.ditch.pack())
 		if council.midnight.visits:
@@ -1230,6 +1231,7 @@ func try_restore(path: String) -> int:
 	council.midnight.restore(council,data.get_value("station","midnight_wire",[]))
 	council.ditch.restore(council,data.get_value("station","acequia",[]))
 	council.coach.restore(council,data.get_value("station","last_coach",[]))
+	council.coach.plan.restore(council,data.get_value("station","coach_plan",[]))
 	council.clocks.restore(council,data.get_value("station","town_clocks",[]))
 	council.troupe.restore(self,data.get_value("station","troupe",[]))
 	council.troupe.road.restore(council,data.get_value("station","road_show",[]))

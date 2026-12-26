@@ -200,7 +200,8 @@ func start(ui,town: int):
 func key(ui,code: int):
 	if job<0: return
 	if code==KEY_C:
-		ui.s.council.dispatcher.start(ui,false)
+		var crew = ui.s.council.dispatcher
+		crew.start(ui,crew.Duty.MAIL)
 		return
 	if code==KEY_P:
 		if plan: return

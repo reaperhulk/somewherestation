@@ -352,7 +352,11 @@ func sync(ui):
 					if c.coach.available(c):
 						h.keys = [-14,-1]
 						ui.left.text = "Last coach    /    %d of 6 evenings"%(6-c.coach.best.count(0))
-						captions = ["Last coach\n"+("Take the gardeners home" if c.coach.job<0 else c.coach.TITLES[c.coach.job]+" from "+c.coach.STOPS[c.coach.state[0]]),"Valley council\nRevisit the garden or seasons"]
+						captions = ["Last coach\n"+("Take the gardeners home" if c.coach.job<0 else c.coach.TITLES[c.coach.job]+" from "+c.coach.STOPS[c.coach.state[c.coach.current]]),"Valley council\nRevisit the garden or seasons"]
+						if c.coach.plan.steps:
+							var step: int = c.coach.plan.steps.front()
+							h.keys = [-16,-14]
+							captions = ["Drive "+("relief" if step>=16 else "main")+" coach\n"+c.coach.STOPS[c.coach.origin_for(step)]+" to "+c.coach.STOPS[step%4],"Review coach plan\n%d planned"%c.coach.plan.steps.size()]
 			elif c.mail.delivered.size()==3 and c.mail.job<0 and c.water.job<0 and outing.count()<3:
 				h.keys = [-6,-1]
 				ui.left.text = "Spring excursions    /    %d of 3"%outing.count()
@@ -464,6 +468,7 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-16: ui.s.council.coach.key(ui,KEY_D)
 	elif line==-15: ui.s.council.ditch.visit(ui)
 	elif line==-14: ui.open("last_coach")
 	elif line==-13: ui.open("acequia")

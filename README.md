@@ -277,6 +277,16 @@ Look for a different miniature on each evening’s sill, from schoolbooks and a 
 
 Press **H** to highlight a shortest next move from your current position, then **Return** to drive it. There is no time limit. Finishing each evening raises passenger fares by $1 permanently, up to $6 total. Replay to beat your train count. Restarting or abandoning an evening keeps your records.
 
+#### Plan an evening
+
+Choose an evening and press **P** to [plan up to 18 trips](docs/coach-plan.jpg). Number keys add trips without running a train. Each ticket shows its destination, coach and riders’ initials. A dash marks an empty trip. Hover for the full names and route. The passenger list shows where everyone will be after the planned trips. With two coaches, **R** switches which one you plan for next.
+
+**Best finish** adds up the trips already run, the pencilled trips and the fewest further trips needed to get everyone home. When a detour puts gold out of reach, [try a different connection](docs/coach-detour.jpg). **H** highlights one shortest next step. Click a ticket to undo that trip and everything after it. **Z** undoes one trip, **X** clears the unrun plan and **P** returns to direct driving when the plan is empty.
+
+Press **D** to drive the first trip. If you change the points and run a different line, the coach and all its riders keep waiting. At the depot, **1** drives the next scheduled trip and **2** reviews the plan. Once the preview [brings everyone home](docs/coach-solved.jpg), **C** sends the [crew at triple speed](docs/coach-dispatch.jpg). Press **Esc** to stop after the current trip. The remaining tickets survive a reload. You decide when to resume.
+
+Run `godot --headless -s tests/coach_plan.gd -- --integration` to test editing, changes at the junction, manual driving, pausing a crew, resuming a saved plan and earning gold.
+
 #### Borrow a second coach
 
 In **Last coach**, press **R** to open the [express trials](#express-trials) if you haven't earned a town seal. Each of your two express towns can lend a coach once you pass its trial. Before choosing an evening, press **R** to [cycle through your fleets](docs/relief-loan.jpg). Borrow one coach at a time. It starts in the lending town with two seats, or three if you built at least three works there. The main coach starts at the depot and keeps its usual seating rules.

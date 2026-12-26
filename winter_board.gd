@@ -103,10 +103,10 @@ func key(code: int):
 		if engine.visible and not engine.disabled: ui.open("switch_engine")
 		return
 	if code==KEY_J:
-		if yard_run.visible: c.dispatcher.start(ui,true,true)
+		if yard_run.visible: c.dispatcher.start(ui,c.dispatcher.Duty.FREIGHT,true)
 		return
 	if code==KEY_C:
-		if not crew.disabled: c.dispatcher.start(ui,true)
+		if not crew.disabled: c.dispatcher.start(ui,c.dispatcher.Duty.FREIGHT)
 		return
 	if code==KEY_S:
 		use_credit()
