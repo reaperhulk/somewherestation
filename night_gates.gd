@@ -101,10 +101,11 @@ func page(ui):
 	var c = ui.s.council
 	var w = c.ditch
 	ui.heading("Night gardens    /    %d of 3"%(3-best.count(0)))
-	ui.copy("The first town you reached each watch sent a crew. Finish a row of daytime projects to try its night job. Each job adds $2 to freight at the crew’s town, or $3 for gold.")
+	ui.copy("The first town you reached each watch sent a crew. Finish a row of daytime projects to try its night job. Each job unlocks a Last coach shuttle and adds $2 to freight here, or $3 for gold.")
 	for row in 3:
 		var town: int = leads[row]
 		var ready: bool = w.count()>=3*(row+1)
+		var route: Array = preload("res://garden_shuttle.gd").endpoints(town,row)
 		var status := "Finish row %d"%(row+1)
 		if ready:
 			prepare(w,row)
@@ -112,5 +113,5 @@ func page(ui):
 			if best[row]: status = ("Gold" if pars[row]==best[row] else "Best %d"%best[row])+"    /    Replay"
 		var b = ui.button(ui.sheet,"%d    "%(row+1)+title(row)+"    /    "+c.NAMES[town]+"    •    "+TOOLS[town]+"\n"+status,w.start.bind(ui,row+9),ui.GREEN if not best[row] else ui.INK)
 		b.disabled = not ready
-		ui.copy(REPLIES[row][town] if best[row] else RULES[town])
+		ui.copy((REPLIES[row][town] if best[row] else RULES[town])+" Shuttle to "+w.NAMES[route[1]]+".")
 	ui.button(ui.sheet,"Esc    Day projects",ui.open.bind("acequia"),ui.RED)

@@ -83,10 +83,14 @@ func ticket_rows(ui,path: Array):
 		var to: int = steps[i]%4
 		var title := "%d  %s"%[i+1,["Bluff","Cotton","Bend","Depot"][to]]
 		var initials := ""
+		var bus: int = w.shuttle.boarding(w.ROUTES[w.job],path[i]) if w.fleet>=3 else 0
+		var extra := ""
 		for person in 3:
-			if path[i][person+1]!=path[i+1][person+1]: initials += w.GUESTS[person].left(1)
+			if bus&(1<<person): extra += w.GUESTS[person].left(1)
+			elif path[i][person+1]!=path[i+1][person+1]: initials += w.GUESTS[person].left(1)
 		var name := "Relief" if relief else "Main"
 		title += "\n"+name+"   "+(initials if initials else "—")
+		if w.fleet>=3: title = title.get_slice("\n",0)+"\n"+("—" if not initials else initials)+"   /   "+("—" if not extra else extra)
 		var b = ui.button(row,title,revise.bind(ui,i),ui.GREEN if relief else ui.INK)
 		b.custom_minimum_size = Vector2(112,38)
 		for style in ["normal","pressed","hover","focus","disabled"]:
@@ -94,7 +98,7 @@ func ticket_rows(ui,path: Array):
 			box.content_margin_top = 2
 			box.content_margin_bottom = 2
 		b.add_theme_font_size_override("font_size",14)
-		b.tooltip_text = name+"    /    "+w.STOPS[origin]+" → "+w.STOPS[to]+"\n"+w.riders(path[i+1],path[i])+"\nUndo from here"
+		b.tooltip_text = name+"    /    "+w.STOPS[origin]+" → "+w.STOPS[to]+"\n"+w.riders(path[i+1],path[i])+("\n"+w.shuttle.describe(w,path[i]) if w.fleet>=3 else "")+"\nUndo from here"
 
 func page(ui):
 	ui.sheet.add_theme_constant_override("separation",4)
@@ -108,6 +112,7 @@ func page(ui):
 	ui.label(ui.sheet,"%d run    +    %d planned    +    %d to go    /    Best finish %d    •    Gold in %d"%[w.history.size(),steps.size(),left,total,w.par],17,ui.RED if total>w.par else ui.GREEN,true)
 	if not left: ui.copy("Everyone gets home. Drive one leg or run the plan at 3×. Esc stops the crew after the current trip.")
 	elif full: ui.copy("The sheet is full. Drive a train or click a ticket to undo from there.")
+	elif w.fleet>=3: ui.copy("Ticket initials show train / shuttle. Each trip reverses the shuttle. Click a ticket to undo from there.")
 	else: ui.copy("Choose trips below. Tickets list the coach and riders’ initials. Click a ticket to undo from there.")
 	ticket_rows(ui,path)
 	w.show_tickets(ui,at,left>0 and not full)

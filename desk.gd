@@ -1024,6 +1024,7 @@ func open(which: String):
 		"keepsakes": game.headgate.cabinet.page(self)
 		"founders_week": s.council.markets.week.page(self)
 		"market_days": s.council.markets.page(self)
+		"garden_shuttle": s.council.coach.shuttle.page(self)
 		"last_coach": s.council.coach.page(self)
 		"garden_letters": s.council.ditch.letters(self)
 		"transfer_yard": s.council.yard.page(self)

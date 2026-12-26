@@ -29,12 +29,13 @@ func _init():
 
 func solve(c,w,start: Array) -> Array:
 	var pair: Array = c.winter.supplied.slice(0,2)
-	var rules := [w.job,w.fleet,pair,c.built.count(0),c.built.count(1),c.built.count(2)]
+	var rules := [w.job,w.fleet,pair,w.shuttle.route if w.fleet>=3 else [],c.built.count(0),c.built.count(1),c.built.count(2)]
 	if rules!=context:
 		hints.clear()
 		context = rules
-	var double: bool = start.size()==5
-	var first: int = start[0]|(start[4]<<2 if double else 0)|(start[1]<<4)|(start[2]<<7)|(start[3]<<10)
+	var bus: bool = w.fleet>=3
+	var double: bool = start.size()==5 and not bus
+	var first: int = start[0]|(start[4]<<2 if double or bus else 0)|(start[1]<<4)|(start[2]<<7)|(start[3]<<10)
 	if hints.has(first): return hints[first]
 	var paths: Array = w.ROUTES[w.job]
 	var goal := 0
@@ -66,6 +67,14 @@ func solve(c,w,start: Array) -> Array:
 		var a := tickets[(node>>4)&7]
 		var b := tickets[8+((node>>7)&7)]
 		var d := tickets[16+(node>>10)]
+		var boarded := 0
+		if bus:
+			var from := (node>>2)&3
+			var end: int = w.shuttle.other(from)
+			var run := 4*from+end
+			boarded = w.shuttle.pick(int(a==run)+2*int(b==run)+4*int(d==run))
+			var ride: PackedInt32Array = groups[24+boarded]
+			node = ((node&~12)|(end<<2))+ride[0]
 		for coach in (2 if double else 1):
 			var shift := coach*2
 			var origin := (node>>shift)&3
@@ -74,12 +83,13 @@ func solve(c,w,start: Array) -> Array:
 				if to==origin: continue
 				var edge := 4*origin+to
 				var mask := int(a==edge)+2*int(b==edge)+4*int(d==edge)
+				mask &= ~boarded
 				var moves: PackedInt32Array = groups[(loan if coach else capacity[edge])+mask]
 				var moved := parked|(to<<shift)
 				for offset in moves.size():
 					var after := moved+moves[offset]
 					if previous[after]>=0: continue
-					previous[after] = node
+					previous[after] = queue[head-1]
 					action[after] = to+4*offset+16*coach
 					if after&~15==goal:
 						remember(first,after)

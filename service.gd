@@ -834,7 +834,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 			if council.outings.plan.steps: data.set_value("station","spring_plan",council.outings.plan.steps)
 		if council.markets.supplier>=0:
 			data.set_value("station","market_days",council.markets.pack())
-		if council.coach.job>=0 or council.coach.best.count(0)<6:
+		if council.coach.job>=0 or council.coach.best.count(0)<6 or council.coach.fleet>=3:
 			data.set_value("station","last_coach",council.coach.pack())
 			if council.coach.plan.steps: data.set_value("station","coach_plan",council.coach.plan.steps)
 		if council.ditch.hub>=0:

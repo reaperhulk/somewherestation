@@ -99,7 +99,7 @@ static func page(ui):
 					trial.begin(c,n)
 					target = trial.par
 					record = c.coach.scores[trial.fleet][n] if c.coach.scores else c.coach.best[n]
-					if trial.fleet: title += "    /    Relief"
+					if trial.fleet: title += "    /    Shuttle" if trial.fleet>=3 else "    /    Relief"
 				2:
 					title = c.markets.DAYS[n]
 					record = c.markets.best[n]

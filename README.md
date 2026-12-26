@@ -511,6 +511,26 @@ Press **D** to drive the first trip. If you change the points and run a differen
 
 Run `godot --headless -s tests/coach_plan.gd -- --integration` to test editing, changes at the junction, manual driving, pausing a crew, resuming a saved plan and earning gold.
 
+#### Garden shuttles
+
+A completed [Night garden](#night-gardens) lends a shuttle for any of the six evenings. Before starting, press **G** on the [Last coach board](docs/shuttle-board.jpg). [Compare the train counts](docs/shuttle-options.jpg) in evening order. **1–3** selects a shuttle, **0** returns to the train alone, and **Esc** keeps the current fleet. A [locked route](docs/shuttle-first.jpg) names the garden that will open it. Each fleet keeps separate records.
+
+The first town reached in each watch supplies the shuttle and determines where it starts. Three or more works there earn a second seat.
+
+| Lending town | Watch 1 goes to | Watch 2 goes to | Watch 3 goes to |
+| --- | --- | --- | --- |
+| Red Bluff | Depot | Cottonwood | Silver Bend |
+| Cottonwood | Depot | Silver Bend | Red Bluff |
+| Silver Bend | Depot | Red Bluff | Cottonwood |
+
+Every time you dispatch your train, the shuttle runs the opposite way from its previous trip, even if nobody boards. It picks up matching riders first, in the order Nell, Tomás, Ada. The train then takes its own riders. A traveller who arrives on one service can catch the other on the next turn. You can send your train elsewhere while the shuttle makes a pickup.
+
+With a Cottonwood–Depot shuttle and at least three Cottonwood works, open School supper. Try taking Nell and Tomás to Cottonwood. The empty shuttle meets you halfway. On your second trip you can take Nell to Red Bluff while the shuttle brings Ada from the depot to Cottonwood. She’ll be waiting there for her connection to Silver Bend.
+
+Watch the [live shuttle diagram](docs/shuttle-ride.jpg) when driving. Press **P** at the station to plan. The [next shuttle](docs/shuttle-pickup.jpg) lists who will ride. On each [planned ticket](docs/shuttle-plan.jpg) the initials before the slash belong to the train, those after it to the shuttle. A dash marks an empty vehicle. **H** takes both vehicles into account. [Saved plans](docs/shuttle-change.jpg) keep the direction of the next crossing.
+
+Run `godot --headless -s tests/garden_shuttle.gd -- --integration` on Linux. Of 3,078 evenings across town sizes, express lines and shuttle routes, 1,789 needed fewer trains than the train alone. The largest saving was four trips in one evening.
+
 #### Borrow a second coach
 
 In **Last coach**, press **R** to open the [express trials](#express-trials) if you haven't earned a town seal. Each of your two express towns can lend a coach once you pass its trial. Before choosing an evening, press **R** to [cycle through your fleets](docs/relief-loan.jpg). Borrow one coach at a time. It starts in the lending town with two seats, or three if you built at least three works there. The main coach starts at the depot and keeps its usual seating rules.

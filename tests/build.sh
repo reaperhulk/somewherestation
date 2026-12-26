@@ -130,6 +130,7 @@ run_suite market_brakes "Market brake" -- --integration
 run_suite relief "Relief coach" -- --integration
 run_suite coach_paint "Coach paint" -- --integration
 run_suite coach_plan "Coach plan" -- --integration
+run_suite garden_shuttle "Garden shuttle" -- --integration
 run_suite garden_case "Garden case" -- --integration
 run_suite water_trains "Water trains" -- --integration
 run_suite noon_bells "Noon bells" -- --integration

@@ -130,7 +130,9 @@ func page(ui):
 			if active and slot<0 and c.mail.riders.earned&(1<<town): title = "%d    "%(town+1)+c.NAMES[town]+"\n%d switches    •    Post crew"%(5+watch*2)
 			if active and n%3==0: title = "%d    "%(town+1)+c.NAMES[town]+"\n"+["Send two barrels","Feed both banks","Pump uphill"][town]
 			var b: Button = ui.button(row,title,start.bind(ui,town,index),ui.INK if slot>=0 else ui.GREEN)
-			if active and n%3==0: b.tooltip_text = c.ditch.night.RULES[town]+" Earn up to $3 more per freight booking at "+c.NAMES[town]+"."
+			if active and n%3==0:
+				var route: Array = c.coach.shuttle.endpoints(town,watch)
+				b.tooltip_text = c.ditch.night.RULES[town]+" Earn up to $3 more on freight here and a Last coach shuttle to "+c.ditch.NAMES[route[1]]+"."
 			b.custom_minimum_size.x = 252
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			b.disabled = not available(c) or (slot<0 and not active)

@@ -10,6 +10,7 @@ enum Lesson { NONE, FIRST, BAND }
 enum Lever { POWER, COAST, BRAKE }
 var game
 var relay_index := -1
+var shuttle_strip
 var relay_town := -1
 var spring_view
 var clerk_trip := []
@@ -357,6 +358,9 @@ func launch():
 		offset_top = -210
 	elif selected==2 and not trade: booking.offer(self)
 	target = line.stop if line else game.path.get_baked_length()
+	if council.coach.shuttle.leg and not automatic:
+		shuttle_strip = preload("res://shuttle_strip.gd").new()
+		shuttle_strip.board(self,council.coach)
 	game.desk.controls.hide()
 	scale_line.show()
 	add_key("↑    Power",set_lever.bind(Lever.POWER))
@@ -1087,6 +1091,7 @@ func lesson():
 		report.text = "Stakes left at the wagon"
 
 func instruments():
+	if shuttle_strip: shuttle_strip.update_position()
 	if pennants and flags.calls:
 		pennants.display(self)
 		return
@@ -1135,7 +1140,7 @@ func instruments():
 		if dairy.hits>=dairy.NEED and aim>3.:
 			label.text = ingredient+" ready    •    Brake on gold at "+destination+" to deliver"
 		elif dairy.fraction<1. and aim>3.:
-			label.text = "Ice cream cart    /    "+ingredient+"    •    ↑ Power or → Coast in green"
+			label.text = destination+"    /    Optional "+ingredient.to_lower()+"    •    ↑ Power or → Coast in green"
 		report.text = ("%d%%   ✓    •    " if score>=55 else "%d%%   Goal 55%%    •    ")%score+report.text
 	if game.transfer_car and watching_wagon and aim>4. and (speed>0. or lever==Lever.POWER):
 		var car = game.transfer_car
