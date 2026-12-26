@@ -2217,7 +2217,10 @@ func _unhandled_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if not event.is_command_or_control_pressed() and not event.alt_pressed:
-			if desk.page=="spring_plan" and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_ESCAPE,KEY_P,KEY_D,KEY_C,KEY_H,KEY_Z,KEY_X]:
+			if desk.page=="spring_cards" and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_M,KEY_ESCAPE,KEY_ENTER,KEY_KP_ENTER]:
+				service.council.outings.cards.key(desk,event.keycode)
+				return
+			if desk.page=="spring_plan" and event.keycode in [KEY_M,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_ESCAPE,KEY_P,KEY_D,KEY_C,KEY_H,KEY_Z,KEY_X]:
 				service.council.outings.plan.key(desk,event.keycode)
 				return
 			if desk.page=="founders_week":

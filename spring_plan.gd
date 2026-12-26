@@ -47,6 +47,7 @@ func key(ui,code: int):
 	var o = c.outings
 	if o.host<0: return
 	match code:
+		KEY_M: ui.open("spring_cards")
 		KEY_ESCAPE,KEY_P:
 			ui.open("excursions")
 		KEY_Z: revise(ui,steps.size()-1)
@@ -60,7 +61,8 @@ func key(ui,code: int):
 			if not path or path.back()==o.END: return
 			var pos: Array = path.back()
 			if code==KEY_H:
-				hint = o.suggest_from(c,pos)
+				var wanted: int = o.cards.wanted&~o.cards.preview(c,path)
+				hint = o.cards.solve(c,o,pos,wanted)[1]
 				ui.open("spring_plan")
 			elif code-KEY_1 in range(6) and o.riders(c,pos,code-KEY_1):
 				steps.append(code-KEY_1)
@@ -105,13 +107,18 @@ func page(ui):
 	if not path: return
 	var pos: Array = path.back()
 	var left: int = o.distance(c,pos)
+	var marks: int = o.cards.preview(c,path) if o.cards.wanted else 0
+	var requests: int = o.cards.wanted&~marks
+	var budget: int = o.cards.solve(c,o,pos,requests)[0] if requests else left
 	var finish: int = o.history.size()+steps.size()+left
 	ui.sheet.add_theme_constant_override("separation",4)
 	ui.heading(o.EVENTS[o.host]+"    /    Passenger timetable")
 	ui.label(ui.sheet,"%d run    +    %d planned    +    %d to go    /    Best finish %d    •    Gold in %d"%[o.history.size(),steps.size(),left,finish,o.target],17,ui.GREEN if finish==o.target else ui.RED,true)
 	if c.winter.plan: ui.copy("Winter freight has the line. Finish or clear that plan before driving this one. A different passenger departure clears this draft.")
 	elif not left: ui.copy("All nine groups arrive. During crew service press D to drive the next train or Esc to stop at the depot.")
+	elif requests: ui.copy("H keeps your cards on schedule. A plus sign shows extra trips with the cards. Click a ticket to undo from there. M changes the requests.")
 	else: ui.copy("Match the groups at the front of A, B and C. On pace keeps the best finish. Click a ticket to undo from there or let the crew run the draft.")
+	if o.cards.wanted: o.cards.status(ui,path,marks)
 	ticket_rows(ui,c,path)
 	var t = tickets(c,path)
 	var gains := []
@@ -148,18 +155,28 @@ func page(ui):
 					if o.charter==o.Pass.ID and o.Pass.pair(c,pos,seats):
 						caption = " + ".join(riders)+"    •    "+o.Pass.title(c)+("  +%d"%extra if extra else "")
 					if line==t.pending: caption = " + ".join(riders)+"    •    Brakes"+("  +%d"%extra if extra else "")
+					if requests and budget>=0:
+						var sent: int = requests&o.cards.stamp(c,o,pos,line,seats)
+						var tail: int = o.cards.solve(c,o,o.step(pos,seats),requests&~sent)[0]
+						var effect := "Mail card" if sent else "On pace"
+						if tail<0: effect = "Miss card"
+						elif tail+1>budget:
+							var delay := tail+1-budget
+							effect = ("Mail  " if sent else "")+"+%d trip"%delay+("s" if delay>1 else "")
+						caption = " + ".join(riders)+"    •    "+effect
 				var b = ui.button(row,"%d    %s\n%s"%[line+1,c.NAMES[line],caption],key.bind(ui,KEY_1+line),ui.RED if line==hint else ui.GREEN if seats.size()>1 else ui.INK)
 				b.custom_minimum_size.x = 278
 				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				b.disabled = not seats
 				if seats: b.tooltip_text = o.names(pos,seats)
 				if line==hint: b.name = "SpringFocus"
-	elif steps.size()<=11:
+	elif steps.size()<=10:
 		for i in steps.size():
 			var seats: Array = o.riders(c,path[i],steps[i])
 			ui.label(ui.sheet,"%02d    %s    /    %s"%[i+1,c.NAMES[steps[i]],o.names(path[i],seats)],16,ui.GREEN if seats.size()==3 else ui.INK,true)
 	var tools := HBoxContainer.new()
 	ui.sheet.add_child(tools)
+	ui.button(tools,"M    Postcards",key.bind(ui,KEY_M),ui.INK)
 	if left: ui.button(tools,"H    Hint",key.bind(ui,KEY_H),ui.INK)
 	if steps:
 		var undo = ui.button(tools,"Z    Undo",key.bind(ui,KEY_Z),ui.INK)

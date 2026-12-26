@@ -9,6 +9,7 @@ const LETTERS := [
 	"Mr. Bell teaches the dancers a new turn. The last couple through the arch takes the next train home."
 ]
 const END := [6,6,6]
+var cards := preload("res://spring_cards.gd").new()
 var plan := preload("res://spring_plan.gd").new()
 var tickets := preload("res://return_tickets.gd").new()
 var host := -1
@@ -79,13 +80,14 @@ func count() -> int:
 
 func fee(town: int) -> int:
 	if town not in range(3) or best[town].is_empty(): return 0
-	return (4 if town==sponsor else 2)+(2 if gold[town] else 0)
+	return (4 if town==sponsor else 2)+(2 if gold[town] else 0)+cards.count(cards.mailed[town])
 
 # Each round of building fills one queue. Each party visits its workplace
 # and the outing. Local hosts exchange visits with the other two towns.
 func prepare(c,town: int,line := -1):
 	charter = line
 	plan.clear()
+	cards.reset()
 	tickets.clear()
 	hub = terminal(c)
 	works = c.built.count(hub)
@@ -264,6 +266,7 @@ func arrive(c,line: int,notes: Array):
 			notes.append(Pass.title(c)+"    •    "+names(at,partners)+" share a seat.")
 	var guests := names(at,seats)
 	notes.append(EVENTS[host]+"    /    "+guests)
+	cards.board(c,self,line,seats,notes)
 	plan.arrive(line)
 	tickets.board(c,self,line,seats,notes)
 	history.append(line)
@@ -281,6 +284,7 @@ func arrive(c,line: int,notes: Array):
 	charter = -1
 	c.report = EVENTS[host]+("    •    Gold" if gold[host] else "")+"    /    +$%d per passenger booking"%fee(host)
 	notes.append(LETTERS[host])
+	cards.reset()
 	host = -1
 	history = []
 	costs.clear()
@@ -365,6 +369,7 @@ func page(ui):
 				action = ("Gold ticket" if gold[i] else "Ride again")+"    /    Best %d    •    +$%d"%[best[i].size(),fee(i)]
 			if records[i]==Pass.ID: action += "    •    "+Pass.title(c)
 			elif records[i]>=0: action += ("    •    Ruby    /    " if records[i]<3 else "    •    ")+c.NAMES[records[i]]
+			if cards.mailed[i]: action += "    •    %d cards"%cards.count(cards.mailed[i])
 			var ticket: Button = ui.button(ui.sheet,EVENTS[i]+"    •    "+c.NAMES[i]+"\n"+action,start.bind(ui,i),ui.GREEN if not best[i] else ui.INK)
 			var guide = ui.chapter.board.guide
 			var photo := AtlasTexture.new()

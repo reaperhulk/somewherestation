@@ -19,6 +19,7 @@ func open(ui):
 	var planner = ui.chapter.board.planner
 	trial = c.get_script().new()
 	trial.tour.post = c.tour.post
+	trial.outings.cards.mailed = c.outings.cards.mailed.duplicate()
 	trial.home = planner.base if draft else c.home
 	trial.built = (planner.draft if draft else c.built).duplicate()
 	var spring: int = c.outings.sponsor if c.outings.sponsor>=0 else c.outings.host
@@ -40,7 +41,7 @@ func compare(c):
 		trial.winter.supplied = pair+[3-pair[0]-pair[1]]
 		var mail := []
 		trial.mail.delivered = [towns[2]]
-		trial.mail.networks[towns[2]] = trial.mail.network(trial)
+		trial.mail.networks[towns[2]] = trial.mail.network(trial,towns[2])
 		for town in 3:
 			trial.mail.prepare(trial,town)
 			mail.append(trial.mail.target)

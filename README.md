@@ -697,6 +697,15 @@ During an outing press **P** on the [passenger board](docs/spring-draft-entry.jp
 * **D** drives the first departure. **C** lets the [crew](docs/spring-crew.jpg) run the draft at 3× even if you have only planned part of the outing. During a crew trip, press **D** to [take over the next train](docs/spring-takeover.jpg) or **Esc** to stop at the depot. The remaining tickets survive saving. The crew waits for a new instruction after loading.
 * A [winter freight plan](docs/spring-held.jpg) takes priority. You can still draft passenger trains. A freight-only run leaves the draft intact. A matching passenger train uses the first ticket. A different occupied passenger route changes the queues and clears the draft.
 
+#### Spring postcards
+
+Press **M** in the passenger timetable to see [three postcard requests](docs/cards-requests.jpg). Your building order determines who signs each autumn letter. Those same workers want to mail cards in spring. Each sender asks for a different through line.
+
+* Toggle senders with **1–3** or carry all three with **4**. Compare the train count for each card with the total for your selection. Press **Return** to plan. In this Red Bluff picnic each request fits an eight-train outing alone. Together they need nine.
+* **H** suggests the quickest finish that delivers every selected card. The [timetable](docs/cards-planning.jpg) shows which trains will mail a card or miss a connection. Either leg of the sender’s outing counts if that person rides the requested train to a rail stop. A change to the stagecoach does not count for that passenger.
+* [Planned cards](docs/cards-packed.jpg) are mailed when the train runs. If you miss a sender, undo the ticket or press **M** to drop that request. You can collect missing cards on a replay. Each card permanently adds $1 to [passenger bookings at the host](docs/cards-earned.jpg) after the outing is complete.
+* Open [Autumn mail](docs/cards-office.jpg) to see the stamps available on unopened jobs. The [first departure](docs/cards-letter.jpg) adds each mailed card’s through stamp alongside the [train’s own stamp](docs/cards-stamped.jpg). You still need all four signatures. A letter keeps the rules it had when you started it, including on replays.
+
 #### Return tickets
 
 Press **R** during an outing to see [return tickets](docs/returns.jpg). Carry the same group on both legs using the same through line on consecutive occupied excursion trains. The group pays for **10% stronger brakes** on that line from the next run onward. Each of the three through lines can earn this once. A freight-only trip leaves the connection intact. A stagecoach ride counts only if both destinations are on the rail line.

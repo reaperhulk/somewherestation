@@ -45,13 +45,14 @@ var plan := []
 func unlocked(c) -> bool:
 	return c.water.served.size()==3 and c.outings.sponsor>=0 and c.winter.supplied.size()==3 and c.built.size()==9
 
-func network(c) -> int:
-	return c.tour.post | (CLERK if c.water.served and c.water.served[0]==c.outings.sponsor else 0)
+func network(c,town := -1) -> int:
+	var cards: int = c.outings.cards.mailed[town] if town in range(3) else 0
+	return (cards<<4) | c.tour.post | (CLERK if c.water.served and c.water.served[0]==c.outings.sponsor else 0)
 
 func prepare(c,town: int,restoring := false):
 	job = town
 	riders.reset()
-	if not restoring and town not in delivered: networks[town] = network(c)
+	if not restoring and town not in delivered: networks[town] = network(c,town)
 	links = networks[town]&7
 	clerk = c.outings.sponsor if networks[town]&CLERK else -1
 	planning = false
@@ -79,6 +80,9 @@ func step(at: int,edge: Array) -> int:
 	var town: int = edge[0]
 	var stamp: int = 1<<(2+edge[1])
 	if town==office or ((at&3)==clerk and town!=DEPOT): stamp |= 1<<(2+town)
+	# Grant spring postmarks on departure, retaining START for old bags,
+	# rider plans and the opening chart. The bag freezes its own mask.
+	if at==START and job>=0: stamp |= (networks[job]>>4)<<5
 	var next := (at & ~3)|town|stamp
 	var index := at>>8
 	if index<4 and signatures[index]==town: next += 256
@@ -104,7 +108,7 @@ func search(start: int,goal := END) -> Array:
 func forecast(c,town: int) -> int:
 	var trial = get_script().new()
 	trial.delivered = [town]
-	trial.networks[town] = network(c)
+	trial.networks[town] = network(c,town)
 	var total := 0
 	for i in 3:
 		trial.prepare(c,i)
@@ -129,8 +133,9 @@ func restore(c,data: Variant):
 	var check = get_script().new()
 	if data.size()>=7:
 		if not data[6] is Array or data[6].size()!=3: return
-		for mask in data[6]:
-			if not mask is int or mask not in range(16) or mask&~network(c): return
+		for i in 3:
+			var mask = data[6][i]
+			if not mask is int or mask not in range(128) or mask&~network(c,i): return
 		check.networks = data[6].duplicate()
 	for town in data[0]:
 		if not town is int or town not in range(3) or town in check.delivered: return
@@ -305,6 +310,8 @@ func page(ui):
 			ui.copy(REPLIES[town] if best[town] else REQUESTS[town])
 			var title: String = NAMES[town]+"    /    "+JOBS[town]
 			if not delivered: title += "    •    %d trains total"%forecast(c,town)
+			if not best[town] and c.outings.cards.mailed[town]:
+				title += "    •    %d spring stamps"%c.outings.cards.count(c.outings.cards.mailed[town])
 			if riders.requests&(1<<town): title += "    •    Riders booked"
 			if riders.earned&(1<<town): title += "    •    Wire crew"
 			if best[town]: title += "    •    Replay    /    Best %d"%best[town]+("    •    Gold" if gold[town] else "")
@@ -330,6 +337,8 @@ func page(ui):
 			ui.heading(JOBS[job]+"    /    %d trains    •    Gold in %d"%[runs,target])
 			ui.copy("Follow the arrows. Collect all six stamps, sign in order once per arrival and return the bag to the depot. Repeated names need separate visits.")
 			ui.label(ui.sheet,"Depot to "+NAMES[c.outings.sponsor]+(" and "+NAMES[c.water.served[0]] if c.water.served[0]!=c.outings.sponsor else " only")+"    •    Both ways    "+c.tour.post_names(links|(1<<(c.winter.supplied[0]+c.winter.supplied[1]-1))),16,ui.RED,true)
+		if networks[job]>>4 and not runs and not plan:
+			ui.label(ui.sheet,"First departure    •    Spring stamps    /    "+c.tour.post_names(networks[job]>>4),16,ui.GREEN,true)
 		if clerk>=0:
 			ui.label(ui.sheet,"Through from "+NAMES[clerk]+"    •    Extra local stamp    •    K in the cab to meet the clerk",16,ui.GREEN,true)
 		if routes[DEPOT].size()==2 and not (riders.earned&(1<<job)):

@@ -20,7 +20,7 @@ func compare(c):
 	var trial = c.mail.get_script().new()
 	for office in 3:
 		trial.delivered = [office]
-		trial.networks[office] = trial.network(c)
+		trial.networks[office] = trial.network(c,office)
 		var row := []
 		for job in 3:
 			trial.prepare(c,job)
