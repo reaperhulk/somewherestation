@@ -142,6 +142,11 @@ func run():
 				if i==2: assert(cab.label.text==view.NOTES[o.roster[i][0]][o.roster[i][1]])
 				else: assert(cab.label.text==view.BENCH[0][o.roster[0][0]][i])
 				for tick in 10: game._process(.04)
+				if i in view.pair:
+					assert(view.voices[view.speaker]==i and view.lifting[i])
+					assert(view.angles[0].x>0. and view.angles[1].x<0.)
+				else:
+					assert(view.speaker==-1 and view.angles==[Vector2.ZERO,Vector2.ZERO])
 				if i!=2: await capture("ruby-seat-"+str(i))
 			case_key(KEY_P)
 			assert(not cab.spring_view and cab.metres==pos)
@@ -156,6 +161,9 @@ func run():
 	var saved = reload_game(s).council.outings
 	assert(pictured and saved.gold[0] and saved.records[0]==0)
 	DirAccess.remove_absolute(slot)
+	if render:
+		root.disable_3d = true
+		while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw
 	game.free()
 	print("Ruby bench tests passed")
 	quit()

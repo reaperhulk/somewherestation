@@ -51,7 +51,30 @@ func shot(title: String):
 	await capture(title)
 	if render: assert(root.get_visible_rect().encloses(ui.sheet.get_parent().get_global_rect()))
 
+func check_seats():
+	for first in 3:
+		for second in 3:
+			if first==second: continue
+			var view = preload("res://spring_windows.gd").new()
+			view.pair = [first,second]
+			view.partners = [first,second]
+			view.build([[0,0],[1,0],[2,0]])
+			assert(view.pair==[first,second] and view.voices==[mini(first,second),maxi(first,second)])
+			for i in 2:
+				var seat: int = view.voices[i]
+				for part in view.carvings[i]:
+					assert(absf(part[2].origin.x-(-.57+.38*seat))<.07)
+			for seat in view.pair:
+				view.speaker = view.voices.find(seat)
+				view.start_angles.assign(view.angles)
+				view.start_heights.assign(view.heights)
+				view.conversation_time = 0.
+				for tick in 32: view.wave(1./24.)
+				assert(view.angles[0].x>0. and view.angles[1].x<0. and not view.lifting.has(true))
+			view.free()
+
 func run():
+	check_seats()
 	if not render and "--quick" not in OS.get_cmdline_user_args(): survey()
 	game = preload("res://station.tscn").instantiate()
 	game.service = opening()
@@ -110,6 +133,11 @@ func run():
 		if i in speaking: assert(cab.label.text==o.Pass.TALK[1][c.built[1]][speaking.find(i)])
 		else: assert(cab.label.text==view.NOTES[o.roster[i][0]][o.roster[i][1]])
 		for tick in 10: game._process(.04)
+		if i in view.pair:
+			assert(view.voices[view.speaker]==i and view.lifting[i])
+			assert(view.angles[0].x>0. and view.angles[1].x<0.)
+		else:
+			assert(view.speaker==-1 and view.angles==[Vector2.ZERO,Vector2.ZERO])
 		if i in speaking: await capture(prefix+"seat-"+str(speaking.find(i)))
 	case_key(KEY_P)
 	assert(not cab.spring_view and cab.metres==pos)
@@ -129,6 +157,9 @@ func run():
 	case_key(KEY_C)
 	await shot(prefix+"full")
 	DirAccess.remove_absolute(slot)
+	if render:
+		root.disable_3d = true
+		while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw
 	game.free()
 	print("Works pass tests passed")
 	quit()

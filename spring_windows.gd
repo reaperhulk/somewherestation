@@ -157,6 +157,11 @@ func build(roster: Array):
 	seats = roster
 	garden = seats[0].size()==4
 	if tour and partners: voices = [0,1]
+	elif pair.size()==2:
+		# The pass records founding order. Arms, necks and framing use
+		# left-to-right seat order, even when the founder sits on the right.
+		voices = pair.duplicate()
+		voices.sort()
 	elif bay_seats.size()==2: voices = bay_seats
 	elif exchange and seats.size()==3:
 		voices = [0,1,2]
@@ -384,7 +389,7 @@ func converse(delta: float):
 		pose.y += tilt
 		turn_head(i,pose)
 		# A seated speaker gestures beside the collar, below the brim.
-		var peak := .72 if bay_seats or exchange else 1.
+		var peak := 1. if tour else .58 if pair else .72
 		var reach := lerpf(start_heights[i],peak if active else 0.,blend)
 		if active: reach *= 1.-smoothstep(.67,1.22,t)
 		var seat: int = voices[i]
@@ -758,7 +763,7 @@ func view_loan():
 
 func look(index: int,dialogue := false):
 	fold_card()
-	if (bay_seats or exchange) and voices:
+	if not tour and voices:
 		speaker = voices.find(index)
 		dialogue = speaker>=0
 		if dialogue:
@@ -854,10 +859,11 @@ func look(index: int,dialogue := false):
 		# Keep both listeners in frame when changing speakers.
 		center = -.19
 		g.distance = 1.47*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
-	if dialogue and bay_seats:
+	if dialogue and not tour and voices.size()==2:
 		center = -.57+.19*(voices[0]+voices[1])
 		g.distance = (1.29 if voices[1]-voices[0]==1 else 1.51)*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
-		driver.report.text += "    •    "+("Reply on %d"%(voices[1]+1) if not speaker else "Replay on %d"%(voices[0]+1))
+		if bay_seats:
+			driver.report.text += "    •    "+("Reply on %d"%(voices[1]+1) if not speaker else "Replay on %d"%(voices[0]+1))
 	g.camera.near = g.distance-.17
 	g.update_view()
 
