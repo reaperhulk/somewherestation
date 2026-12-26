@@ -211,7 +211,13 @@ func build(roster: Array):
 					moving.append([shape,j,tr])
 				items[j][0] = relief(tr)
 		if moving: carvings.append(moving)
-		gestures.append(sleeves[hand])
+		# Fit each arm to the window once. Preserve the original carving
+		# for the shoulder pivot and the handedness of the wave.
+		var limb: Array = sleeves[hand]
+		var shoulder: Vector3 = limb[1]*Vector3(0,.5,0)
+		var direction := signf(limb[3].origin.x-shoulder.x)
+		limb.append_array([shoulder,direction])
+		gestures.append(limb)
 		frame(x)
 		part(Vector3(x,1.295,.616),Vector3(.266,.085,.014),"753420")
 		part(Vector3(x,1.337,.624),Vector3(.265,.009,.005),BRASS)
@@ -376,9 +382,10 @@ func wave(delta: float):
 	var solo := chosen
 	if relief_base>=0 and solo<0: solo = destinations.find(relief_base)
 	for i in gestures.size():
-		var t := fposmod(phase+.53-2.35*i,2.35*gestures.size())
-		var height := smoothstep(0.,.48,t)*(1.-smoothstep(1.55,2.13,t))
-		if solo>=0: height = 1. if i==solo else 0.
+		var height := float(i==solo)
+		if solo<0:
+			var t := fposmod(phase+.53-2.35*i,2.35*gestures.size())
+			height = smoothstep(0.,.48,t)*(1.-smoothstep(1.55,2.13,t))
 		if height<=0. and not lifting[i] and delta>0.: continue
 		lifting[i] = height>0.
 		if i in voices: heights[voices.find(i)] = height
@@ -422,20 +429,21 @@ func turn_head(i: int,pose: Vector2):
 	angles[i] = pose
 	var neck := Vector3(-.57+.38*voices[i],1.13+.545*.704,0.)
 	var turn := Basis(Vector3.UP,pose.x)*Basis(Vector3.RIGHT,pose.y)
-	var pivot := Transform3D(turn,neck-turn*neck)
+	# All the moving pieces share the same rotation and depth scale.
+	var pivot := relief(Transform3D(turn,neck-turn*neck))
 	for piece in carvings[i]:
-		batches[piece[0]].set_instance_transform(piece[1],relief(pivot*piece[2]))
+		batches[piece[0]].set_instance_transform(piece[1],pivot*piece[2])
 
 # Swing out toward the viewer before raising the hand, keeping the
 # fist inside its own sash. Apply the shallow relief after articulation.
 func lift(limb: Array,height: float,time: float):
-	var shoulder: Vector3 = limb[1]*Vector3(0,.5,0)
-	var side := signf(limb[3].origin.x-shoulder.x)
+	var shoulder: Vector3 = limb[4]
+	var side: float = limb[5]
 	var turn := Basis(Vector3.BACK,side*height*(.09+.132*sin(time)))*Basis(Vector3.RIGHT,-2.35*height)
-	var pose := Transform3D(turn,shoulder-turn*shoulder)
+	var pose := relief(Transform3D(turn,shoulder-turn*shoulder))
 	var sleeve: Transform3D = limb[1].scaled_local(Vector3(1.,1.-.27*height,1.)).translated(Vector3.UP*.024*height)
-	batches[1].set_instance_transform(limb[0],relief(pose*sleeve))
-	batches[2].set_instance_transform(limb[2],relief(pose*limb[3].translated(Vector3.UP*.048*height)))
+	batches[1].set_instance_transform(limb[0],pose*sleeve)
+	batches[2].set_instance_transform(limb[2],pose*limb[3].translated(Vector3.UP*.048*height))
 
 func begin_visit(owner_cab):
 	driver = owner_cab
