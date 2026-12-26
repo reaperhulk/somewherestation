@@ -9,6 +9,39 @@ func tap(view,x: float,y: float):
 	event.pressed = false
 	game._unhandled_input(event)
 
+func profile(view):
+	var source := preload("res://model.gd").new()
+	var solid = source.part_mesh(0)
+	source.free()
+	var trim = view.batches[0].mesh
+	var speed := Engine.time_scale
+	Engine.time_scale = 0.
+	var level: int = game.quality
+	for tier in 3:
+		game.quality = tier
+		game.configure()
+		game.update_view()
+		var stats := []
+		for variant in 3:
+			view.visible = variant<2
+			view.batches[0].mesh = solid if variant==0 else trim
+			for frame in 4: await RenderingServer.frame_post_draw
+			var counts := []
+			for pass_type in [Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_TYPE_SHADOW]:
+				for metric in [Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME]:
+					counts.append(root.get_render_info(pass_type,metric))
+			stats.append(counts)
+			print("Sash ",tier," variant ",variant," ",counts)
+			assert(root.get_texture().get_image().save_png("build/sash-%d-%d.png"%[tier,variant])==OK)
+		assert(stats[0][1]-stats[1][1]==2*view.batches[0].instance_count)
+		assert(stats[0][0]==stats[1][0] and stats[1][0]-stats[2][0]==4)
+		assert(stats[0].slice(2)==stats[1].slice(2) and stats[1].slice(2)==stats[2].slice(2))
+	view.show()
+	Engine.time_scale = speed
+	game.quality = level
+	game.configure()
+	game.update_view()
+
 func run():
 	var s = network(0,1)
 	game = preload("res://station.tscn").instantiate()
@@ -35,12 +68,14 @@ func run():
 	case_key(KEY_P)
 	assert(cab.spring_view.pioneer==3 and cab.spring_view.destinations==[1,0,1])
 	var view = cab.spring_view
+	assert(view.batches[0].mesh.surface_get_array_index_len(0)==30)
 	var at: float = game.journey
 	var start := Time.get_ticks_usec()
 	for i in 360: game._process(.01667)
 	print("360 frames ",Time.get_ticks_usec()-start," phase ",view.phase)
 	assert(is_equal_approx(at,game.journey) and view.lifting==[false,false,true])
-	if render:
+	if render and "--profile" in OS.get_cmdline_user_args(): await profile(view)
+	elif render:
 		for tier in 3:
 			game.quality = tier
 			game.configure()
@@ -78,6 +113,8 @@ func run():
 		for frame in 3: await RenderingServer.frame_post_draw
 	DirAccess.remove_absolute(slot)
 	game.free()
+	if render:
+		for frame in 40: await RenderingServer.frame_post_draw
 	await process_frame
 	print("Window visits tests passed")
 	quit()

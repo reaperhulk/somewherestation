@@ -127,7 +127,7 @@ var heights := [0.,0.]
 func part_mesh(shape: int) -> Mesh:
 	# The sash, lapels and badges always face the glass. Drop only the
 	# back of each block. Subclasses also use boxes in fully visible props.
-	if shape==0 and seats and (tour or bay_seats or exchange):
+	if shape==0 and seats:
 		if not trim_mesh:
 			var box := super.part_mesh(shape)
 			var arrays := box.surface_get_arrays(0)
