@@ -193,6 +193,9 @@ func page(ui):
 				var road: int = c.plans.stage_line(town)
 				if road>=0: pick.tooltip_text += "\n"+c.NAMES[road]+" receives 4 "+c.GOODS[town]+" by stage instead of 2."
 				pick.tooltip_text += "\nJ → R    Open a two-train trade circuit. Spend "+c.peddler.supply(c,town)+" for up to 2 supplies at the first stop and 3 at the second."
+			if c.first.paired(c) and town!=c.home:
+				var call := "First call +%d"%(n+2) if town==c.built[0] else "Second call +%d"%(n+1)
+				pick.text = pick.text.replace(c.name_for(town),c.name_for(town)+"    •    "+call)
 			if c.peddler.waiting.max()>=0: pick.tooltip_text += "\nOpening this work ends all unfinished trade circuits."
 			pick.disabled = not c.bid_pin and c.goal()==town and (c.missing(town).max()>0 or not s.celebrated or c.needs_fair(s))
 		if Early.active(s): Early.board(ui)

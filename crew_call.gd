@@ -8,6 +8,9 @@ const CODES := [
 var owner: int
 var amount: int
 var button: Button
+var gold_caption: String
+var partner_button: Button
+var partner := -1
 var sheet: PanelContainer
 var base_top := 0.
 var rows := {}
@@ -17,11 +20,32 @@ var last_call := -2
 
 func _init(cab,c):
 	owner = c.built[0]
+	gold_caption = cab.game.transfer_car.gold_load()
 	amount = c.first.call_units(c)
 	cab.add_key("X    Whistle",cab.sound_call,cab.game.desk.RED)
 	button = cab.buttons.get_child(-1)
 	button.visible = false
 	button.tooltip_text = CODES[owner]
+	partner = 3-c.home-owner
+	if partner in c.built:
+		cab.add_key("B    "+c.NAMES[partner]+" +%d"%c.built.count(partner),handoff.bind(cab))
+		partner_button = cab.buttons.get_child(-1)
+		partner_button.hide()
+		partner_button.tooltip_text = "Keep the first call and switch to "+c.NAMES[partner]+"    /    "+CODES[partner]
+
+func handoff(cab):
+	if not partner_button or not partner_button.visible or not cab.watching_wagon: return
+	var car = cab.game.transfer_car
+	if car.called<0 or car.first_call>=0: return
+	car.first_call = car.called
+	car.first_units = car.called_units
+	car.called = -1
+	car.called_units = 0
+	owner = partner
+	amount = cab.game.service.council.built.count(owner)
+	button.tooltip_text = CODES[owner]
+	last_choice = -2
+	cab.instruments()
 
 func available(cab,aim: float) -> bool:
 	return (cab.second_leg or cab.selected!=2) and not cab.automatic and not cab.assist and cab.waiting<=0. and aim>4. and cab.speed>0.
@@ -41,7 +65,8 @@ func whistle(cab):
 	var car = cab.game.transfer_car
 	car.called = supply
 	car.called_units = amount
-	cab.wagon_button.tooltip_text = car.title()+"    •    Final gold "+car.gold_load()
+	gold_caption = car.gold_load()
+	cab.wagon_button.tooltip_text = car.title()+"    •    Final gold "+gold_caption
 	cab.instruments()
 
 func display(cab,aim: float):
@@ -49,6 +74,8 @@ func display(cab,aim: float):
 	var car = cab.game.transfer_car
 	var supply := choice(cab) if active else -1
 	button.visible = cab.watching_wagon and supply>=0
+	if partner_button:
+		partner_button.visible = cab.watching_wagon and active and car.called>=0 and car.first_call<0
 	if cab.watching_wagon and active: compare(cab,supply)
 	else: hide_sheet(cab)
 	if not cab.watching_wagon:
@@ -57,22 +84,24 @@ func display(cab,aim: float):
 		if cab.dairy or cab.booking.index>=0: return
 	if not active: return
 	if car.called>=0:
-		cab.label.text = "Final gold    •    "+car.gold_load()
+		cab.label.text = "Final gold    •    "+gold_caption
 	elif not cab.watching_wagon:
 		cab.label.text = cab.destination+"    /    W    Choose +%d supplies for final gold"%amount
 	if not button.visible: return
 	button.disabled = not cab.game.whistle_ready()
-	var caption: String = "X    +%d "%amount+car.UNITS[supply]
+	var caption: String = "X    +%d "%amount+(car.SINGLE[supply] if amount==1 else car.UNITS[supply])
 	if button.text!=caption: button.text = caption
-	if car.called<0: cab.label.text = "X    "+CODES[owner]+"    •    Then brake on gold"
+	if car.called<0:
+		var hint: String = cab.game.service.council.NAMES[owner] if car.first_call>=0 else "Then brake on gold"
+		cab.label.text = "X    "+CODES[owner]+"    •    "+hint
 	else: cab.label.text += "    /    X again for "+car.UNITS[supply]
 
 # Dispatch has already credited the manifest. Compare only the contingent
 # final-stop supplies, including any packing star on the same deck.
 static func remaining(c,town: int,car,supply: int,units: int) -> Array:
 	var need: Array = c.missing(town)
-	if car.star_supply>=0: need[car.star_supply] = maxi(0,need[car.star_supply]-1)
-	need[supply] = maxi(0,need[supply]-units)
+	var goods: Array = car.gold_goods(supply,units)
+	for i in 3: need[i] = maxi(0,need[i]-goods[i])
 	return need
 
 func create_sheet(cab):
@@ -117,9 +146,9 @@ func compare(cab,supply: int):
 	# Once locked, retain the original offer beside the chosen load.
 	var locked := supply<0
 	var kept_supply: int = car.origin if locked else car.gold_supply()
-	var kept_units: int = 1 if locked else car.called_units
+	var kept_units: int = int(car.first_call<0) if locked else car.called_units
 	if locked: supply = car.called
-	headers[1].text = ("Original    " if locked else "Keep    ")+car.gold_load(kept_supply,kept_units)
+	headers[1].text = (("First call    " if car.first_call>=0 else "Original    ") if locked else "Keep    ")+car.gold_load(kept_supply,kept_units)
 	headers[2].text = ("Called    " if locked else "X now    ")+car.gold_load(supply,amount)
 	var c = ui.s.council
 	for town in rows:

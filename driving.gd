@@ -842,6 +842,7 @@ func handle(event):
 			KEY_W: toggle_wagon()
 			KEY_B:
 				if first_load: first_load.compare(self)
+				elif crew_call: crew_call.handoff(self)
 			KEY_P: visit_spring()
 			KEY_K: visit_clerk()
 			KEY_G: ride_stage()
@@ -900,6 +901,7 @@ func toggle_wagon():
 	watching_wagon = not watching_wagon
 	if crew_call:
 		crew_call.button.visible = false
+		if crew_call.partner_button: crew_call.partner_button.hide()
 		crew_call.hide_sheet(self)
 	wagon_button.text = "W    Engine" if watching_wagon else "W    "+wagon_title()
 	if watching_wagon:
@@ -1239,10 +1241,8 @@ func advance(delta: float) -> float:
 				s.funds += reward
 				s.register.entries[0].notes.append("Market freight    •    Smooth delivery    +$%d"%reward)
 			if game.transfer_car and (second_leg or selected!=2):
-				var supply: int = game.transfer_car.gold_supply()
-				s.council.stock[supply] += game.transfer_car.called_units
-				var packed: int = game.transfer_car.star_supply
-				if packed>=0: s.council.stock[packed] += 1
+				var goods: Array = game.transfer_car.gold_goods()
+				for i in 3: s.council.stock[i] += goods[i]
 				s.register.entries[0].notes.append(game.transfer_car.source+" delivery    •    Smooth stop    "+game.transfer_car.gold_load())
 			if first_load: bonus = first_load.deliver(s)
 			charges["Smooth stop"] = charges.get("Smooth stop",0)+tip
@@ -1398,7 +1398,8 @@ func instruments():
 		label.text = owner+"    /    "+wagon_title()+" aboard    •    Brake early for the depot"
 	if game.transfer_car and aim>4. and (speed>0. or lever==Lever.POWER):
 		var reward := "    •    Gold earns +1" if second_leg or selected!=2 else "    •    Gold at the last stop earns +1"
-		if game.transfer_car.star_supply>=0: reward = "    •    Final gold "+game.transfer_car.gold_load()
+		if crew_call: reward = "    •    Final gold "+crew_call.gold_caption
+		elif game.transfer_car.star_supply>=0: reward = "    •    Final gold "+game.transfer_car.gold_load()
 		label.text = destination+"    /    "+wagon_title()+reward
 	if game.market_car and aim>4. and (speed>0. or lever==Lever.POWER):
 		var car = game.market_car

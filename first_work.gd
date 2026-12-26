@@ -185,6 +185,10 @@ func page(ui):
 		ui.label(ui.sheet,"★    Includes the first workplace’s extra supplies",16,ui.INK)
 		var link: String = c.NAMES[c.orders.corridor(c,owner,target)]
 		if paired(c):
+			var partner: int = 3-c.home-owner
+			if partner in c.built:
+				ui.copy("After X, press B for "+c.NAMES[partner]+". Call again for +%d more on gold."%c.built.count(partner))
+			elif c.built.size()<8: ui.copy("Build in "+c.NAMES[partner]+" to add a second call on starred trains.")
 			ui.label(ui.sheet,"Free tour relays    •    ★ Final leg    W then X to choose +%d on gold"%call_units(c),16,ui.GREEN,true)
 		elif qualified(target):
 			ui.copy("Qualify the other town too    /    "+UNLOCK[owner])

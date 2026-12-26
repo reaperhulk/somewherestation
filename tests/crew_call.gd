@@ -72,6 +72,13 @@ func run():
 			home()
 			assert(c.stock==before)
 			assert(reload_game(s).council.stock==before)
+	for owner in 3:
+		for other in 3:
+			if owner==other or (render and [owner,other]!=[2,0]): continue
+			await relay(owner,other,0)
+	if not render:
+		await relay(1,0,1)
+		await relay(0,2,2)
 	DirAccess.remove_absolute(slot)
 	game.free()
 	if render:
@@ -107,5 +114,81 @@ func check_bills():
 								assert(need[i]==maxi(0,bill[i]-before[i]-int(i==star)-amount*int(i==supply)))
 							checks += 1
 				assert(c.stock==before)
+	for lead in 3:
+		car.first_call = lead
+		car.first_units = 2
+		for second in 3:
+			car.called = second
+			car.called_units = 3
+			for star in range(-1,3):
+				car.star_supply = star
+				var expected := [0,0,0]
+				for i in 3: expected[i] = 2*int(i==lead)+3*int(i==second)+int(i==star)
+				assert(car.gold_goods()==expected)
+				assert(car.gold_load().count("+")==3-expected.count(0))
 	car.free()
 	print("Checked ",checks," workshop forecasts across 192 railways")
+
+func relay(owner: int,other: int,mode: int):
+	var s = ui.s
+	var c = s.council
+	c.home = 3-owner-other
+	c.charge = 0
+	c.built = [owner,other,c.home,other]
+	c.first = c.first.get_script().new()
+	c.first.restore(c,[c.home,3,2,7^(1<<owner)])
+	c.stock = [1,2,3]
+	game.refresh()
+	if render:
+		for page in ["council","first_work"]:
+			ui.open(page)
+			await capture("second-call-"+page)
+			assert(ui.sheet.get_parent().size.x<=1280 and ui.sheet.get_parent().size.y<=720)
+			ui.close()
+	var cab = launch([3,2,0][owner])
+	var car = game.transfer_car
+	var call = cab.crew_call
+	var before: Array = c.stock.duplicate()
+	var phase := 0
+	print("Relay ",owner," to ",other," mode ",mode)
+	for tick in 4800:
+		if not game.driver: break
+		if cab.booking.paused: case_key(KEY_ESCAPE)
+		elif cab.waiting<=0.:
+			var final: bool = cab.selected!=2 or cab.second_leg
+			if final and phase<2 and cab.speed>1.8 and cab.lever==0: case_key(KEY_RIGHT)
+			if final and phase<2 and cab.lever==1 and game.whistle_ready():
+				if phase==0:
+					case_key(KEY_W)
+					case_key(KEY_B)
+					assert(car.first_call<0)
+					case_key(KEY_X)
+					assert(call.partner_button.visible and car.called==int(owner==0))
+					await capture("second-call-switch")
+					case_key(KEY_B)
+					assert(car.first_call==int(owner==0) and car.called<0 and call.owner==other)
+					assert(call.amount==2 and not call.partner_button.visible)
+					phase = 2 if mode==1 else 1
+				else:
+					await capture("second-call-offer")
+					assert(cab.size.x<=1280 and call.button.visible)
+					case_key(KEY_X)
+					assert(car.called==int(other==0))
+					case_key(KEY_B)
+					assert(car.first_call==int(owner==0))
+					phase = 2
+				if phase==2:
+					await capture("second-call-earned")
+					case_key(KEY_W)
+					case_key(KEY_UP)
+			if (not final or mode!=2) and cab.lever!=2 and cab.target-cab.metres-cab.speed*cab.speed/(2.*cab.resistance)<=.23: case_key(KEY_SPACE)
+		game._process(1./30.)
+	assert(phase==2)
+	if mode!=2:
+		before[int(owner==0)] += 2
+		if mode!=1: before[int(other==0)] += 2
+		if car.star_supply>=0: before[car.star_supply] += 1
+		assert(car.gold_load() in str(s.register.entries[0].notes))
+	home()
+	assert(c.stock==before)
+	assert(reload_game(s).council.stock==before)

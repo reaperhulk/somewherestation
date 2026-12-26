@@ -13,6 +13,8 @@ var supplier := -1
 var founders := []
 var wagon_number := 0
 var star_supply := -1
+var first_call := -1
+var first_units := 0
 var called := -1
 var called_units := 1
 var units := 0
@@ -296,14 +298,26 @@ func packing_plate(plan):
 func gold_supply() -> int:
 	return origin if called<0 else called
 
-func gold_load(supply := -1,amount := 1) -> String:
+# A handoff banks the first crew's offer. All contributions remain
+# conditional on the same precise stop, including a packing star.
+func gold_goods(supply := -1,amount := 1) -> Array:
+	var goods := [0,0,0]
 	if supply<0:
 		supply = gold_supply()
 		amount = called_units
-	var count := amount+int(star_supply==supply)
-	var cargo: String = "+%d "%count+(SINGLE[supply] if count==1 else UNITS[supply])
-	if star_supply>=0 and star_supply!=supply: cargo += " +1 "+SINGLE[star_supply]
-	return cargo
+	goods[supply] += amount
+	if first_call>=0: goods[first_call] += first_units
+	if star_supply>=0: goods[star_supply] += 1
+	return goods
+
+func gold_load(supply := -1,amount := 1) -> String:
+	var goods := gold_goods(supply,amount)
+	var parts := []
+	for i in [first_call,gold_supply() if supply<0 else supply,star_supply]:
+		if i<0 or not goods[i]: continue
+		parts.append("+%d "%goods[i]+(SINGLE[i] if goods[i]==1 else UNITS[i]))
+		goods[i] = 0
+	return " ".join(parts)
 
 func billet(p: Vector3):
 	# Paired iron sections strapped to oak sleepers.

@@ -604,7 +604,19 @@ The wagon view compares the supplies each eligible project would still need afte
 
 The call replaces the usual single smooth-stop supply with two of your choice. Each further work in the first town adds one, up to seven with all six neighboring works there. For example, two Cottonwood works let you call for three iron to start a Red Bluff project. Any separate packing bonus still pays on gold. Skip the call to keep the usual reward. Missing gold leaves the booked load intact.
 
-Run `godot --headless -s tests/crew_call.gd -- --integration` for all nine selections, unchanged deliveries, missed stops and save checks.
+#### Divide a delivery between two crews
+
+Once both crews qualify, [Council shows how each site changes your calls](docs/second-call-council.jpg). Building again in the first town adds one to the first request. Building in the other neighboring town gives you a second request worth one supply per work there. Home works have their own benefits and leave the call sizes alone.
+
+For example, with Cottonwood as home, one work in Silver Bend and two in Red Bluff, you can bring back two iron and two food together.
+
+1. Take a starred local. Press **W**, coast early, then whistle once with **X** for two iron.
+2. [Press **B** to keep that order](docs/second-call-switch.jpg) and hand off to Red Bluff. This ends Silver Bend’s turn. The lever now decides the second load.
+3. When the whistle is ready, [press **X** while coasting](docs/second-call-offer.jpg) to add two food. Brake on gold to deliver [both orders](docs/second-call-earned.jpg).
+
+You can ask both crews for the same supply. If you run out of time after **B**, a gold stop still earns your first order. The packing star pays once regardless of the number of calls. Existing saves use the works you have already built.
+
+Run `godot --headless -s tests/crew_call.gd -- --integration` for all nine selections, all six crew pairings, unchanged deliveries, missed stops and save checks.
 
 #### Take the qualified crew on tour
 
