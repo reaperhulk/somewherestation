@@ -362,6 +362,8 @@ Click four squares in any order, or move with the arrow keys and press **Space**
 
 **Esc** saves completed pieces and returns to the shift. Detours keep the load. **D** drives the delivery train immediately. An unfinished deck carries the normal cargo. A full deck sends the [extra iron](docs/wagon-packed-0.jpg) or [extra hands](docs/wagon-packed-1.jpg) on the same [physical wagon](docs/wagon-extra-1.jpg), including their effect on braking. Building the next work closes the shift.
 
+A full delivery also signs a **packing pass** for the town whose piece covers the star. The town name sits beside each shape. With two works open, you are choosing who may deliver first at the Glasshouse during Founders’ Week. The next five shifts cover the Gazette, Group portrait, Paper birds, Brass band and Crew supper in order. With eight works open, the pass lasts all six evenings. You keep signed passes when you open the next work.
+
 Press **W** while driving to see your [finished pattern](docs/wagon-extra-0.jpg) in enamel on both sides of the car. A [peddler sharing the wagon](docs/wagon-trader.jpg) hangs the trade arrow above it. **Brake on gold at the final stop** for one more unit of the starred supply alongside the usual smooth-stop reward. The crew can take over without losing the two supplies you earned by packing.
 
 Run `godot --headless -s tests/wagon_deck.gd -- --integration` to verify both rewards across all 84 layouts, partial saves, detours, keyboard and mouse input, delivery manifests, train weight and the final stop bonus. The two signs share the wagon’s existing draw calls. Zooming out removes the 816 triangles of the enamel pattern along with the other small details.
@@ -553,9 +555,11 @@ Your first two investments still matter. For example, start at Red Bluff and cho
 * Build twice in [Cottonwood](docs/week-guild.jpg) and the guild sends two crates from the town each through train skips. Canyon Mail comes back with two fruit. Valley Limited brings two cloth. Plan the second delivery to supply the third.
 * Build in [Cottonwood then Silver Bend](docs/week-coop.jpg) and Red Bluff adds tin at dawn. The co-op always sends fruit then cloth. When the wagon overflows, fruit drops off first. Reverse those investments and cloth goes first instead.
 
+[Packing passes](docs/passes-week.jpg) let either through train calling at the signed town go first. Your original starting service stays available. For example, a Cottonwood pass adds Valley Limited and Orchard Flyer. If Canyon Mail was already first, you can now start with [any order](docs/passes-start.jpg). The all-week pass combines with each evening’s pass. **H** and the [gold schedule](docs/passes-plan.jpg) use all available routes. Saves from before packing passes keep the original rules for shifts already finished.
+
 Use **P** to [plan the evening](docs/week-plan.jpg), **H** for a hint or **W** to inspect the [two gold bands](docs/week-crates.jpg) on the return load. The final train comes back empty. Each [finished evening](docs/week-finish.jpg) adds $1 to future freight bookings for the sponsor listed at right. Gold raises that to $2. The guild keeps all six bonuses in one town. Co-op partners alternate evenings. Replays keep the best result and leave the 21 garden stars intact.
 
-On Linux, `godot --headless -s tests/founders_week.gd -- --integration --routes` checks 1,080 evenings across homes, founding orders, workshop counts and warehouses without standing orders. The six shortest schedules together took 41–51 trains for guilds and 45–60 for co-ops. Add `--supplier 1` or `--supplier 2` to test standing orders from either neighbor. Across those 2,160 evenings the ranges were 37–50 for guilds and 36–59 for co-ops.
+On Linux, `godot --headless -s tests/founders_week.gd -- --integration --routes` checks 1,080 evenings across homes, founding orders, workshop counts and warehouses without standing orders or packing passes. The six shortest schedules together took 41–51 trains for guilds and 45–60 for co-ops. Add `--supplier 1` or `--supplier 2` to test standing orders from either neighbor. Across those 2,160 evenings the ranges were 37–50 for guilds and 36–59 for co-ops.
 
 #### The model village
 

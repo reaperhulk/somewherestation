@@ -18,7 +18,7 @@ func build(desk,puzzle):
 	name = "WagonBoard"
 	var c = ui.s.council
 	ui.heading(("Guild" if c.built[0]==c.built[1] else "Co-op")+"    /    Pack the wagon")
-	ui.copy("Select four squares in the shape of a load. Turn or flip it any way you like. Fill the deck to earn two extra supplies of the color on the star.").custom_minimum_size.x = 776
+	ui.copy("Select four squares in the shape of a load. Turn or flip it any way you like. Fill the deck for +2 supplies. The star’s town can deliver first at Founders’ Week for "+c.shift.occasion(c)+".").custom_minimum_size.x = 776
 	custom_minimum_size = Vector2(776,298)
 	focus_mode = FOCUS_ALL
 	ui.sheet.add_child(self)
@@ -50,7 +50,7 @@ func refresh():
 	var incoming: Array = c.yield_for(line)
 	for i in 3: shortfall[i] = maxi(0,shortfall[i]-incoming[i])
 	status.text = message if message else "Click a square or use arrows and Space. Crossed boards are occupied."
-	if t>=0: status.text = "Deck full    •    +2 "+c.GOODS[t]+" on delivery, +1 more on final gold."
+	if t>=0: status.text = "+2 "+c.GOODS[t]+" on delivery, +1 on final gold    •    "+c.NAMES[t]+" pass for "+c.shift.occasion(c)
 	drive.text = "D    "+("Deliver" if t>=0 else "Skip packing")+"    /    "+c.NAMES[line]+"    •    +"+c.quantities(c.yield_for(line))
 	queue_redraw()
 
@@ -159,7 +159,7 @@ func _draw():
 	for j in 2:
 		var t: int = deck.towns[j]
 		var p := Vector2(452,43+j*130)
-		draw_string(font,p,deck.NAMES[t]+"    /    %d left"%deck.left(t),HORIZONTAL_ALIGNMENT_LEFT,307,20,cream)
+		draw_string(font,p,c.NAMES[t]+"   •   "+deck.NAMES[t]+"   × %d"%deck.left(t),HORIZONTAL_ALIGNMENT_LEFT,307,18,cream)
 		for cell in deck.SHAPES[t]:
 			draw_rect(Rect2(p+Vector2(0,14)+Vector2(cell)*31,Vector2.ONE*29),Color(deck.PAINT[t]))
 		draw_string(font,p+Vector2(145,39),"+2 "+c.GOODS[t],HORIZONTAL_ALIGNMENT_LEFT,150,18,Color("ffce6e"))

@@ -172,7 +172,7 @@ func step(day: int,source: int,at: Array,line: int,removed = null) -> Array:
 		if day>=12:
 			var final := 1<<(hospital.final_line(day)-3)
 			if line==hospital.final_line(day) and at[0]!=(7^final): return []
-		elif day>=6 and not at[0] and line!=week.first[day-6]: return []
+		elif day>=6 and not at[0] and not week.priority[day-6]&(1<<(line-3)): return []
 		var i := line-3
 		if at[0]&(1<<i): return []
 		var bill: int = BILLS[day][i]
@@ -249,7 +249,7 @@ func restore(c,data):
 		if not data[4] and data[3]!=(opening if ward else week.opening): return
 		if ward:
 			if not hospital.ready(data[2]-12) or data[3][0]&(1<<(hospital.final_line(data[2])-3)): return
-		elif data[3][0] and not data[3][0]&(1<<(week.first[data[2]-6]-3)): return
+		elif data[3][0] and not data[3][0]&week.priority[data[2]-6]: return
 		if data[6]:
 			var valid := false
 			for line in range(3,6):
@@ -468,7 +468,7 @@ func board(ui,c):
 	if job>=12:
 		notice = "Save "+c.NAMES[hospital.final_line(job)]+" for last. The first two deliveries bring back the goods shown."
 	elif job>=6:
-		notice = ("Deliver first    •    "+c.NAMES[week.first[job-6]] if not at[0] else "Either order")+"    /    "
+		notice = (week.first_label(c,job-6) if not at[0] else "Either order")+"    /    "
 		notice += "Guild returns two from the skipped town." if week.guild() else "Co-op returns "+week.cargo(self,3)+"."
 	if job>=12: ui.sheet.add_theme_constant_override("separation",3)
 	if editing:
@@ -511,7 +511,7 @@ func board(ui,c):
 				title += "\n"+ORDERS[job][i]+("  ★" if after and covers(job,at,line) else "")+"\n"+("Delivered" if at[0]&(1<<i) else "%d %s + %d %s"%[bill/10,GOODS[PAIRS[i][0]],bill%10,GOODS[PAIRS[i][1]]])
 				if job>=12 and not at[0]&(1<<i):
 					title += "\n"+("Deliver last" if line==hospital.final_line(job) else "Bring "+hospital.cargo(self,line))
-				elif job<12 and notice and not at[0] and line!=week.first[job-6]: title += "   •   Later"
+				elif job<12 and notice and not at[0] and not week.priority[job-6]&(1<<(line-3)): title += "   •   Later"
 			else:
 				var lost: int = maxi(0,at.size()+sizes[i]-6)
 				title += "\nLoad %d "%sizes[i]+GOODS[i]+("  /  Lose %d"%lost if lost else "")

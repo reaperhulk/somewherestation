@@ -171,6 +171,7 @@ func run():
 		assert(reload_game(s).council.stock==c.stock)
 		assert("Packed deck" in str(s.register.entries[0].notes))
 		assert(not reload_game(s).council.shift.deck.moves)
+		assert(reload_game(s).council.shift.passes[0]==t)
 	# The peddler also rides this through train, sharing the left sign bay.
 	c.built = [0,0,1,0,0]
 	c.shift.clear()

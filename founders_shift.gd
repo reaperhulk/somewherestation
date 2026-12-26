@@ -6,6 +6,20 @@ var ticket := -1
 var step := 0
 var deck := preload("res://wagon_deck.gd").new()
 
+# One entry per building interval. Clearing a ticket keeps its signed pass.
+var passes := [-1,-1,-1,-1,-1,-1,-1]
+
+func restore_passes(c,data):
+	if c.built.size()<2 or not data is Array or data.size()!=7: return
+	var towns := [c.built[0],c.home if c.built[0]==c.built[1] else c.built[1]]
+	for i in 7:
+		if not data[i] is int or data[i] not in towns: continue
+		if i+2<c.built.size() or (i+2==c.built.size() and step==2):
+			passes[i] = data[i]
+
+func occasion(c) -> String:
+	return "all six evenings" if c.built.size()==8 else c.markets.DAYS[c.built.size()+4]
+
 func clear():
 	deck.moves.clear()
 	ticket = -1
@@ -54,7 +68,11 @@ func arrive(c,line: int,notes: Array):
 	if step==1: notes.append("Founders’ wagon loaded    •    Take "+c.NAMES[next(c)]+" before building.")
 	else:
 		notes.append("Founders’ wagon delivered    •    +"+c.quantities(payload(c)))
-		if deck.reward()>=0: notes.append("Packed deck    •    Includes 2 extra "+c.GOODS[deck.reward()])
+		var t := deck.reward()
+		if t>=0:
+			passes[c.built.size()-2] = t
+			notes.append("Packed deck    •    Includes 2 extra "+c.GOODS[t])
+			notes.append("Founders’ Week    •    "+c.NAMES[t]+" trains may deliver first for "+occasion(c)+".")
 
 func title(c) -> String:
 	if c.built.size()==1: return "Compare shifts"

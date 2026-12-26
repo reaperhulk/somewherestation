@@ -6,6 +6,16 @@ var best := [0,0,0,0,0,0]
 var targets := []
 var partners := []
 var first := []
+# Bits correspond to the three through services, as in the delivered mask.
+var priority := []
+
+func first_label(c,i: int) -> String:
+	if priority[i]==7: return "Any order"
+	var lines := []
+	for j in 3:
+		if priority[i]&(1<<j): lines.append(c.NAMES[j+3])
+	return " or ".join(lines)+" first"
+
 var opening := []
 var last := -1
 const LETTERS := [
@@ -34,6 +44,12 @@ func prepare(c,m):
 		var order: Array = [partners[0],partners[1],c.home]
 		if guild(): order[1] = 3-c.home-partners[0]
 		first.append(c.MASK.find(7^(1<<order[i%3 if i<3 else 5-i])))
+		var allowed: int = 1<<(first[i]-3)
+		for town in [c.shift.passes[i],c.shift.passes[6]]:
+			if town<0: continue
+			for line in range(3,6):
+				if c.MASK[line]&(1<<town): allowed |= 1<<(line-3)
+		priority.append(allowed)
 		targets.append(m.search(6+i,m.supplier,opening)[0])
 
 func returns_for(line: int) -> Array:
@@ -88,14 +104,20 @@ func page(ui):
 	ui.sheet.add_theme_constant_override("separation",5)
 	ui.heading("Founders’ Week    /    %d of 6"%(6-best.count(0)))
 	var rule: String = "Guild trains bring back two crates from the town they skip." if guild() else "Home adds one "+m.GOODS[c.home].to_lower()+". Co-op trains return with "+cargo(m,3)+"."
-	ui.copy(c.NAMES[m.supplier]+" adds one "+m.GOODS[m.supplier].to_lower()+" at dawn. "+rule+" Make the listed delivery first, then the other two in either order. The last train comes home empty.")
+	var opening_rule := "Make the listed delivery first, then the other two in either order."
+	if c.shift.passes.max()>=0: opening_rule = "Your packing passes let more trains deliver first. Then choose either order."
+	ui.copy(c.NAMES[m.supplier]+" adds one "+m.GOODS[m.supplier].to_lower()+" at dawn. "+rule+" "+opening_rule+" The last train comes home empty.")
 	ui.copy(LETTERS[last] if last>=0 else "Earn a model building each evening. Gold adds a rooftop flag. Take the evenings in any order.")
 	ui.label(ui.sheet,"Earn $1 per freight booking for the sponsor, $2 for gold.",17,ui.GREEN,true)
 	for i in 6:
 		var score := "Gold in %d"%targets[i]
 		if best[i]: score = "Gold  ✓" if best[i]==targets[i] else "Best %d / %d"%[best[i],targets[i]]
-		var title: String = "%d    "%(i+1)+m.DAYS[i+6]+"    /    "+c.NAMES[first[i]]+" first    •    "+score+"    /    "+c.NAMES[partners[i%2]]
+		var title: String = "%d    "%(i+1)+m.DAYS[i+6]+"    /    "+first_label(c,i)+"    •    "+score+"    /    "+c.NAMES[partners[i%2]]
 		var b = ui.button(ui.sheet,title,start.bind(ui,i),ui.RED if i==best.find(0) else ui.GREEN)
+		var towns := []
+		for town in [c.shift.passes[i],c.shift.passes[6]]:
+			if town>=0 and c.NAMES[town] not in towns: towns.append(c.NAMES[town])
+		if towns: b.tooltip_text = "Packing pass    •    "+" and ".join(towns)+" trains may deliver first."
 		if i==best.find(0): b.name = "NextChapter"
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
