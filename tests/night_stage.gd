@@ -123,7 +123,7 @@ func run():
 	print("Night stage tests passed")
 	quit()
 
-func open_shift():
+func open_shift(use_store := false):
 	game = preload("res://station.tscn").instantiate()
 	game.service = opening()
 	root.add_child(game)
@@ -139,7 +139,8 @@ func open_shift():
 	market.best = market.targets[2].duplicate()
 	market.week.prepare(c,market)
 	market.week.best = market.week.targets.duplicate()
-	market.hospital.prepare(c,market)
+	if use_store: c.shift.shop.restore(c,[0,2,false])
+	market.hospital.prepare(c,market,use_store)
 	market.hospital.best = market.hospital.targets.duplicate()
 	game.build_shop(4)
 	game.refresh()

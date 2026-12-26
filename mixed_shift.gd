@@ -34,9 +34,30 @@ var sidings := false
 var switches := 0
 var second := false
 var night_stage := false
+var visiting := false
 var stage_trip := []
 var road := []
 var tolls := [0,0]
+
+# Family tickets are in the second and fourth seats on each platform.
+# Their escort comes off the preceding train at the sponsor's stop.
+func family(row: int,column: int) -> bool:
+	return visiting and row<2 and column in [1,3]
+
+func escort(c,at: Array,k: int,route: int) -> bool:
+	if not visiting or at[4]<0 or at[4]==route: return false
+	var row := (k%4)/2
+	return family(row,at[row]) and bool(c.MASK[at[4]]&(1<<lanes[row][at[row]]))
+
+func visits(c) -> int:
+	var at := initial()
+	var count := 0
+	for k in history:
+		var after := step(c,at,k)
+		if escort(c,at,k,after[4]): count += 1
+		at = after
+	return count
+
 
 # A large stage links its local to the train that skips the town.
 # On a doubled road each town supplies its own outbound coach.
@@ -89,6 +110,11 @@ func letter() -> String:
 	return LETTERS[(number-1)%6]
 
 func shift_letter(c,at: Array) -> String:
+	if visiting:
+		var count := visits(c)
+		if count==4: return "All four families made the change. The nurse borrowed chairs from the ticket office and supper lasted past the last whistle."
+		if count==0: return "The families came in on separate trains. Dr. Chen left the porch lamp burning until the last pair of boots was inside."
+		return "The nurse met the train with a lantern. By the time they reached the ward a little girl was carrying it for her."
 	if not pupils: return letter()
 	var town := school(c)
 	if not at[6]: return "The class drew the yard from the window. Every drawing has a different number of wheels."
@@ -108,6 +134,9 @@ func explain(ui,c):
 	var towns := []
 	for i in 3:
 		if hubs&(1<<i): towns.append(c.NAMES[i])
+	if visiting:
+		ui.copy("Pair a passenger with freight. Local +$3, "+c.NAMES[express]+" +$2, others +$1. Change lines at "+", ".join(towns)+" for +$2.").custom_minimum_size.x = 780
+		return
 	ui.copy("Pair a colored passenger ticket with a colored freight ticket. Local +$3, "+c.NAMES[express]+" +$2, other lines +$1. Match the target for gold. Change lines for +$2 if both stop at "+", ".join(towns)+".").custom_minimum_size.x = 780
 
 func connection(c,at: Array) -> String:
@@ -118,6 +147,7 @@ func linked(c,at: Array,k: int,after: Array) -> bool:
 
 func prepare(c):
 	var setup := [number,c.built.duplicate(),c.winter.supplied.slice(0,2),pupils,c.markets.supplier,sidings,night_stage,c.plans.stage_hub,c.plans.double_stage,c.plans.express_from,c.plans.express_to]
+	if visiting: setup.append(c.markets.hospital.hosts.duplicate())
 	if rules==setup: return
 	rules = setup
 	cache.clear()
@@ -150,6 +180,12 @@ func prepare(c):
 			lane.append(school(c) if pupil(lanes.size(),j) else (seed_value/127)%3)
 		lane.append(c.built[slot])
 		lanes.append(lane)
+	if visiting:
+		for i in 2:
+			var sponsor: int = c.markets.hospital.hosts[i]
+			lanes[i][1] = sponsor
+			lanes[i][3] = sponsor
+			lanes[2+i][0] = sponsor
 	if pupils:
 		# Keep the two founding crates. One class visit is available now
 		# and the other requires clearing two tickets at the local dock.
@@ -206,6 +242,7 @@ func step(c,at: Array,k: int) -> Array:
 	after[2+k%2] += 1
 	after[4] = route
 	after[5] += 3 if route<3 else 2 if route==express else 1
+	if escort(c,at,k,route): after[5] += 5
 	if relay(c,at[4],route): after[5] += 2
 	elif night_stage: after[5] += stage_fare(at[4],route)
 	if pupil(platform,at[platform]) and key/3!=key%3:
@@ -223,12 +260,14 @@ func trace(c,actions: Array) -> Array:
 
 # The accumulated fare is irrelevant to the optimal remaining dispatch.
 func solve(c,at: Array) -> Array:
-	if at[0]+at[1]==8: return [0,-1,0]
+	if at[0]+at[1]==8: return [0,-1,0,0,0,-1] if visiting else [0,-1,0]
 	var key := at.slice(0,5)+at.slice(6)
 	if cache.has(key): return cache[key]
 	# Track the most stage changes still possible, even if the best
 	# paying timetable sends the coach out fewer times.
-	var best := [-1,-1,0]
+	# In visiting hours, also retain the most families reachable,
+	# the highest fare at that count and its first action.
+	var best := [-1,-1,0,0,-1,-1] if visiting else [-1,-1,0]
 	for k in (8 if sidings else 4):
 		var after := step(c,at,k)
 		if not after: continue
@@ -236,6 +275,13 @@ func solve(c,at: Array) -> Array:
 		var score: int = after[5]-at[5]+tail[0]
 		if night_stage:
 			best[2] = maxi(best[2],tail[2]+int(stage_fare(at[4],after[4])>0))
+		if visiting:
+			var families: int = tail[3]+int(escort(c,at,k,after[4]))
+			var earned: int = after[5]-at[5]+tail[4]
+			if families>best[3] or (families==best[3] and earned>best[4]):
+				best[3] = families
+				best[4] = earned
+				best[5] = k
 		if score>best[0]:
 			best[0] = score
 			best[1] = k
@@ -243,18 +289,24 @@ func solve(c,at: Array) -> Array:
 	return best
 
 func pack() -> Array:
+	if visiting: return [number,gold,history,plan,0,sidings,night_stage,true]
 	if night_stage: return [number,gold,history,plan,pupils,sidings,true]
 	if sidings: return [number,gold,history,plan,pupils,true]
 	return [number,gold,history,plan]+([pupils] if pupils else [])
 
 func restore(c,data,day: int):
-	if not data is Array or data.size() not in [4,5,6,7]: return
+	if not data is Array or data.size() not in [4,5,6,7,8]: return
 	if not data[0] is int or data[0]<1 or data[0]>1+day/8 or not data[1] is int or data[1]<0: return
 	if not unlocked(c,data[0]): return
 	if not data[2] is Array or not data[3] is Array or data[2].size()+data[3].size()>8: return
 	if data[1]>data[0]-1+int(data[2].size()==8): return
 	var trial = get_script().new()
-	if data.size()==7:
+	if data.size()==8:
+		if screen!="mixed_shift" or not data[7] is bool or not data[7] or not data[6] is bool or not data[5] is bool: return
+		if not data[4] is int or data[4]!=0 or c.markets.hospital.hosts.size()!=2: return
+		trial.visiting = true
+		trial.sidings = data[5]
+	if data.size()==7 or (data.size()==8 and data[6]):
 		if screen!="mixed_shift" or not data[6] is bool or not data[6] or not data[5] is bool or not data[4] is int: return
 		if c.plans.stage_hub<0 and not c.plans.double_stage and c.plans.express_from<0: return
 		trial.night_stage = true
@@ -273,6 +325,7 @@ func restore(c,data,day: int):
 	if data[2].size()==8:
 		var won: bool = trial.trace(c,data[2])[5]==trial.solve(c,trial.initial())[0]
 		if data[1]-int(won) not in range(data[0]): return
+	visiting = trial.visiting
 	night_stage = trial.night_stage
 	sidings = trial.sidings
 	second = false
@@ -313,6 +366,7 @@ func settle(s,train: String,notes: Array) -> int:
 		var owner: int = at[4] if at[4]<3 else road[0]
 		stage_trip = [owner,key/3,fare]
 		visit += "    •    "+c.NAMES[owner]+" night stage (+$%d)"%fare
+	if escort(c,at,k,after[4]): visit += "    •    "+c.NAMES[key/3]+" family met (+$5)"
 	if k>=4: visit += "    •    "+c.NAMES[key%3]+" siding"
 	notes.append(c.report+visit)
 	return bonus
@@ -347,8 +401,8 @@ func keypress(ui,code: int):
 	if code==KEY_D:
 		drive(ui)
 		return
-	if code==KEY_H:
-		hint = solve(c,at)[1]
+	if code==KEY_H or (visiting and code==KEY_F):
+		hint = solve(c,at)[5 if code==KEY_F else 1]
 		second = hint>=4
 		ui.open(screen)
 		return
@@ -362,7 +416,11 @@ func keypress(ui,code: int):
 		night_stage = not night_stage
 	elif code==KEY_T and screen=="mixed_shift" and not history and not plan:
 		sidings = not sidings
+	elif code==KEY_V and screen=="mixed_shift" and not history and not plan and c.markets.hospital.hosts.size()==2:
+		visiting = not visiting
+		pupils = 0
 	elif code==KEY_S and screen=="mixed_shift" and not history and not plan and c.markets.books:
+		visiting = false
 		var options := [0]
 		for town in 3:
 			var roll := roster(c.markets,town)
@@ -388,21 +446,23 @@ func page(ui):
 	if not ready(c): return
 	prepare(c)
 	ui.sheet.add_theme_constant_override("separation",5)
+	if visiting: ui.sheet.add_theme_constant_override("separation",3)
 	var at := trace(c,history+plan)
 	var target: int = solve(c,initial())[0]
 	var remaining := solve(c,at)
 	var possible: int = at[5]+remaining[0]
-	ui.heading("Shift %d    /    "%number+title())
+	ui.heading("Shift %d    /    "%number+("Visiting hours" if visiting else title()))
 	var totals := "%d run    •    %d planned    /    $%d of $%d    •    Best finish $%d    /    %d gold shifts"%[history.size(),plan.size(),at[5],target,possible,gold]
 	ui.label(ui.sheet,totals,17,ui.GREEN if possible==target else ui.RED,true)
 	if history.size()==8:
+		if visiting: ui.label(ui.sheet,"%d of 4 families met    /    +$%d"%[visits(c),5*visits(c)],17,ui.GREEN,true)
 		if pupils: ui.label(ui.sheet,c.NAMES[school(c)]+" school    /    Visited "+destinations(c,at),17,ui.GREEN,true)
 		ui.copy(shift_letter(c,at)).custom_minimum_size.x = 690
 		for i in 8:
 			var before := trace(c,history.slice(0,i))
 			var after := step(c,before,history[i])
 			var k := pair(before,history[i])
-			ui.label(ui.sheet,"%d    "%(i+1)+("↗ " if history[i]>=4 else "")+c.NAMES[after[4]]+"    /    "+c.NAMES[k/3]+" passengers    •    "+c.NAMES[k%3]+" freight    +$%d"%(after[5]-before[5])+("    Stage" if stage_fare(before[4],after[4]) else ""),16,ui.INK)
+			ui.label(ui.sheet,"%d    "%(i+1)+("↗ " if history[i]>=4 else "")+c.NAMES[after[4]]+"    /    "+c.NAMES[k/3]+" passengers    •    "+c.NAMES[k%3]+" freight    +$%d"%(after[5]-before[5])+("    Stage" if stage_fare(before[4],after[4]) else "")+("    Family" if escort(c,before,history[i],after[4]) else ""),16,ui.INK)
 		if unlocked(c,number+1): ui.button(ui.sheet,"N    Next shift",keypress.bind(ui,KEY_N),ui.RED)
 		else: ui.copy("Finish another cable freight job to open the next shift.")
 	else:
@@ -417,8 +477,10 @@ func page(ui):
 				if road:
 					var stage = ui.button(modes,"G    "+("Cancel stage" if night_stage else "Night stage"),keypress.bind(ui,KEY_G),ui.RED if night_stage else ui.GREEN)
 					stage.tooltip_text = stage_rule(c)+" Two works in the supplying town add $2."
+				if c.markets.hospital.hosts.size()==2:
+					ui.button(modes,"V    "+("End visits" if visiting else "Visiting hours"),keypress.bind(ui,KEY_V),ui.RED if visiting else ui.GREEN)
 				if c.markets.books:
-					var caption := "S    Invite a school    /    Regular tickets"
+					var caption := "S    Switch to school" if visiting else "S    Invite a school    /    Regular tickets"
 					if pupils: caption = "S    Change class    /    "+c.NAMES[school(c)]+" school"
 					ui.button(modes,caption,keypress.bind(ui,KEY_S),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				else: ui.label(modes,"Earn a market book for school trips.",16,ui.INK)
@@ -446,6 +508,8 @@ func page(ui):
 					elif at[2]>=3 and at[3]>=3: rule = "Neither dock has a second crate left."
 					else: rule = "Wait for a second crate bound for a different town with a switch."
 				ui.label(controls,"   "+rule+"\n   Switches left    /    "+(", ".join(towns) if towns else "None"),16,ui.GREEN,true)
+			if visiting:
+				ui.label(ui.sheet,"+    Hospital family    /    Earn $5 if the previous train called at their town on a different line.",16,ui.RED,true)
 			if pupils:
 				ui.label(ui.sheet,"★    "+c.NAMES[school(c)]+" pupils    /    +$4 for each new freight town outside their own.",16,ui.RED,true)
 		var grid := GridContainer.new()
@@ -463,7 +527,7 @@ func page(ui):
 				var town: int = lanes[i][j-int(waiting)]
 				var card = ui.panel(grid,"dac7a2" if done else c.markets.PAINT[town] if active else ui.INK,5)
 				card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				ui.label(card,"✓" if done else ("★ " if pupil(i,j) else "↗ " if eligible else "Held " if waiting else "")+c.NAMES[town],15,ui.INK if done else ui.CREAM).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				ui.label(card,"✓" if done else ("+ " if family(i,j) else "★ " if pupil(i,j) else "↗ " if eligible else "Held " if waiting else "")+c.NAMES[town],15,ui.INK if done else ui.CREAM).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var path := []
 		for k in plan: path.append(("↗" if k>=4 else "")+PAIRS[k%4])
 		ui.label(ui.sheet,"Plan    /    "+("Choose a pair" if not plan else "   →   ".join(path)),16,ui.GREEN,true)
@@ -479,6 +543,7 @@ func page(ui):
 				if after:
 					text += "    /    "+c.NAMES[after[4]]+"    +$%d"%(after[5]-at[5])
 					if stage_fare(at[4],after[4]): text += "   Stage"
+					if escort(c,at,k,after[4]): text += "   Family"
 					if linked(c,at,k,after): text += "   ✓"
 					if field_trip(at,after): text += "   ★"
 				var b = ui.button(row,text,keypress.bind(ui,KEY_1+option),ui.RED if k==hint else ui.GREEN)
@@ -487,7 +552,10 @@ func page(ui):
 				if k==hint: b.name = "NextChapter"
 		var tools := HBoxContainer.new()
 		ui.sheet.add_child(tools)
-		ui.button(tools,"H    Hint",keypress.bind(ui,KEY_H),ui.INK).disabled = plan.size()+history.size()==8
+		ui.button(tools,"H    Fare" if visiting else "H    Hint",keypress.bind(ui,KEY_H),ui.INK).disabled = plan.size()+history.size()==8
+		if visiting and remaining[3]:
+			var family_hint = ui.button(tools,"F    Meet %d more    /    $%d"%[remaining[3],at[5]+remaining[4]],keypress.bind(ui,KEY_F),ui.GREEN)
+			family_hint.tooltip_text = "Meet as many families as possible, then earn the most on that route."
 		ui.button(tools,"Z    Undo",keypress.bind(ui,KEY_Z),ui.INK).disabled = not plan
 		ui.button(tools,"X    Clear",keypress.bind(ui,KEY_X),ui.INK).disabled = not plan
 		if plan:

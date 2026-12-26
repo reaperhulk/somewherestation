@@ -678,6 +678,18 @@ Match the opening target to earn gold. Press **N** on the [shift report](docs/mi
 
 Run `godot --headless -s tests/mixed_shift.gd -- --integration` to check 192 building orders with three express choices each, compare twelve targets against exhaustive search and play two shifts including a diversion and a crew run.
 
+#### Visiting hours
+
+Press **M** in the Night register and **V** before booking a pair. The two [hospital sponsors](docs/visits-start.jpg) each send two families, marked **+**. Platform A serves the fifth workplace. Platform B serves the eighth workplace or your company store if you chose it for Valley Hospital. Each sponsor also sends the first crate to its dock.
+
+Help a nurse meet a family at its stop. Send a train there immediately before the family travels, then put the family on a **different line** serving the same town. For example, run a Red Bluff local, then carry a Red Bluff family on Canyon Mail. A [Family label](docs/visits-change.jpg) confirms the extra $5 is in the fare. Connections at a hub also earn their usual $2.
+
+Press **F** to highlight a train on the [route that meets the most families](docs/visits-families.jpg). The button shows how many more families you can meet and the best final fare for that goal. Press **H** to aim for the highest fare instead. Both hints account for tickets already booked.
+
+Combine visits with [town sidings and the night stage](docs/visits-sidings.jpg) or switch to school trips with **S**. Choose before planning. **X** clears an unrun plan. After eight trains the [shift report](docs/visits-report.jpg) counts the families you met. **N** keeps visits on for the next deal. Press **V** again to return to regular tickets.
+
+Run `godot --headless -s tests/visiting_hours.gd -- --integration` to compare the first deal for 192 building orders and both store routes with the same winter express. The store changed the target in 281 of 384 comparisons. In 336 cases the original gold plan fell short.
+
 #### Night stage
 
 Finish **Last road**, **Double stage** or **Express stage** during Town projects. After the hospital opens all six rooms, go to the Night register, press **M** for a mixed shift, then **G** before planning. The [stage timetable](docs/stage-night.jpg) shows which trains to run consecutively. Regular transfers pay $4, rising to $6 when the town sending the coach has two works. The one-way express pays $6 or $8.

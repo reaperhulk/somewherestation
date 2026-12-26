@@ -167,6 +167,7 @@ run_suite night_register "Night register" -- --integration
 run_suite mixed_shift "Mixed shift" -- --integration
 run_suite town_sidings "Town sidings" -- --integration
 run_suite night_stage "Night stage" -- --integration
+run_suite visiting_hours "Visiting hours" -- --integration
 run_suite night_ride "Night ride" -- --integration
 run_suite field_trips "Field trip" -- --integration
 run_suite mesa_connections "Mesa connections" -- --integration
