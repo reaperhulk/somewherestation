@@ -43,6 +43,12 @@ func setup_workshop(desk):
 		var b = ui.button(row,"%d    "%towns.size()+action+"    /    "+count,choose.bind(KEY_1+towns.size()-1),ui.GREEN)
 		b.disabled = not next
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
+	if yard.builders:
+		var next: Array = yard.workshop_move(founder,yard.BUILDERS,at)
+		var count := "%d left"%yard.distances[next] if next else "No change"
+		var button = ui.button(ui.sheet,"B    Builders    /    "+yard.builders_route(c)+"    •    "+count,choose.bind(KEY_B),ui.GREEN)
+		button.disabled = not next
+		ui.sheet.add_theme_constant_override("separation",3)
 	if yard.store_slots:
 		var next: Array = yard.workshop_move(founder,yard.STORE,at)
 		var count := "%d left"%yard.distances[next] if next else "No change"
@@ -56,6 +62,7 @@ func setup_workshop(desk):
 			var next: Array = yard.workshop_move(founder,action,at)
 			var count := "%d left"%yard.distances[next] if next else "No change"
 			var label: String = ("D" if not index else "E")+"   Stage   /   "+yard.stage_route(c,action)+"   •   "+count
+			if yard.stage_swaps.size()>1: label = label.replace(" rear    /    "," rear\n")
 			var b = ui.button(roads,label,choose.bind(KEY_D if not index else KEY_E),ui.GREEN)
 			b.add_theme_font_size_override("font_size",15)
 			b.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -104,6 +111,7 @@ func choose(code: int):
 		path = result.path
 	elif code in [KEY_D,KEY_E] and yard.stage_swaps.size()>int(code==KEY_E):
 		town = yard.stage_swaps.keys()[int(code==KEY_E)]
+	elif code==KEY_B and yard.builders: town = yard.BUILDERS
 	elif code==KEY_S and yard.store_slots: town = yard.STORE
 	elif code-KEY_1 in range(towns.size()):
 		town = towns[code-KEY_1]
@@ -132,7 +140,8 @@ func choose(code: int):
 		return
 	var remaining: int = yard.distances[at]
 	var title: String
-	if town>=yard.STAGE: title = "Stage "+("D" if town==yard.stage_swaps.keys()[0] else "E")
+	if town==yard.BUILDERS: title = "Builders"
+	elif town>=yard.STAGE: title = "Stage "+("D" if town==yard.stage_swaps.keys()[0] else "E")
 	elif town==yard.STORE: title = "Store"
 	elif town==yard.PACT: title = "Pact"
 	else: title = c.NAMES[town]

@@ -22,6 +22,7 @@ func begin(ui):
 	forecast = c.get_script().new()
 	forecast.home = c.home
 	forecast.built = c.built.duplicate()
+	forecast.builders = c.builders.duplicate()
 	forecast.shift.shop.owner = c.shift.shop.owner
 	forecast.winter.supplied = c.winter.supplied.duplicate()
 	forecast.winter.prepare(forecast)

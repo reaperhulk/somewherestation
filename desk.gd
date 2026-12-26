@@ -1029,6 +1029,7 @@ func open(which: String):
 		"post_riders": s.council.mail.riders.page(self)
 		"mail_covers": preload("res://mail_covers.gd").page(self)
 		"parcel_routes": s.council.mail.parcels.page(self)
+		"builders_train": s.council.Builders.page(self)
 		"wire_letter": s.council.midnight.letters.page(self)
 		"autumn_mail": s.council.mail.page(self)
 		"road_cisterns": s.council.water.wells.page(self)

@@ -2639,6 +2639,12 @@ func _unhandled_input(event):
 		if desk.page=="last_coach" and (event.keycode in range(KEY_1,KEY_6+1) or event.keycode in [KEY_F,KEY_B,KEY_G,KEY_H,KEY_R,KEY_P,KEY_C,KEY_Z,KEY_X,KEY_D]) and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.coach.key(desk,event.keycode)
 			return
+		if desk.page=="builders_train" and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			service.council.Builders.key(desk,event.keycode)
+			return
+		if desk.page=="council" and event.keycode==KEY_B and not event.is_command_or_control_pressed() and not event.alt_pressed and service.celebrated and service.council.home>=0 and service.council.built.size()<9:
+			desk.open("builders_train")
+			return
 		if desk.page=="wire_letter" and event.keycode in [KEY_ESCAPE,KEY_1,KEY_2,KEY_3,KEY_LEFT,KEY_RIGHT] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.midnight.letters.key(desk,event.keycode)
 			return

@@ -910,6 +910,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if council.opening: data.set_value("station","first_services",council.opening)
 		if council.home==1: data.set_value("station","market_rows",council.market.pack())
 		if council.home==0: data.set_value("station","iron_works",[council.iron.proven,council.iron.fitted])
+		if council.builders.max()>=0: data.set_value("station","builders",council.builders)
 		if council.feeders.max()>=0: data.set_value("station","feeders",council.feeders)
 		data.set_value("station","work_orders",council.orders.sent)
 		if council.outings.host>=0 or council.outings.sponsor>=0:
@@ -1370,6 +1371,7 @@ func try_restore(path: String) -> int:
 			council.morning = morning.duplicate()
 	council.market.restore(council,data.get_value("station","market_rows",[]))
 	council.iron.restore(council,data.get_value("station","iron_works",[]))
+	council.Builders.restore(council,data.get_value("station","builders",[]))
 	CabSchool.Feeder.restore(self,data.get_value("station","feeders",[]))
 	council.orders.restore(council,data.get_value("station","work_orders",[]))
 	council.first.restore(council,data.get_value("station","first_work",[]))

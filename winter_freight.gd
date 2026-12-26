@@ -36,6 +36,11 @@ const STORE := 4
 var store_slots := []
 const STAGE := 5 # One action per licensed line, in timetable order.
 var stage_swaps := {}
+const BUILDERS := 11
+var builders := []
+
+func builders_route(c) -> String:
+	return c.NAMES[builders[0]]+" front two for "+c.NAMES[builders[1]]+" rear two"
 
 # Keep positions rather than cargo here. The solver, wagon tags and
 # delivery all have to make precisely the same two exchanges.
@@ -73,6 +78,7 @@ func workshop_options() -> Array:
 	if pact_partner>=0: options.append(PACT)
 	if store_slots: options.append(STORE)
 	options.append_array(stage_swaps.keys())
+	if builders: options.append(BUILDERS)
 	return options
 var sizes := []
 var goal := []
@@ -134,6 +140,8 @@ func prepare(c):
 		sizes.append(wagons(works))
 		for i in sizes[town]: goal.append(town)
 	fit_stage(c)
+	var stage := supplied.size()
+	builders = c.Builders.route(c,stage,c.builders[stage]) if stage<3 else []
 	prices.clear()
 	distances.clear()
 	distances[goal] = 0
@@ -357,6 +365,15 @@ func workshop_move(owner: int,town: int,start: Array) -> Array:
 	return after if after and after!=start and distances.has(after) else []
 
 func crew_order(owner: int,town: int,start: Array) -> Array:
+	if town==BUILDERS:
+		if job<0 or not builders: return []
+		var a: int = offsets[builders[0]]
+		var b: int = offsets[builders[1]]+sizes[builders[1]]-2
+		var swapped := start.duplicate()
+		for i in 2:
+			swapped[a+i] = start[b+i]
+			swapped[b+i] = start[a+i]
+		return swapped
 	if town>=STAGE:
 		if job<0 or not stage_swaps.has(town): return []
 		var slots: Array = stage_swaps[town]
@@ -399,7 +416,8 @@ func call_workshop(c,town: int) -> bool:
 	ids = crew_order(owner,town,ids)
 	tracks = after
 	workshop_used = true
-	if town>=STAGE: c.report = "Stage crew    •    "+stage_route(c,town)
+	if town==BUILDERS: c.report = "Builders    •    "+builders_route(c)
+	elif town>=STAGE: c.report = "Stage crew    •    "+stage_route(c,town)
 	elif town==STORE: c.report = "Store crew    •    "+store_route(c)
 	elif town==PACT: c.report = c.NAMES[job]+"    •    Traded rear wagons with "+c.NAMES[pact_partner]
 	else: c.report = c.WORKS[owner][0]+"    •    Moved wagons with "+c.NAMES[town]
@@ -541,6 +559,9 @@ func page(ui):
 		var sponsor: int = c.outings.sponsor if c.outings.sponsor>=0 else c.outings.host
 		var condition: String = "each outing first" if sponsor<0 else c.NAMES[sponsor]+" first"
 		ui.label(ui.sheet,"Relief coach    /    Trains to picnic, blossoms, dance    •    "+condition,16,ui.GREEN,true)
+	if supplied.size()<3 and c.builders[supplied.size()]>=0:
+		var crew: Array = c.Builders.route(c,supplied.size(),c.builders[supplied.size()])
+		if crew: ui.label(ui.sheet,"Next workshop    /    "+c.NAMES[crew.front()]+" front two for "+c.NAMES[crew.back()]+" rear two",17,ui.RED,true)
 	var next := -1
 	for town in preferred:
 		if town not in supplied:

@@ -144,6 +144,10 @@ func page(ui):
 			if c.built.size()<3 or c.yard.host>=0: service += "    /    "+c.first.status(c)
 			var route = ui.button(planning,service,ui.open.bind("first_work"),ui.GREEN if c.first.active(c) else ui.RED)
 			route.tooltip_text = c.first.STORY[c.built[0]]
+		if s.celebrated:
+			var ready: bool = c.Builders.open_run(c)
+			var title_b := "B    Builders’ train" if ready else "B    Crew signed" if c.built.size()%3==2 else "B    Compare sites"
+			ui.button(planning,title_b,ui.open.bind("builders_train"),ui.RED if ready else ui.INK)
 		for town in c.options():
 			var n: int = c.built.count(town)
 			var text: String = s.TOWNS[town]+"    /    "+c.name_for(town)

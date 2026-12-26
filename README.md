@@ -44,6 +44,18 @@ For example, with Marta as your teacher and two workplaces in Cottonwood, press 
 
 The [trained Cottonwood crew](docs/cab-trained.jpg) gives its local 15% more pulling power. Add two more workplaces there and the boost also applies when Cottonwood passengers ride with Silver Bend freight. On a train carrying anything for Red Bluff, Marta’s stronger brakes take priority.
 
+### Choose who builds the railway
+
+Each of the three rounds starts with two works away from home. In Council, press **B** to [compare the sites](docs/builders-compare.jpg). **1** or **2** changes your plan without spending supplies. Build twice in the same town and the builders travel between that town and home. Split the two works and the builders travel between the neighbours.
+
+For example, start at Red Bluff and open Cottonwood’s packing shed. Add the ice house and you get the Valley Limited back to Red Bluff. Open Silver Bend’s hiring hall instead and you get the Orchard Flyer between Silver Bend and Cottonwood.
+
+Before you build at home, press **B** in [Council](docs/builders-council.jpg) to [see both crews](docs/builders-route.jpg), then **B** to drive. Whistle with **X** on approach and [brake on gold](docs/builders-call.jpg). To recruit at the second stop, save your whistle until you leave the first. Miss both and you can try again until the home opening. The train pays its usual load. One crew signs per round and adds two of its town’s supply, or three if it already has two works.
+
+The first crew helps with your first winter delivery, wherever you send it. The next two crews take the next two deliveries. In Winter freight, **R → B** previews [the builders’ exchange](docs/builders-winter.jpg). The town you called trades its front two wagons for the other town’s rear two. **Return** spends that delivery’s free workshop move. Check **H** first if the move looks unhelpful. The crew can wait while you run other trains.
+
+Run `godot --headless -s tests/builders_train.gd -- --integration` to drive both routes, check save recovery and compare all 64 Red Bluff building orders over three deliveries. With ordinary trains and the first workplace’s crew, signing the better of the two crews shortens 86 of 192 sample routes. The two stops give different best counts in 66 cases. Engine loans, clocks, pacts and extra shunts can change those results.
+
 ### Give another local a freight connection
 
 Once a second driver qualifies, press **R** from [Work orders](docs/feeder-orders.jpg) or [Cab school](docs/feeder-school.jpg). The [feeder timetable](docs/feeder-choice.jpg) shows the two local loads using today’s railway. Your crew stays in its town while you take a paid train to the other two platforms.

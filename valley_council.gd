@@ -31,6 +31,8 @@ const FINISH := [
 	"Every table on the platform is full. Inés keeps the last two seats for the driver and the fireman.",
 	"The whistle answers Mr. Bell across the water. Three towns sing their own verses over the same refrain."
 ]
+const Builders = preload("res://builders_train.gd")
+var builders := [-1,-1,-1]
 var connections := preload("res://mesa_connections.gd").new()
 var cable := preload("res://mesa_freight.gd").new()
 var peddler := preload("res://peddler.gd").new()
@@ -144,6 +146,7 @@ func invest(s,town: int,job=null,source := -1,units := 0) -> bool:
 	if built.size()<9 and built.count(town)==2 and plans.stage_line(town)>=0:
 		report += "    •    "+plans.stage_note(self,plans.stage_line(town))
 	if built.size()==1: report += "    •    Council → "+first.TITLES[town]+" to choose a destination"
+	if Builders.open_run(self): report += "    •    B    Builders’ train before the home opening"
 	if built.size()==9:
 		sites.clear()
 		yard.origin = -1
