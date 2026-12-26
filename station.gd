@@ -2465,7 +2465,7 @@ func _unhandled_input(event):
 				if desk.page=="market_story" and headgate.toys.reading and event.keycode in [KEY_D,KEY_F]:
 					headgate.toys.key(desk,event.keycode)
 					return
-				if event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_ENTER,KEY_KP_ENTER,KEY_ESCAPE,KEY_R] or event.keycode-KEY_1 in range(6):
+				if event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_ENTER,KEY_KP_ENTER,KEY_ESCAPE,KEY_R,KEY_G] or event.keycode-KEY_1 in range(6):
 					headgate.toys.key(desk,event.keycode)
 					return
 			if desk.page=="keepsakes" or (desk.page=="" and at_garden() and at_cabinet()):
@@ -5206,7 +5206,8 @@ func _process(delta):
 	if street and street.visiting>=0: street.advance(delta)
 	if bluff: bluff.stand.advance(delta)
 	if headgate and camera.position.distance_squared_to(headgate.position)<32.*32.:
-		headgate.toys.detail(headgate,camera.position.distance_squared_to(headgate.position)<100.)
+		var garden_distance := camera.position.distance_squared_to(headgate.position)
+		headgate.toys.detail(headgate,garden_distance<100.,garden_distance<36.)
 		headgate.wheel.rotation.z -= delta*.55
 		if at_garden(): headgate.visitors.greet(headgate,delta)
 	if landmarks[2] and landmarks[2].swing>0.: landmarks[2].advance_bell(delta)

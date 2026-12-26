@@ -198,6 +198,7 @@ run_suite school_invites "School invites" -- --integration
 run_suite school_forecast "School forecast" -- --integration
 run_suite school_pairs "Pen pal" -- --integration
 run_suite school_replies "School reply" -- --integration
+run_suite school_gifts "School gifts" -- --integration
 run_suite school_routes "School routes" -- --integration
 run_suite market_mornings "Market mornings" -- --integration
 run_suite market_car "Market car" -- --integration

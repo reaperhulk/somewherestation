@@ -62,6 +62,13 @@ func run():
 	await shot("letter-reply")
 	case_key(KEY_D)
 	assert(not game.driver)
+	case_key(KEY_G)
+	assert(game.headgate.toys.gift==7 and game.at_garden())
+	await shot("peach-gift")
+	case_key(KEY_ENTER)
+	await shot("peach-note")
+	case_key(KEY_R)
+	assert(ui.page=="market_story" and game.headgate.toys.reading)
 	ui.close()
 	# Try each direction independently, including both destinations
 	# from a single school.

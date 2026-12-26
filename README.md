@@ -961,6 +961,18 @@ A [stamped envelope](docs/letter-stamp.jpg) holds the [reply](docs/letter-reply.
 
 Schoolbooks and gold stars can be earned on separate visits. A replay keeps both. A small [open book](docs/school-primer.jpg) appears on each awarded toy wagon. Open its [story](docs/school-story.jpg) to see how the pupils used the parcel. All 18 stories depend on the day and the sponsoring town. Existing market records keep their gold times and can earn books on replay.
 
+#### Gifts on the wagons
+
+Each reply leaves a painted toy on every wagon carrying that school’s book. Click the toy or press **G** on the wagon. Use **←** and **→** to visit different gifts, **Return** for [the end of the story](docs/peach-note.jpg), **R** to read the letters and **Esc** to step back. Older saves with replies already earned will display them.
+
+| School | Reply from Red Bluff | Reply from Cottonwood | Reply from Silver Bend |
+| --- | --- | --- | --- |
+| Red Bluff | — | [Peach seedling](docs/present-1.jpg) | [Miners’ flag](docs/present-2.jpg) |
+| Cottonwood | [Mule’s tag](docs/present-3.jpg) | — | [Ribbon tree](docs/present-5.jpg) |
+| Silver Bend | [Tin whistle](docs/present-6.jpg) | [Wooden peach](docs/peach-gift.jpg) | — |
+
+The six designs span different railways. Only neighbouring workplaces sponsor markets, so your home town supplies other schools. The display test stages all six designs together to check clearance. With two replies on each of six wagons, the garden stayed at five mesh batches. The carvings added 5,256 triangles within six units of the garden and none beyond. The existing stamps added another 432 within ten units. At a distance both gardens submitted 13,996 triangles. These Linux geometry counts do not measure Mac frame rates.
+
 #### The toy railway
 
 Finish your first market to find a [toy railway](docs/toy-first.jpg) above the waterwheel. The warehouse town paints the engine. Each market fills one wagon, and a gold run adds a brass star. The [completed train](docs/toy-all.jpg) stays in the [station garden](docs/toy-garden.jpg) when you replay a day.

@@ -12,6 +12,9 @@ const STORIES := [
 	"The fiddler tied his bow to the brake wheel while he danced. When the sun came up, he played a slow tune for the men who had to take the floor apart.",
 	"We found a second engine in the parcel of toys. The carpenter set it over the waterwheel. On quiet mornings the children give it the right of way."
 ]
+const Gifts := preload("res://school_gifts.gd")
+var gifts := {}
+var gift := -1
 var house := preload("res://hospital_house.gd").new()
 var village := preload("res://founders_village.gd").new()
 var books := 0
@@ -24,6 +27,8 @@ var selected := -1
 var down := Vector2.INF
 var cutoff := []
 var detailed := true
+var gift_cutoff := []
+var carved := true
 
 func slot(i: int) -> Vector3:
 	return CENTER+Vector3((i-2)*.419,0,0)
@@ -94,11 +99,23 @@ func build(m,market):
 				if not mail.has(i): mail[i] = []
 				var center := envelope(i,mail[i].size())
 				mail[i].append(other)
-				seal(m,center,market.PAINT[other],market.pals.received(town,other))
+				var received: bool = market.pals.received(town,other)
+				seal(m,center,market.PAINT[other],received)
+				if received:
+					var id := town*3+other
+					if not gifts.has(i): gifts[i] = []
+					gifts[i].append(id)
 		if records[i]==market.targets[market.supplier][i]:
 			for n in 5:
 				var angle := TAU*n/5.
 				m.part(p+Vector3(0,-.101,.115)+Vector3.UP.rotated(Vector3.BACK,angle)*.011,Vector3(.014,.034,.008),m.BRASS,Vector3(0,0,angle))
+
+	# Put the carvings last in each shared mesh so normal garden views
+	# can keep wheels and letters while skipping these smaller pieces.
+	if gifts:
+		for group in m.groups: gift_cutoff.append(group.size())
+		for i in gifts:
+			for id in gifts[i]: Gifts.build(m,stand(i,id),id,market.PAINT[id%3])
 
 func envelope(i: int,n: int) -> Vector3:
 	return slot(i)+Vector3(.068+n*.068,-.099,.119)
@@ -114,11 +131,13 @@ func seal(m,p: Vector3,paint: String,opened: bool):
 		for y in [-.004,.003]:
 			m.part(p+Vector3(.016,y-.004,.016),Vector3(.013,.002,.002),CREAM,Vector3(0,0,-.15))
 
-func detail(m,nearby: bool):
-	if not cutoff or nearby==detailed: return
+func detail(m,nearby: bool,close := true):
+	var show_gifts: bool = nearby and (close or not gift_cutoff)
+	if not cutoff or (nearby==detailed and carved==show_gifts): return
 	detailed = nearby
+	carved = show_gifts
 	for shape in m.batches:
-		m.batches[shape].visible_instance_count = -1 if nearby else cutoff[shape]
+		m.batches[shape].visible_instance_count = -1 if carved else gift_cutoff[shape] if nearby else cutoff[shape]
 
 func engine(m,p: Vector3,trim: String):
 	m.part(p+Vector3(-.065,.016,0),Vector3(.165,.235,.165),trim,Vector3(0,0,PI/2),1)
@@ -191,11 +210,46 @@ func cargo(m,p: Vector3,i: int):
 				m.part(base,Vector3(.024,.154,.146),m.BRASS)
 				for side in [-1,1]: m.part(base+Vector3(.029*side,.094,0),Vector3(.08,.03,.039),m.BRASS,Vector3(0,0,.56*side),2)
 
+func stand(i: int,id: int) -> Vector3:
+	var side := 1 if id%3==(id/3+1)%3 else -1
+	return slot(i)+Vector3(side*.151,-.0695,.111)
+
+func inspecting(g) -> bool:
+	return gift>=0 and g.focus.is_equal_approx(g.headgate.position+stand(selected,gift)+Vector3.UP*.055)
+
+func inspect(ui,i: int,id: int):
+	if not gifts.has(i) or not id in gifts[i]: return
+	var g = ui.game
+	ui.close()
+	g.leave_porch()
+	g.reset_view()
+	selected = i
+	gift = id
+	reading = false
+	g.focus = g.headgate.position+stand(i,id)+Vector3.UP*.055
+	g.yaw = .19 if id%3==(id/3+1)%3 else -.19
+	g.pitch = .15
+	g.distance = .332*maxf(1.,1.25/g.get_viewport().get_visible_rect().size.aspect())
+	g.update_view()
+	ui.chapter.sync()
+
+func next_gift(ui,step: int):
+	var ids := []
+	var cars := []
+	for i in gifts:
+		for id in gifts[i]:
+			if not id in ids:
+				ids.append(id)
+				cars.append(i)
+	if ids.size()<2: return
+	var n := posmod(ids.find(gift)+step,ids.size())
+	inspect(ui,cars[n],ids[n])
+
 func closeup(i: int) -> Vector3:
 	return slot(i)+Vector3.UP*.012
 
 func here(g) -> bool:
-	if house.here(g) or village.here(g):
+	if inspecting(g) or house.here(g) or village.here(g):
 		return true
 	return selected>=0 and (g.focus.is_equal_approx(g.headgate.position+CENTER) or g.focus.is_equal_approx(g.headgate.position+closeup(selected)))
 
@@ -206,6 +260,7 @@ func visit(ui,index := -1):
 	g.leave_porch()
 	g.reset_view()
 	reading = false
+	gift = -1
 	if index>=0: selected = index
 	g.focus = g.headgate.position+(CENTER if index<0 else closeup(index))
 	g.yaw = .11 if index<0 else .23
@@ -221,6 +276,17 @@ func click(ui,event) -> bool:
 	if ray.z>=-.001: return false
 	var offset := origin+ray*((CENTER.z+.06-origin.z)/ray.z)-CENTER
 	if event.pressed: down = event.position
+	if here(g) and gifts:
+		var face := origin+ray*((CENTER.z+.111-origin.z)/ray.z)
+		var car := roundi(face.x/.419)+2
+		if gifts.has(car):
+			for id in gifts[car]:
+				var delta := face-stand(car,id)
+				if absf(delta.x)<.043 and delta.y>=0 and delta.y<.115:
+					if not event.pressed and down.distance_to(event.position)<5.:
+						if inspecting(g) and gift==id and car==selected: ui.open("market_story")
+						else: inspect(ui,car,id)
+					return true
 	if house.hit(ui,event,origin,ray): return true
 	if village.hit(ui,event,origin,ray): return true
 	if absf(offset.x)>1.478 or offset.y<-.239 or offset.y>.236: return false
@@ -257,7 +323,19 @@ func key(ui,code: int):
 	if village.here(ui.game):
 		village.key(ui,code)
 		return
-	if code==KEY_R and mail.has(selected): read_letters(ui)
+	if inspecting(ui.game):
+		if code==KEY_ESCAPE or code==KEY_G:
+			if ui.page=="market_story": ui.close()
+			else: visit(ui,selected)
+		elif code in [KEY_ENTER,KEY_KP_ENTER]: ui.open("market_story")
+		elif code==KEY_R:
+			visit(ui,selected)
+			read_letters(ui)
+		elif code in [KEY_LEFT,KEY_RIGHT]: next_gift(ui,-1 if code==KEY_LEFT else 1)
+		elif code-KEY_1 in range(6): visit(ui,code-KEY_1)
+		return
+	if code==KEY_G and gifts.has(selected): inspect(ui,selected,gifts[selected].front())
+	elif code==KEY_R and mail.has(selected): read_letters(ui)
 	elif reading and ui.page=="market_story" and code in [KEY_D,KEY_F]: carry(ui,int(code==KEY_F))
 	elif code in [KEY_LEFT,KEY_RIGHT]: turn(ui,-1 if code==KEY_LEFT else 1)
 	elif code in [KEY_ENTER,KEY_KP_ENTER]: ui.open("market_story")
@@ -277,6 +355,13 @@ func page(ui):
 	var c = ui.s.council
 	var m = c.markets
 	var i := selected
+	if inspecting(ui.game):
+		ui.heading(Gifts.TITLES[gift]+"    /    "+c.NAMES[gift/3]+" school")
+		ui.copy("From "+c.NAMES[gift%3]+"    •    “"+m.pals.REPLIES[gift/3][gift%3]+"”").custom_minimum_size.x = 680
+		ui.copy(Gifts.NOTES[gift])
+		ui.button(ui.sheet,"R    Read both letters",key.bind(ui,KEY_R),ui.GREEN)
+		ui.button(ui.sheet,"Esc    See the gift",ui.close,ui.INK)
+		return
 	if reading and mail.has(i):
 		postbag(ui,c,m,i)
 		return
@@ -333,4 +418,10 @@ func postbag(ui,c,m,i: int):
 		elif free_to_drive(ui.s):
 			ui.button(ui.sheet,("F" if n else "D")+"    Drive with "+c.NAMES[town]+" passengers and "+c.NAMES[other]+" freight",carry.bind(ui,n),ui.RED)
 		else: ui.copy("Finish the current booking or service to carry this letter.")
-	ui.button(ui.sheet,"Esc    See this wagon",visit.bind(ui,i),ui.INK)
+	var footer := HBoxContainer.new()
+	ui.sheet.add_child(footer)
+	if gifts.has(i):
+		for id in gifts[i]:
+			var name: String = ("G    " if id==gifts[i].front() else "")+Gifts.TITLES[id]
+			ui.button(footer,name,inspect.bind(ui,i,id),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(footer,"Esc    See this wagon",visit.bind(ui,i),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
