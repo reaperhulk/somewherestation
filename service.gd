@@ -39,6 +39,8 @@ var ferry := preload("res://ferry_bell.gd").new()
 var parcels := preload("res://bluff_parcels.gd").new()
 var bluff_street := preload("res://bluff_street.gd").new()
 var day := 1
+var relief := 0
+var switches := 0
 var funds := 0
 var level := 0
 const Orders = preload("res://store_orders.gd")
@@ -738,6 +740,8 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 	last_report += "    +$%d"%revenue
 	funds += revenue
 	if reminder()>=0: penciled.clear()
+	relief = 0
+	switches = 0
 	day += 1
 	done = 4 if fair.built[2] else 0
 	manifest = [-1,-1]
@@ -836,6 +840,7 @@ func improve() -> bool:
 func save_game(path: String, quality: int, backup := "") -> Error:
 	var data := ConfigFile.new()
 	data.set_value("station","format",1)
+	if relief: data.set_value("station","relief",[relief,switches])
 	data.set_value("station","town_plans",[council.plans.focus,council.plans.partner,council.plans.loaded,council.plans.visits,council.plans.target])
 	if council.plans.road_pin>=0: data.set_value("station","road_pin",council.plans.road_pin)
 	if council.home>=0:
@@ -1348,6 +1353,13 @@ func try_restore(path: String) -> int:
 	players = preload("res://traveling_players.gd").new()
 	players.restore(self,data.get_value("station","players",[]))
 	register.restore_leaves(data.get_value("station","cab_notes",[]) if celebrated else [],day)
+	relief = 0
+	switches = 0
+	var ticket = data.get_value("station","relief",[])
+	if ticket is Array and ticket.size()==2 and ticket[0] is int and ticket[0] in [1,2,3] and ticket[1] is int and ticket[1]>=0 and ticket[1]<(1<<24):
+		relief = ticket[0]
+		if preload("res://flag_stops.gd").unfinished(self): switches = ticket[1]
+		else: relief = 0
 	register.restore_pips(data.get_value("station","apple_pips",[]),day)
 	relay.restore(self,data.get_value("station","star_relay",[]))
 	basket.restore(self,data.get_value("station","basket",[]))

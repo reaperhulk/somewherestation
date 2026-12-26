@@ -1000,6 +1000,7 @@ func open(which: String):
 		"exchange": s.council.plans.journal(self)
 		"clock_study": preload("res://clock_study.gd").new().begin(self,previous)
 		"freight_choices": s.council.plans.choices.page(self)
+		"relief": preload("res://relief.gd").new().build(self)
 		"spare_bay": chapter.bay_page()
 		"road_survey": chapter.Survey.page(self)
 		"town_plans": s.council.plans.page(self)

@@ -15,6 +15,7 @@ var board := preload("res://council_board.gd").new()
 var council_button: Button
 var plans_button: Button
 var bay_button: Button
+var relief_button: Button
 var platform_button: Button
 var toggle: Button
 var build_now: Button
@@ -37,6 +38,7 @@ func build(desk, header, message):
 	header.move_child(plans_button,3)
 	bay_button = ui.button(header,"Spare bay\nShift 1",ui.open.bind("spare_bay"),ui.RED)
 	header.move_child(bay_button,3)
+	relief_button = ui.button(message,"Shift R    Relief run",ui.open.bind("relief"),ui.RED)
 	build_now = ui.button(message,"",construct,ui.RED)
 	orders = ui.button(message,"Orders",ui.open.bind("work_orders"))
 	band = ui.button(message,"Conduct",conduct)
@@ -333,6 +335,7 @@ func sync():
 	bay_button.get_parent().add_theme_constant_override("separation",5 if bay_button.visible else 10)
 	visible = enabled and available
 	ui.footer.visible = not visible
+	relief_button.visible = visible and not Flags.unfinished(s).is_empty()
 	build_now.hide()
 	band.hide()
 	orders.hide()
@@ -380,6 +383,8 @@ func sync():
 		if s.project_need(): needs.append(s.project_need())
 		if s.needs_stops(): needs.append("Lamps in "+", ".join(s.lamps_left()))
 		ui.left.text = "%s  $%d    •    "%[s.PROJECTS[s.level],s.COSTS[s.level]]+"  /  ".join(needs)
+	if relief_button.visible:
+		ui.instruction.text = "Missed a flag    •    Rescue the order before departure"
 	band.visible = s.stamps[2]>0 and not s.concert and not ui.game.porch_music.unavailable(ui.game)
 	var c = s.council
 	if c.morning and board.Early.active(s) and not board.Early.blocked(s,c.morning.front()):

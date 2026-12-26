@@ -380,6 +380,9 @@ func launch():
 		rider = buttons.get_child(-1)
 	if not line and calls:
 		flags.calls = calls
+		if flags.second_bay or (rehearsal and game.service.day==3 and Flags.sponsor(game.service)>=0):
+			game.service.relief = 3 if flags.second_bay else 1<<calls[0].side
+			game.store_progress()
 		flags.install(game,guided)
 		if pennants: pennants.begin(self)
 		add_key("",road_call)

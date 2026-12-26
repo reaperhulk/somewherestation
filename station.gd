@@ -2646,6 +2646,12 @@ func _unhandled_input(event):
 			if event.keycode==KEY_Z:
 				work.back()
 				return
+		if desk.page=="relief":
+			if not event.alt_pressed and not event.is_command_or_control_pressed(): desk.sheet.get_node("Relief").key(event.keycode)
+			return
+		if desk.page=="" and desk.chapter.relief_button.is_visible_in_tree() and event.keycode==KEY_R and event.shift_pressed and not event.alt_pressed and not event.is_command_or_control_pressed():
+			desk.open("relief")
+			return
 		if desk.page=="" and desk.chapter.bay_button.is_visible_in_tree() and event.keycode==KEY_1 and event.shift_pressed and not event.alt_pressed and not event.is_command_or_control_pressed():
 			desk.open("spare_bay")
 			return

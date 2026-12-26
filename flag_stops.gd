@@ -37,10 +37,32 @@ static func offers(s, pair: Array) -> Array:
 	for side in 2:
 		var town: int = pair[side]
 		if town<0 or s.stamps[town]>=3 or s.charter.held[town]!=0: continue
-		var stage: int = s.stamps[town]
-		var load_name: String = s.CARGO[town][stage] if side==0 else s.PEOPLE[town][stage]
-		result.append({"side":side,"town":town,"index":town*3+stage,"load":load_name,"at":DISTANCES[side]})
+		result.append(order(s,town,side))
 	return result
+
+static func order(s,town: int,side: int) -> Dictionary:
+	var stage: int = s.stamps[town]
+	var load_name: String = s.CARGO[town][stage] if side==0 else s.PEOPLE[town][stage]
+	return {"side":side,"town":town,"index":town*3+stage,"load":load_name,"at":DISTANCES[side]}
+
+static func unfinished(s) -> Array:
+	if not s.relief or s.register.entries.is_empty() or sponsor(s)<0: return []
+	var trip: Dictionary = s.register.entries.front()
+	if trip.train!="local" or trip.day!=s.day-1 or trip.day<2 or trip.pair[0]==trip.pair[1]: return []
+	if trip.day==2:
+		var first := sponsor(s)
+		var band := [1,2] if first==0 else [2,0]
+		if trip.pair!=[1,0] and trip.pair!=band or s.relief!=1<<(1-first): return []
+	elif s.relief!=3: return []
+	var orders := []
+	for side in 2:
+		if not s.relief&(1<<side): continue
+		var town: int = trip.pair[side]
+		if s.charter.held[town]==1<<side and s.stamps[town]<3:
+			orders.append(order(s,town,side))
+		elif not s.stamps[town] or s.charter.dates[3*town+s.stamps[town]-1]!=trip.day:
+			return []
+	return orders
 
 func collect(s, wired := false) -> String:
 	if calls.is_empty(): return ""
@@ -64,30 +86,9 @@ func collect(s, wired := false) -> String:
 	s.stamps[town] += 1
 	s.council.plans.complete(s,town,trip.notes)
 	if markers: lower(call.side,true)
-	if second_bay and call.side==1:
-		var plans = s.council.plans
-		var previous: int = plans.links
-		var old_stage: int = plans.double_stage
-		plans.read_waybills(s.charter)
-		if plans.express_to==town and plans.links!=previous:
-			express = plans.express_from
-			trip.notes.append("Express stage    •    "+s.TOWNS[express]+" sends 2 "+s.council.GOODS[express]+" to the "+s.TOWNS[town]+" local during construction. Two works double the load.")
-		if previous!=7 and plans.links==7:
-			hub = plans.stage_hub
-			trip.notes.append("Last road    •    "+s.TOWNS[hub]+" keeps the large stage. Its spring local carries three groups. Two can go on to either neighbour together.")
-		earned_stage = old_stage!=plans.double_stage
-		if earned_stage:
-			trip.notes.append("Double stage    •    Three groups can ride either local. Two can take the stage between "+s.TOWNS[trip.pair[0]]+" and "+s.TOWNS[town]+" on spring outings.")
-		if plans.road_pin>=0 and (earned_stage or hub>=0):
-			if plans.road_pin==(3+town if earned_stage else hub):
-				trip.notes.append("Pinned route complete    •    "+("Double stage to " if earned_stage else "Large stage at ")+s.TOWNS[town])
-			plans.road_pin = -1
-		if plans.links!=previous:
-			var line: int = s.council.orders.corridor(s.council,trip.pair[0],town)
-			trip.notes.append("Roadside crew    •    We’ll cover the first winter stop on "+s.council.NAMES[line]+".")
-		if plans.links!=previous and plans.host<0 and plans.partner in [-1,trip.pair[0],town]:
-			earned_reload = true
-			trip.notes.append("Spare bay    •    "+s.TOWNS[trip.pair[0]]+" and "+s.TOWNS[town]+" will reload each other’s first clock delivery.")
+	if second_bay and not s.charter.held[trip.pair[0]] and not s.charter.held[trip.pair[1]]:
+		award_road(s,trip)
+	if s.relief and not unfinished(s): s.relief = 0
 	var again := second_bay and calls.size()==2 and not wired
 	if not again and calls.size()>1 and markers: lower(calls.back().side,false)
 	picked = s.TOWNS[town]+"    •    "+s.LETTERS[town][i%3]
@@ -99,6 +100,32 @@ func collect(s, wired := false) -> String:
 		trip.notes.append(s.TOWNS[sponsor(s)]+" lent a spare compartment for Stage road.")
 	else: calls.clear()
 	return picked
+
+func award_road(s,trip: Dictionary):
+	var town: int = trip.pair[1]
+	var plans = s.council.plans
+	var previous: int = plans.links
+	var old_stage: int = plans.double_stage
+	plans.read_waybills(s.charter)
+	if plans.express_to==town and plans.links!=previous:
+		express = plans.express_from
+		trip.notes.append("Express stage    •    "+s.TOWNS[express]+" sends 2 "+s.council.GOODS[express]+" to the "+s.TOWNS[town]+" local during construction. Two works double the load.")
+	if previous!=7 and plans.links==7:
+		hub = plans.stage_hub
+		trip.notes.append("Last road    •    "+s.TOWNS[hub]+" keeps the large stage. Its spring local carries three groups. Two can go on to either neighbour together.")
+	earned_stage = old_stage!=plans.double_stage
+	if earned_stage:
+		trip.notes.append("Double stage    •    Three groups can ride either local. Two can take the stage between "+s.TOWNS[trip.pair[0]]+" and "+s.TOWNS[town]+" on spring outings.")
+	if plans.road_pin>=0 and (earned_stage or hub>=0):
+		if plans.road_pin==(3+town if earned_stage else hub):
+			trip.notes.append("Pinned route complete    •    "+("Double stage to " if earned_stage else "Large stage at ")+s.TOWNS[town])
+		plans.road_pin = -1
+	if plans.links!=previous:
+		var line: int = s.council.orders.corridor(s.council,trip.pair[0],town)
+		trip.notes.append("Roadside crew    •    We’ll cover the first winter stop on "+s.council.NAMES[line]+".")
+	if plans.links!=previous and plans.host<0 and plans.partner in [-1,trip.pair[0],town]:
+		earned_reload = true
+		trip.notes.append("Spare bay    •    "+s.TOWNS[trip.pair[0]]+" and "+s.TOWNS[town]+" will reload each other’s first clock delivery.")
 
 const Model = preload("res://model.gd")
 var markers: Node3D
