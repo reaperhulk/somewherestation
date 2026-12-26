@@ -345,6 +345,13 @@ func season_title() -> String:
 	if outings.host>=0: return outings.EVENTS[outings.host]+"    •    %d trains run"%outings.history.size()
 	if water.job>=0: return water.JOBS[water.job]
 	if mail.job>=0: return mail.JOBS[mail.job]
+	if markets.available(self):
+		if markets.job>=0: return "Market days    •    "+markets.DAYS[markets.job]
+		if not 0 in markets.best: return "The Sunday book    •    42 milestones"
+		return "Market days    •    %d of 6"%(6-markets.best.count(0))
+	if coach.available(self):
+		if coach.job>=0: return "Last coach    •    "+coach.TITLES[coach.job]
+		return "Last coach    •    %d of 6 evenings"%(6-coach.best.count(0))
 	if midnight.available(self) and ditch.unlocked(self):
 		if ditch.job>=0: return ditch.PROJECTS[ditch.job/3][ditch.job%3]
 		return "The acequia    •    %d of 9 projects"%ditch.count()

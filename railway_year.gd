@@ -1,29 +1,31 @@
 extends RefCounted
 
-const TITLES := ["Winter freight","Spring excursions","Summer water trains","Autumn mail","Midnight wire","The acequia"]
-const PAGES := ["winter","excursions","water_trains","autumn_mail","midnight_wire","acequia"]
-const LIMIT := [3,3,3,3,9,9]
-const BLOCKED := ["","","Finish winter and one outing","Supply all three water stops","Finish all four seasons","Light all nine lamps"]
+const TITLES := ["Winter freight","Spring excursions","Summer water trains","Autumn mail","Midnight wire","The acequia","Last coach","Market days"]
+const PAGES := ["winter","excursions","water_trains","autumn_mail","midnight_wire","acequia","last_coach","market_days"]
+const LIMIT := [3,3,3,3,9,9,6,6]
+const BLOCKED := ["","","Finish winter and one outing","Supply all three water stops","Finish all four seasons","Light all nine lamps","Finish nine garden projects","Finish six coach evenings"]
 const PICTURES := preload("res://art/railway_year.jpg")
 
+const TAIL := preload("res://art/year_tail.jpg")
+
 static func progress(c) -> Array:
-	return [c.winter.supplied.size(),c.outings.count(),c.water.served.size(),c.mail.delivered.size(),c.midnight.visits.size(),c.ditch.count()]
+	return [c.winter.supplied.size(),c.outings.count(),c.water.served.size(),c.mail.delivered.size(),c.midnight.visits.size(),c.ditch.count(),6-c.coach.best.count(0),6-c.markets.best.count(0)]
 
 static func unlocked(c) -> Array:
-	return [true,true,c.water.available(c),c.mail.unlocked(c),c.midnight.unlocked(c),c.ditch.unlocked(c)]
+	return [true,true,c.water.available(c),c.mail.unlocked(c),c.midnight.unlocked(c),c.ditch.unlocked(c),c.coach.available(c),c.markets.available(c)]
 
 static func active(c) -> Array:
-	return [c.winter.job,c.outings.host,c.water.job,c.mail.job,-1,c.ditch.job]
+	return [c.winter.job,c.outings.host,c.water.job,c.mail.job,-1,c.ditch.job,c.coach.job,c.markets.job]
 
 # A live booking takes precedence over a new chapter. Spring and winter
 # can share departures. After the first outing, summer can start early.
 static func priority(c) -> int:
 	var jobs := active(c)
-	for i in [0,1,2,3,5]:
-		if jobs[i]>=0: return i
-	var counts := progress(c)
 	var access := unlocked(c)
-	for i in [0,2,3,1,4,5]:
+	for i in [0,1,2,3,5,6,7]:
+		if jobs[i]>=0 and access[i]: return i
+	var counts := progress(c)
+	for i in [0,2,3,1,4,5,6,7]:
 		if access[i] and counts[i]<LIMIT[i]: return i
 	return -1
 
@@ -56,11 +58,24 @@ static func description(c,i: int) -> String:
 			if d.job>=0: return "Resume "+d.PROJECTS[d.job/3][d.job%3]
 			if d.hub>=0: return "Headgate at "+c.NAMES[d.hub]
 			return "Choose a permanent headgate"
+		6:
+			if c.coach.job>=0: return "Resume "+c.coach.TITLES[c.coach.job]
+			return "Cabinet    •    %d gold stars"%c.coach.gold.count(true) if c.coach.best.count(0)<6 else "Bring three gardeners home"
+		7:
+			if c.markets.job>=0: return "Resume "+c.markets.DAYS[c.markets.job]
+			if c.markets.supplier<0: return "Choose a permanent warehouse"
+			return c.NAMES[c.markets.supplier]+" warehouse    +$%d"%(6-c.markets.best.count(0))
 	return ""
 
 static func guide(c,step: int) -> String:
 	if c.clocks.active>=0: return "Resume "+c.season_title()
-	if step<0: return "Visit the garden    /    All nine projects are in bloom"
+	if step<0: return "Open the Sunday book"
+	if step==6:
+		if c.coach.job>=0: return "%d trips run    •    %d planned    /    Return to resume"%[c.coach.history.size(),c.coach.plan.steps.size()]
+		return "Finish six evenings to open Market days."
+	if step==7:
+		if c.markets.job>=0: return "%d trips run    •    %d planned    /    Return to resume"%[c.markets.runs,c.markets.plan.size()]
+		return "Fill six toy wagons for the Sunday book."
 	if active(c)[step]>=0: return c.season_title()
 	match step:
 		0: return "Finish winter and one spring outing to open summer."
@@ -68,7 +83,7 @@ static func guide(c,step: int) -> String:
 		2: return "Deliver water to all three towns to open autumn mail."
 		3: return "Finish the mail relays and all three outings to open Midnight wire."
 		4: return "Light all nine depot lamps to bring water to the gardens."
-		5: return "Choose a water source for all nine projects." if c.ditch.hub<0 else "Finish the nine projects to fill the garden."
+		5: return "Choose a water source for all nine projects." if c.ditch.hub<0 else "Finish nine projects to open Last coach."
 	return ""
 
 static func page(ui,c,joint):
@@ -78,26 +93,21 @@ static func page(ui,c,joint):
 	var total: int = counts.reduce(func(a,b): return a+b)
 	var paired: bool = joint.available(c)
 	var lead := step
-	if paired and c.winter.job<0 and c.outings.host<0: lead = 6
-	if c.clocks.active>=0: lead = 7
-	var title := "Milestones    %d / 30    •    "%total+guide(c,step)
-	if lead==7:
+	if paired and c.winter.job<0 and c.outings.host<0: lead = -2
+	if c.clocks.active>=0: lead = -3
+	var title := "Milestones    %d / 42    •    "%total+guide(c,step)
+	if lead==-3:
 		ui.button(ui.sheet,title,ui.open.bind("town_clocks"),ui.RED).name = "NextChapter"
 	elif step<0:
-		var links := HBoxContainer.new()
-		ui.sheet.add_child(links)
-		ui.button(links,"Milestones    30 / 30    •    Visit the garden",c.ditch.visit.bind(ui),ui.GREEN).name = "NextChapter"
-		if c.markets.available(c):
-			ui.button(links,"Market days    /    %d of 6"%(6-c.markets.best.count(0)),ui.open.bind("market_days"),ui.GREEN)
-		ui.button(links,"Last coach    /    %d of 6 evenings"%(6-c.coach.best.count(0)),ui.open.bind("last_coach"),ui.RED)
+		ui.button(ui.sheet,title,ui.open.bind("sunday_book"),ui.RED).name = "NextChapter"
 	else:
 		ui.label(ui.sheet,title,16,ui.GREEN,true)
 	if paired:
-		var pair = ui.button(ui.sheet,"Pair winter freight with spring passengers    /    Compare timetables",joint.begin.bind(ui),ui.RED if lead==6 else ui.INK)
-		if lead==6: pair.name = "NextChapter"
+		var pair = ui.button(ui.sheet,"Pair winter freight with spring passengers    /    Compare timetables",joint.begin.bind(ui),ui.RED if lead==-2 else ui.INK)
+		if lead==-2: pair.name = "NextChapter"
 	var jobs := active(c)
 	var row: HBoxContainer
-	for i in 6:
+	for i in PAGES.size():
 		if i%2==0:
 			row = HBoxContainer.new()
 			ui.sheet.add_child(row)
@@ -106,6 +116,7 @@ static func page(ui,c,joint):
 			if counts[0]==3: note = "Finish one spring outing"
 			elif counts[1]: note = "Finish winter freight"
 		if not access[i] and i==4 and counts[3]==3: note = "Finish all three outings"
+		if not access[i] and i>=6 and counts[5]==9 and (i==6 or counts[6]==6): note = "Finish the active service"
 		var state := "%d / %d"%[counts[i],LIMIT[i]] if access[i] else "Locked"
 		var text: String = TITLES[i]+"    •    "+state+"    ["+str(i+1)+"]\n"+note
 		var done: bool = counts[i]==LIMIT[i] and jobs[i]<0
@@ -116,13 +127,13 @@ static func page(ui,c,joint):
 		b.custom_minimum_size.x = 410
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var photo := AtlasTexture.new()
-		photo.atlas = PICTURES
-		photo.region = Rect2(0,i*120,192,120)
+		photo.atlas = PICTURES if i<6 else TAIL
+		photo.region = Rect2(0,(i%6)*120,192,120)
 		b.icon = photo
 		for style in ["normal","pressed","hover","disabled","focus"]:
 			var box = b.get_theme_stylebox(style)
-			box.content_margin_top = 7
-			box.content_margin_bottom = 7
-		b.add_theme_constant_override("icon_max_width",80)
+			box.content_margin_top = 5
+			box.content_margin_bottom = 5
+		b.add_theme_constant_override("icon_max_width",68)
 		b.add_theme_constant_override("h_separation",12)
 		b.add_theme_font_size_override("font_size",15)

@@ -33,7 +33,7 @@ func spring_first():
 	assert(trial.save_game(slot,1)==OK)
 	var loaded := Service.new()
 	assert(loaded.try_restore(slot)==1 and Year.priority(loaded.council)==2)
-	assert(Year.progress(loaded.council)==[3,3,0,0,0,0])
+	assert(Year.progress(loaded.council)==[3,3,0,0,0,0,0,0])
 	DirAccess.remove_absolute(slot)
 
 func run():
@@ -55,7 +55,7 @@ func run():
 	while not c.finished(): dispatch(s,c.tour.recommended())
 	game.refresh()
 	await check("year-start","Pair winter")
-	for key in [KEY_3,KEY_4,KEY_5,KEY_6]:
+	for key in [KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8]:
 		case_key(key)
 		assert(ui.page=="council")
 	case_key(KEY_1)
@@ -131,10 +131,15 @@ func run():
 			dispatch(s,d.line(c,d.pending))
 		assert(d.best[i]==d.depths[i])
 	game.refresh()
-	assert(Year.priority(c)==-1)
-	await check("year-full","Milestones    30 / 30")
-	press("Milestones")
-	assert(ui.page=="" and game.headgate)
+	assert(Year.priority(c)==6)
+	await check("year-full","Last coach")
+	case_key(KEY_8)
+	assert(ui.page=="council")
+	case_key(KEY_7)
+	assert(ui.page=="last_coach")
+	case_key(KEY_1)
+	assert(c.coach.job==0)
+	await check("year-evening","Last coach")
 	if render:
 		while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw
 	game.free()

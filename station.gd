@@ -2161,6 +2161,9 @@ func _unhandled_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if desk.page=="sunday_book" and event.keycode==KEY_ESCAPE:
+				desk.open("council")
+				return
 			if desk.page=="market_story" or (desk.page=="" and at_garden() and at_toys()):
 				if event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_ENTER,KEY_KP_ENTER,KEY_ESCAPE] or event.keycode-KEY_1 in range(6):
 					headgate.toys.key(desk,event.keycode)
@@ -2176,7 +2179,7 @@ func _unhandled_input(event):
 				if event.keycode==KEY_ESCAPE and desk.page=="keepsakes":
 					cabinet.visit(desk)
 					return
-			if desk.page=="council" and service.council.finished() and event.keycode in range(KEY_1,KEY_7):
+			if desk.page=="council" and service.council.finished() and event.keycode in range(KEY_1,KEY_9):
 				var index := int(event.keycode-KEY_1)
 				const Year = preload("res://railway_year.gd")
 				if Year.unlocked(service.council)[index]: desk.open(Year.PAGES[index])

@@ -292,18 +292,26 @@ Run `godot --headless -s tests/charter_tour.gd -- --integration` to compare ever
 
 ### Finding the next train
 
-Open **[Council](docs/year-start.jpg)** after the dedication. The red button has keyboard focus. Press **Return** to follow the suggestion or choose a chapter by number. Each of the 30 milestones counts a completed delivery, outing, letter, lamp or irrigation project. Replaying a job can improve your record without advancing the count twice.
+Open **[Council](docs/year-start.jpg)** after the dedication. The red button has keyboard focus. Press **Return** to follow the suggestion or choose a chapter by number. The 42 milestones count deliveries, outings, letters, lamps, irrigation projects, coach evenings and market days. Replaying a job can improve your record without advancing the count twice.
 
 | Key | Chapter | What opens it |
 |---|---|---|
 | 1 | Winter freight | Finish the dedication |
-| 2 | Spring excursions | Finish the dedication |
-| 3 | Summer water trains | Supply all three winter towns and finish one outing |
-| 4 | Autumn mail | Deliver water to all three towns |
-| 5 | Midnight wire | Finish all four seasons, including [all three outings](docs/year-return.jpg) |
-| 6 | The acequia | Light all nine lamps |
+| 2 | [Spring excursions](docs/year-spring.jpg) | Finish the dedication |
+| 3 | [Summer water trains](docs/year-summer.jpg) | Supply all three winter towns and finish one outing |
+| 4 | [Autumn mail](docs/year-mail.jpg) | Deliver water to all three towns |
+| 5 | [Midnight wire](docs/year-night.jpg) | Finish all four seasons, including [all three outings](docs/year-return.jpg) |
+| 6 | [The acequia](docs/year-garden.jpg) | Light all nine lamps |
+| 7 | Last coach | Complete all nine irrigation projects |
+| 8 | Market days | Bring everyone home on all six evenings |
 
-Winter and spring can share trains. Choose **Pair winter freight with spring passengers** to compare schedules before picking either town. The board remembers your express, double local, meter, night office and headgate. A [job in progress](docs/year-active.jpg) takes priority. At [30 milestones](docs/year-full.jpg), press **Return** to visit the garden.
+Winter and spring can share trains. Choose **Pair winter freight with spring passengers** to compare schedules before picking either town. The board remembers your express, double local, meter, night office and headgate. A [job in progress](docs/year-active.jpg) takes priority, including a [town clock](docs/year-clock.jpg). At [30 milestones](docs/year-full.jpg), press **Return** to start Last coach. Council shows how many trains you have run and how many tickets remain on a [coach](docs/year-evening.jpg) or [market](docs/year-market.jpg) plan. The title screen names the active service when you come back.
+
+### The Sunday book
+
+Once you reach [42 milestones](docs/market-council.jpg), open **The Sunday book** at the station or in Council. Read an ending shaped by your home town, the headgate and the warehouse. Choose the flower beds, coach cabinet or toy train to see the garden collections.
+
+The [book](docs/sunday-book.jpg) shows a star for each gold project, evening and market. For each unfinished collection it offers a return trip with your record and the number of trains needed for gold. Coach targets use your selected fleet. Replays keep all your rewards and the milestone count. When you finish a replay the book returns. [All 21 stars](docs/sunday-gold.jpg) add a final note.
 
 ### Market days
 

@@ -84,8 +84,8 @@ func page(ui):
 		ui.label(ui.sheet,c.power()+"    •    "+inventory(c) if c.built.size()<9 else "Nine works completed",17,ui.RED,true)
 	if c.finished():
 		ui.heading(c.tour.title(c) if c.tour.charter else c.ENDINGS[c.home])
-		if not c.tour.charter: ui.copy(c.FINISH[c.home])
-		ui.copy(c.tour.letter(c))
+		if not c.tour.charter and not c.winter.supplied and not c.outings.count(): ui.copy(c.FINISH[c.home])
+		else: ui.copy(c.tour.letter(c))
 		ui.sheet.add_theme_constant_override("separation",4)
 		preload("res://railway_year.gd").page(ui,c,joint)
 		if c.tour.record:
@@ -365,6 +365,10 @@ func sync(ui):
 							if market.job>=0: offer = market.DAYS[market.job]+"    /    %d crates"%(market.state.size()-1)
 							if market.plan: offer = market.DAYS[market.job]+"    /    %d planned"%market.plan.size()
 							captions = ["Market days\n"+offer,"Valley council\nRevisit the garden or seasons"]
+							if market.job<0 and not 0 in market.best:
+								h.keys = [-20,-1]
+								ui.left.text = "Milestones    /    42 of 42"
+								captions = ["The Sunday book\nVisit the garden and read the ending","Valley council\nReplay any chapter"]
 						if c.coach.plan.steps:
 							var step: int = c.coach.plan.steps.front()
 							h.keys = [-16,-14]
@@ -496,6 +500,7 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-20: ui.open("sunday_book")
 	elif line==-19: ui.open("market_days")
 	elif line==-18: ui.s.council.mail.visit(ui)
 	elif line==-17: ui.game.night_office.inspect(ui.game,(ui.game.night_office.selected+1)%3)
