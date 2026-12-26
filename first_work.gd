@@ -28,6 +28,9 @@ func active(c) -> bool:
 func paired(c) -> bool:
 	return active(c) and seals==(7^(1<<c.built[0]))
 
+func call_units(c) -> int:
+	return 1+c.built.count(c.built[0])
+
 func assign(c,town: int) -> bool:
 	if c.built.size() not in range(1,9) or town not in range(3) or town==c.built[0]: return false
 	if target!=town:
@@ -182,7 +185,7 @@ func page(ui):
 		ui.label(ui.sheet,"★    Includes the first workplace’s extra supplies",16,ui.INK)
 		var link: String = c.NAMES[c.orders.corridor(c,owner,target)]
 		if paired(c):
-			ui.label(ui.sheet,"Free tour relays on both lines    •    Select a town to move priority",16,ui.GREEN,true)
+			ui.label(ui.sheet,"Free tour relays    •    ★ Final leg    W then X to choose +%d on gold"%call_units(c),16,ui.GREEN,true)
 		elif qualified(target):
 			ui.copy("Qualify the other town too    /    "+UNLOCK[owner])
 			ui.label(ui.sheet,"Earned    /    "+reward(c)+"    •    Free tour relays on "+link,16,ui.GREEN,true)

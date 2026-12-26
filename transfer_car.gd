@@ -13,6 +13,8 @@ var supplier := -1
 var founders := []
 var wagon_number := 0
 var star_supply := -1
+var called := -1
+var called_units := 1
 var units := 0
 var manifest := [0,0,0]
 var slots := []
@@ -291,10 +293,14 @@ func packing_plate(plan):
 			for angle in [-.785,.785]:
 				part(blank,Vector3(.015,.09,.01),BRASS,Vector3(0,0,angle))
 
+func gold_supply() -> int:
+	return origin if called<0 else called
+
 func gold_load() -> String:
-	if star_supply==origin: return "+2 "+UNITS[origin]
-	var cargo: String = "+1 "+SINGLE[origin]
-	if star_supply>=0: cargo += " +1 "+SINGLE[star_supply]
+	var supply := gold_supply()
+	var count := called_units+int(star_supply==supply)
+	var cargo: String = "+%d "%count+(SINGLE[supply] if count==1 else UNITS[supply])
+	if star_supply>=0 and star_supply!=supply: cargo += " +1 "+SINGLE[star_supply]
 	return cargo
 
 func billet(p: Vector3):

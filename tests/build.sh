@@ -110,6 +110,7 @@ run_suite six_starts "Six starts" -- --integration
 run_suite four_trains "Four trains" -- --integration
 run_suite first_work "First work" -- --integration
 run_suite pilot_run "Pilot run" -- --integration
+run_suite crew_call "Crew call" -- --integration
 run_suite wagon_school "Wagon school" -- --integration
 run_suite early_services "Early services" -- --integration
 run_suite home_contract "Home contract" -- --integration
@@ -189,7 +190,7 @@ run_suite relief_coach "Relief coach" -- --integration
 run_suite two_home "Two home" -- --integration
 run_suite apple_fence "Apple fence" -- --integration
 run_suite swing Swing -- --integration
-run_suite fiddle Fiddle -- --integration
+run_suite fiddle Fiddle --verbose -- --integration
 run_suite stories Stories -- --integration
 run_suite spring_thanks "Spring thanks" -- --integration
 run_suite store_stage "Store stage" -- --integration

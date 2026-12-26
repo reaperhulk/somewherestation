@@ -588,6 +588,22 @@ A [check mark beside the town](docs/pilot-earned.jpg) stays when you change rout
 
 With one work open, press **P** in Council to [compare priorities](docs/both-orders-1.jpg) against the second building bill. Press **F** there to see how much will be left for the third. Run `godot --headless -s tests/pilot_run.gd -- --integration` to drive all six trials, check the second crews’ wagon loads, replay the twelve building plans and reload each railway.
 
+#### Call for the supplies your next building needs
+
+After qualifying both crews, take a starred workshop wagon on an ordinary run before work nine. On the last leg, press **W** while moving. The **X** button shows what the crew will send if you whistle now. Make your call before the braking diamond gets within four yards of gold, then stop on gold. You can switch back to the engine with **W**.
+
+| First workshop | Iron | Food | Hands |
+| --- | --- | --- | --- |
+| [Red Bluff](docs/crew-call-0.jpg) | Whistle under power | Whistle while coasting | Whistle with the brake on, then power up again |
+| [Cottonwood](docs/crew-call-1.jpg) | Below 3 yd/s | 3 through 5 yd/s | Above 5 yd/s |
+| [Silver Bend](docs/crew-call-2.jpg) | One whistle | Two whistles | Three whistles |
+
+Coast early to stay slow while the departure whistle fades or to give the watchmen time to hear three separate calls. Red Bluff and Cottonwood keep your first call. Silver Bend takes the latest of up to three.
+
+The call replaces the usual single smooth-stop supply with two of your choice. Each further work in the first town adds one, up to four. For example, two Cottonwood works let you call for three iron to start a Red Bluff project. Any separate packing bonus still pays on gold. Skip the call to keep the usual reward. Missing gold leaves the booked load intact.
+
+Run `godot --headless -s tests/crew_call.gd -- --integration` for all nine selections, unchanged deliveries, missed stops and save checks.
+
 #### Take the qualified crew on tour
 
 Before starting a trial, compare the [estimated tour and charter lengths](docs/pilot-forecast.jpg) with and without the new qualification. These are the shortest timetables for the saved building order. If there’s no plan, the estimate keeps the next project and balances the remaining sites. Changes to orders, the post clock or a transfer yard can change the result.

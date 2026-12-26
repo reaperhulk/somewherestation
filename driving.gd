@@ -72,6 +72,7 @@ var second_leg := false
 var letter_run := -1
 var watching_wagon := false
 var wagon_button: Button
+var crew_call
 var winter_pair := false
 var winter_first := false
 var winter_crew := false
@@ -577,6 +578,8 @@ func launch():
 		trial.begin(self,part)
 	elif express: express.begin(self)
 	elif not order and not pilot: begin_delivery()
+	if game.transfer_car and s.council.workshop_load and s.council.first.paired(s.council) and not (pilot or order or express or trial or school or flags.calls or crane or automatic):
+		crew_call = preload("res://crew_call.gd").new(self,s.council)
 	LoadOffer.offer(self)
 	set_lever(Lever.POWER)
 	instruments()
@@ -895,6 +898,7 @@ func wagon_title() -> String:
 func toggle_wagon():
 	if not game.tail_car() or not wagon_button: return
 	watching_wagon = not watching_wagon
+	if crew_call: crew_call.button.visible = false
 	wagon_button.text = "W    Engine" if watching_wagon else "W    "+wagon_title()
 	if watching_wagon:
 		game.coach_view(0)
@@ -976,6 +980,7 @@ func sound_call():
 	booking.whistle()
 	if pennants and flags.calls: pennants.sound(self)
 	elif game.whistle(true):
+		if crew_call: crew_call.whistle(self)
 		if teacher and flags.calls: teacher.whistle(self)
 		if school and waiting<=0.: school.whistle(self)
 
@@ -1232,8 +1237,8 @@ func advance(delta: float) -> float:
 				s.funds += reward
 				s.register.entries[0].notes.append("Market freight    •    Smooth delivery    +$%d"%reward)
 			if game.transfer_car and (second_leg or selected!=2):
-				var supply: int = game.transfer_car.origin
-				s.council.stock[supply] += 1
+				var supply: int = game.transfer_car.gold_supply()
+				s.council.stock[supply] += game.transfer_car.called_units
 				var packed: int = game.transfer_car.star_supply
 				if packed>=0: s.council.stock[packed] += 1
 				s.register.entries[0].notes.append(game.transfer_car.source+" delivery    •    Smooth stop    "+game.transfer_car.gold_load())
@@ -1543,6 +1548,7 @@ func instruments():
 	if letter_run>=0 and selected==2 and aim>3.:
 		label.text = "School letter    /    Brake on gold at "+second_town+" for a reply" if second_leg else "School letter    /    Reply at the second stop"
 	if school: school.display(self,aim)
+	if crew_call: crew_call.display(self,aim)
 	scale_line.show_stop(left,stop)
 
 func survey_signal(aim: float):

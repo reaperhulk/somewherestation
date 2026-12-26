@@ -139,7 +139,7 @@ func trip(line: int):
 	game.free()
 	if render:
 		for frame in 5: await RenderingServer.frame_post_draw
-	await process_frame
+	await create_timer(.4).timeout
 	DirAccess.remove_absolute(slot)
 
 func profile_stage():
