@@ -45,6 +45,7 @@ var aboard := []
 # Bit 0 is the Limited, 1 Canyon Mail, 2 the Flyer. Keep links even
 # when a faster record later replaces the journey that earned one.
 var post := 0
+var reunions := preload("res://reunion_train.gd").new()
 
 var queues := [[],[]]
 var cursor := [0,0]
@@ -303,6 +304,8 @@ func arrive(c,line: int) -> bool:
 		if plan.front()==line: plan.pop_front()
 		else: plan.clear()
 	var earned := connection(cursor,line)&~post
+	var reserved := reunions.match_bit(self,cursor,line)&~reunions.earned
+	reunions.earned |= reserved
 	post |= earned
 	c.report = cargo(line)+" arrived"
 	cursor = advance(cursor,line)
@@ -310,6 +313,7 @@ func arrive(c,line: int) -> bool:
 	if cursor==[9,9]:
 		remember()
 		c.report = (title(c) if charter else c.ENDINGS[c.home])+"    •    "+str(18-runs.size())+" shared trains"
+	if reserved: c.report += "    •    Spring seat for "+GUESTS[aboard[0][0]][aboard[0][1]]
 	if earned: c.report += "    •    Two-way mail on "+post_names(earned)
 	return true
 

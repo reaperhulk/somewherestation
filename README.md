@@ -820,6 +820,18 @@ Choose **Drive** to run a train. At the depot, look for **Next in plan**. When b
 
 A shared departure with guests from one town and freight from another opens **two-way autumn mail** between their towns. Match the towns on the tickets, even if a yard transfer or a pilot puts them on a local. [Press L for a mail hint](docs/post-hint.jpg) to see which ticket keeps the shortest finish that opens another link, including any extra departures it costs. Press **L** again after each choice. **H** still favors the shortest tour. The [Mail ↔ list](docs/tour-post.jpg) includes planned links when marked with an asterisk. Only running the train makes the link permanent. Dedication and charter replays can add links without costing you an earlier fare record. On older saves, run new shared departures to earn links.
 
+#### Reserve seats for spring
+
+On the [tour timetable](docs/reunion-offer.jpg), press **R** to [plan reunions](docs/reunion-plan.jpg). Send guests with the freight from their own workplace. The packers must travel with the apple crates, for example. Pairing them with the ice blocks earns no reservation even though both loads originate in Cottonwood. Sending them with freight from a different town can open two-way autumn mail instead.
+
+Use **1–9** to pin particular reunions. **H** switches between the shortest finish and the most reservations. Check the train count and mail links, then press **Return** to pencil in the rest of the route. **Esc** leaves your tickets alone. Running the trains earns the seats. Replays and charters can add more.
+
+Open Spring excursions and press **R** to [compare hosts](docs/reunion-guests.jpg). Pick **1–3** to book the reunion car. Each train can carry one extra [starred group](docs/reunion-car.jpg) on its second leg if the train calls at both its workplace town and its last stop. Other groups can take the regular seats. Press **P** in the cab after setting the points, then choose the [reserved window](docs/reunion-window.jpg) to hear what became of the cargo. Each outing keeps the guest list it started with, including after a reload.
+
+The Linux integration test compares all 192 building orders with a yard in the first town and trained crews. Maximizing reunions takes extra departures on 96 of 384 dedication and charter schedules. With the most reunions on the dedication, the new car shortened 492 of 576 first outings compared with ordinary coaches.
+
+#### Planning autumn mail
+
 Press **F** on an unfinished plan to [compare complete timetables](docs/tour-choices.jpg). **1–3** pin or release specific town pairs. Extra trains are measured from the quickest finish with your existing tickets in place. **H** [fits the most mail links](docs/tour-mail.jpg), **X** clears the pins, and **Esc** keeps your original plan. **A / B** fills the remaining slots starting with that departure. Review the result on the board before driving or sending the crew. A longer route can earn new links while preserving your best bonus. Charter bonuses apply only to bookings on the charter route.
 
 While driving the dedication or charter, press **P** after setting the points to [visit the tour coach](docs/tour-guest.jpg). Each of your nine works sends a guest with a rosette and a freight agent with a brass badge. Look for the [Red Bluff anvil](docs/tour-bluff.jpg), [Cottonwood apple](docs/tour-agent.jpg) or [Silver Bend star](docs/tour-bend.jpg). On shared trains, **1** and **2** or the arrow keys switch between the two travellers. Their tickets show which workplaces sent them. The train waits until you return with **P** or **Esc**. Both tours use the same 18 stories from your railway’s works.

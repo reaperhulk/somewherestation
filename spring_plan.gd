@@ -154,6 +154,7 @@ func page(ui):
 			if pos[j]<6:
 				var index: int = j*6+pos[j]
 				text = o.names(pos,[j])
+				if o.charter>=o.Reunion.BASE and o.charter&(1<<(index/2)): text = "★ "+text
 				if o.charter==o.Pass.ID: text += " ("+c.NAMES[c.built[index/2]]+")"
 				text += "    →    "+c.NAMES[o.stops[index]]
 				text += "    →    "+c.NAMES[o.stops[index+1]] if not pos[j]%2 else "    •    Last stop"

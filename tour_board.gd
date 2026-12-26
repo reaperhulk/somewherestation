@@ -37,6 +37,8 @@ func setup(desk):
 	advice.name = "Advice"
 	advice.size_flags_horizontal = SIZE_EXPAND_FILL
 	routes = ui.button(tools,"F   Routes",key.bind(KEY_F),ui.RED)
+	var reunion = ui.button(tools,"R   Reunions",key.bind(KEY_R),ui.GREEN)
+	reunion.tooltip_text = "Pair guests with their own cargo to earn reserved seats in spring."
 	var mail = ui.button(tools,"L   Mail hint",key.bind(KEY_L),ui.INK)
 	mail.tooltip_text = "Find the shortest finish that adds a two-way autumn mail route. Repeat after each ticket."
 	ui.button(tools,"Z   Undo",key.bind(KEY_Z),ui.GREEN)
@@ -75,6 +77,7 @@ func refresh():
 		var note: String = t.hint(line)
 		if t.plan: note = "Next in plan" if t.plan.front()==line else "Change course and clear plan"
 		var link: int = t.connection(t.cursor,line)&~t.post
+		if t.reunions.match_bit(t,t.cursor,line)&~t.reunions.earned: note = "Reserve spring seat"
 		if link: note += "  •  Mail ↔ "+t.post_names(link)
 		drives[line].text = "Drive "+c.NAMES[line]+"    /    "+t.cargo(line)+"    •    "+note
 	queue_redraw()
@@ -113,6 +116,7 @@ func key(code: Key):
 	if code in [KEY_1,KEY_2]: edit(code-KEY_1)
 	elif code==KEY_Z and t.plan: edit(0,t.plan.size()-1)
 	elif code==KEY_X and t.plan: edit(0,0)
+	elif code==KEY_R: t.reunions.open(ui,false)
 	elif code==KEY_F and not routes.disabled: ui.chapter.board.dispatch_map.begin(ui,at,future)
 	elif code==KEY_H: suggest()
 	elif code==KEY_L:

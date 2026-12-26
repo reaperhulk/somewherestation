@@ -128,6 +128,7 @@ func page(ui):
 		if route in range(3): service = " with the ruby bench for "+c.NAMES[route]
 		elif route in o.ROADS: service = " with the "+o.road_name(route).to_lower()
 		elif route==o.Thanks.ID: service = " with the "+c.NAMES[o.lender]+" thank-you train"
+		elif route>=o.Reunion.BASE: service = " with the reunion car"
 		elif route>o.Returns.BASE: service = " with feeder returns"
 		elif route==o.PIONEER: service = " with the Pioneer coach"
 		elif route==o.STORE: service = " with the store stage"
@@ -191,6 +192,7 @@ func detail(ui,c,w,o):
 	elif route==o.RELIEF: ui.copy(o.relief_rule(c))
 	elif route==o.Pass.ID: ui.copy(o.Pass.rule(c))
 	elif route==o.Thanks.ID: ui.copy(o.Thanks.rule(c,o.host,o.lender))
+	elif route>=o.Reunion.BASE: ui.copy(o.Reunion.RULE)
 	elif route>o.Returns.BASE: ui.copy(o.Returns.rule(c,route))
 	elif route>=3 and o.stage(c)>=0: ui.copy(c.NAMES[route]+" meets the stage to "+c.NAMES[o.stage(c)]+" at "+c.NAMES[o.terminal(c)]+".")
 	elif route>=0: ui.copy("Extra coach on "+c.NAMES[route]+" for this outing.")

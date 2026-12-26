@@ -1,0 +1,198 @@
+extends RefCounted
+
+# Bits are construction slots, so two works in one town have separate passes.
+# A booked car freezes those bits even if a later charter adds more names.
+const BASE := 512
+const RULE := "One starred group gets an extra seat on its last leg. The train must serve both its workplace town and its last stop."
+var earned := 0
+var pins := 0
+var spring := false
+var prefix := 0
+var paths := {}
+var chosen := []
+var most_guests := false
+var forecasts := []
+
+static func match_bit(t,at: Array,line: int) -> int:
+	if at[0]>=9 or at[1]>=9 or t.next(at,0)!=line: return 0
+	return 1<<at[0] if t.queues[0][at[0]]==t.queues[1][at[1]] else 0
+
+static func matches(t,pos: Array,lines: Array) -> int:
+	var bits := 0
+	for line in lines:
+		bits |= match_bit(t,pos,line)
+		pos = t.advance(pos,line)
+	return bits
+
+func restore(t,value):
+	if value is int and value in range(BASE): earned = value
+	if t.queues[0]: earned |= matches(t,[0,0],t.runs)
+
+func valid(id: int) -> bool:
+	return id>BASE and id<BASE*2 and ((id-BASE)&earned)==id-BASE
+
+static func count(bits: int) -> int:
+	var n := 0
+	while bits:
+		bits &= bits-1
+		n += 1
+	return n
+
+# Retain one shortest suffix for each exact guest list. A transfer ticket
+# is part of the cursor, so routes with different tickets left stay distinct.
+func routes(t,pos: Array,cache: Dictionary) -> Dictionary:
+	if pos==[9,9]: return {0:[]}
+	if cache.has(pos): return cache[pos]
+	var result := {}
+	for line in t.options(pos):
+		var reward := match_bit(t,pos,line)
+		var tails := routes(t,t.advance(pos,line),cache)
+		for bits in tails:
+			var mask: int = bits|reward
+			if not result.has(mask) or result[mask].size()>1+tails[bits].size():
+				result[mask] = [line]+tails[bits]
+	cache[pos] = result
+	return result
+
+func best(required: int,most: bool) -> Array:
+	var score := 10000
+	var choice := []
+	for bits in paths:
+		var all: int = bits|prefix
+		if (all&required)!=required: continue
+		var value: int = paths[bits].size()*(1 if most else 10)-count(all)*(19 if most else 1)
+		if value<score:
+			score = value
+			choice = [paths[bits],all]
+	return choice
+
+func open(ui,outing: bool):
+	var c = ui.s.council
+	var t = c.tour
+	spring = outing
+	pins = 0
+	most_guests = false
+	prefix = earned
+	paths = {}
+	forecasts = []
+	if spring:
+		if not earned or c.outings.host>=0: return
+		var sample = c.outings.get_script().new()
+		sample.sponsor = c.outings.sponsor
+		for town in 3:
+			sample.prepare(c,town)
+			var ordinary: int = sample.target
+			sample.prepare(c,town,BASE+earned)
+			forecasts.append([ordinary,sample.target])
+	else:
+		prefix |= matches(t,t.cursor,t.plan)
+		paths = routes(t,t.replay(t.runs+t.plan),{})
+	ui.open("reunion_train")
+
+func key(ui,code: int):
+	if ui.page!="reunion_train": return
+	var c = ui.s.council
+	if code==KEY_ESCAPE:
+		ui.open("excursions" if spring else "council")
+		return
+	if spring:
+		if code in [KEY_1,KEY_2,KEY_3]: c.outings.start(ui,code-KEY_1,BASE+earned)
+		return
+	if code in [KEY_ENTER,KEY_KP_ENTER]:
+		c.tour.plan.append_array(chosen[0])
+		ui.game.store_progress()
+		ui.open("council")
+		return
+	if code==KEY_H: most_guests = not most_guests
+	elif code==KEY_X: pins = 0
+	elif code-KEY_1 in range(9):
+		var bit := 1<<(code-KEY_1)
+		if prefix&bit or not best(pins^bit,false): return
+		pins ^= bit
+	else: return
+	ui.open("reunion_train")
+
+func page(ui):
+	var c = ui.s.council
+	var t = c.tour
+	ui.heading("Reunion car    /    "+("Spring outings" if spring else "Closing tour"))
+	ui.copy(RULE if spring else "Send a guest with cargo from the very same workplace to reserve a spring seat. Pin the groups you want. Earlier bookings stay put.")
+	ui.sheet.add_theme_constant_override("separation",6)
+	chosen = [[],earned] if spring else best(pins,most_guests)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	ui.sheet.add_child(grid)
+	for i in 9:
+		var call: Array = t.queues[0][i]
+		var bit := 1<<i
+		var title: String = "%d    %s    /    %s"%[i+1,c.NAMES[call[1]],c.WORKS[call[1]][call[2]]]
+		var note := "Reserved" if earned&bit else "In plan" if prefix&bit else "Pinned" if pins&bit else "Included" if chosen[1]&bit else "Pin" if not spring and best(pins|bit,false) else "Unavailable"
+		var guest: String = t.GUESTS[call[1]][call[2]]
+		var cargo: String = t.FREIGHT[call[1]][call[2]]
+		if spring:
+			var card := PanelContainer.new()
+			grid.add_child(card)
+			card.custom_minimum_size.x = 300
+			card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			card.add_theme_stylebox_override("panel",ui.box(ui.GREEN if earned&bit else "e5cea4",6,10))
+			var nameplate: String = ("★    " if earned&bit else "")+guest
+			ui.label(card,nameplate+"\n"+c.NAMES[call[1]]+"    /    "+("Reserved" if earned&bit else "Regular"),16,ui.CREAM if earned&bit else ui.INK,true)
+			continue
+		var b = ui.button(grid,title+"\n"+guest+" + "+cargo+"\n"+note,key.bind(ui,KEY_1+i),ui.RED if pins&bit else ui.GREEN if chosen[1]&bit else ui.INK)
+		b.custom_minimum_size.x = 310
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.disabled = note=="Unavailable"
+	if spring:
+		for i in 3:
+			ui.button(ui.sheet,"%d    %s    /    %s    •    %d ordinary → %d trains"%[i+1,c.NAMES[i],c.outings.EVENTS[i],forecasts[i][0],forecasts[i][1]],key.bind(ui,KEY_1+i),ui.GREEN)
+		ui.button(ui.sheet,"Esc    Back to excursions",key.bind(ui,KEY_ESCAPE),ui.INK)
+		return
+	var post: int = t.post
+	var pos: Array = t.cursor
+	for line in t.plan+chosen[0]:
+		post |= t.connection(pos,line)
+		pos = t.advance(pos,line)
+	var total: int = t.runs.size()+t.plan.size()+chosen[0].size()
+	ui.label(ui.sheet,"%d of 9 reserved after tour    •    %d trains    •    Mail ↔ %s"%[count(chosen[1]),total,t.post_names(post) if post else "none"],18,ui.GREEN,true)
+	ui.copy("Earn seats by running these trains. One reserved group per spring train can ride extra on its last leg if the train serves its workplace town.")
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	for entry in [[KEY_H,"H    "+("Fewest trains" if most_guests else "Most reunions")],[KEY_X,"X    Clear pins"],[KEY_ESCAPE,"Esc    Back"],[KEY_ENTER,"Return    Pencil in route"]]:
+		ui.button(row,entry[1],key.bind(ui,entry[0]),ui.RED if entry[0]==KEY_ENTER else ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+# When two parties want the same stop, either may supply the reservation.
+# The eligible guest need not be the last party to board.
+static func eligible(c,o,pos: Array,line: int,row: int) -> bool:
+	var slot: int = 3*row+pos[row]/2
+	return pos[row]%2 and o.charter&(1<<slot) and c.MASK[line]&(1<<c.built[slot])
+
+static func riders(c,o,pos: Array,line: int) -> Array:
+	var seats := []
+	var regular := [0,0,0]
+	var extra := [false,false,false]
+	var spare := true
+	var limit := 2 if line in o.doubles else 1
+	for row in 3:
+		if pos[row]>=6: continue
+		var town: int = o.stops[6*row+pos[row]]
+		if not c.MASK[line]&(1<<town): continue
+		if eligible(c,o,pos,line,row): extra[town] = true
+		if regular[town]<limit: regular[town] += 1
+		elif spare and extra[town]: spare = false
+		else: continue
+		seats.append(row)
+	return seats
+
+static func guest(c,o,line: int,seats: Array) -> int:
+	var stops := []
+	for row in seats: stops.append(o.stops[6*row+o.at[row]])
+	var limit := 2 if line in o.doubles else 1
+	for i in seats.size():
+		if stops.count(stops[i])>limit and eligible(c,o,o.at,line,seats[i]): return i
+	return -1
+
+const STORIES := [
+	["The boy who rode with the tongs has his own forge now.", "We still stamp every ticket with the die from that train.", "I knew the pin would hold. I sat over it the whole ride.", "All those clocks and we missed dinner by an hour.", "The rods rode first class. We sat on the tool chest.", "The clerk weighed my lunch before he let me board."],
+	["I can still smell apples in the seat cushions.", "When we unpacked the ice, a violet was frozen inside.", "The seedlings from our train are taller than the school fence.", "We saved one peach for the engineer. He kept the stone.", "My grandmother drew her garden on each packet.", "We took a sack of flour out and brought a wedding cake home."],
+	["My gloves went on tour a day before I did.", "We painted a little train in the canyon after that ride.", "One of our lamps is still hanging in the baggage car.", "I found a new verse pencilled inside my songbook.", "We had to buy a ticket for the queen’s hat.", "The old curtain came back as six little red coats."]
+]

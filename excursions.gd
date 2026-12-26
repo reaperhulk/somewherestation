@@ -1,8 +1,10 @@
 extends RefCounted
 
+const Reunion := preload("res://reunion_train.gd")
 const Pass := preload("res://works_pass.gd")
 const Thanks := preload("res://spring_thanks.gd")
 var lender := -1
+var reunion_guest := -1
 var thanks_ride := -1
 var thanks_targets := {}
 const RELAY := 7
@@ -334,6 +336,8 @@ func begin(c,town: int,line := -1):
 	if not c.finished() or host>=0 or town not in range(3): return
 	if line==Thanks.ID:
 		if Thanks.crew(c,town)<0: return
+	elif line>=Reunion.BASE:
+		if not c.tour.reunions.valid(line): return
 	elif line not in coach_options(c): return
 	prepare(c,town,line)
 
@@ -341,7 +345,7 @@ func pioneer_run(c,line: int) -> bool:
 	return charter==PIONEER and (line==c.plans.pioneer or (lending>=0 and c.MASK[line]&(1<<lending)))
 
 func return_label(c,pos: Array,line: int,seats: Array) -> String:
-	if charter<=Returns.BASE or line>=3: return ""
+	if charter<=Returns.BASE or charter>=Reunion.BASE or line>=3: return ""
 	var towns := []
 	for row in seats:
 		var town: int = stops[row*6+pos[row]]
@@ -354,6 +358,7 @@ func riders(c,pos: Array,line: int) -> Array:
 	var seats := []
 	if line not in range(6): return seats
 	var available: int = c.MASK[line]
+	if charter>=Reunion.BASE: return Reunion.riders(c,self,pos,line)
 	if charter==Thanks.ID and Thanks.triple(c,self,pos,line): return [0,1,2]
 	if charter>Returns.BASE and line<3 and line in feeder_links:
 		var room := [0,0,0]
@@ -583,6 +588,7 @@ func clear_coach():
 	express_ride = -1
 	feeder_base = -1
 	feeder_stops = []
+	reunion_guest = -1
 	thanks_ride = -1
 	relief_base = -1
 	relief_stops = []
@@ -609,6 +615,9 @@ func arrive(c,line: int,notes: Array):
 		for town in 3:
 			if Returns.signer(gain,town)>=0:
 				notes.append(c.mail.JOBS[host]+"    •    "+c.NAMES[town]+" will also sign at "+c.NAMES[line]+".")
+	if charter>=Reunion.BASE:
+		reunion_guest = Reunion.guest(c,self,line,seats)
+		if reunion_guest>=0: notes.append("Reserved spring seat    •    "+names(at,[seats[reunion_guest]]))
 	if charter==Thanks.ID and seats.size()==3:
 		thanks_ride = host
 		relief_base = lender
@@ -692,6 +701,7 @@ func pack() -> Array:
 
 # Check every departure against this railway's actual construction order.
 func replay(c,town: int,runs: Variant,route := -1) -> bool:
+	if route>=Reunion.BASE and not c.tour.reunions.valid(route): return false
 	if route==Thanks.ID and Thanks.crew(c,town)<0: return false
 	if not runs is Array or runs.size()>18: return false
 	prepare(c,town,route)
@@ -714,7 +724,7 @@ func restore(c,data: Variant,service = null):
 		# railway already had two dated waybills before this upgrade.
 		if DOUBLE in allowed or EXPRESS in allowed: allowed.append(RELAY)
 		for i in 4:
-			if data[4][i] is int and (data[4][i] in allowed or Returns.valid(service,data[4][i])): assignments[i] = data[4][i]
+			if data[4][i] is int and (data[4][i] in allowed or c.tour.reunions.valid(data[4][i]) or Returns.valid(service,data[4][i])): assignments[i] = data[4][i]
 	if not data[0] is int or data[0] not in range(-1,3): return
 	if not data[1] is Array or data[1].size()!=3: return
 	var check = get_script().new()
@@ -773,6 +783,7 @@ func page(ui):
 				action = ("Gold ticket" if gold[i] else "Ride again")+"    /    Best %d    •    +$%d"%[best[i].size(),fee(i)]
 			if records[i] in ROADS: action += "    •    "+road_name(records[i])
 			elif records[i]==Thanks.ID: action += "    •    Thank-you train"
+			elif records[i]>=Reunion.BASE: action += "    •    Reunion car"
 			elif records[i]>Returns.BASE: action += "    •    Feeder returns"
 			elif records[i]==PIONEER: action += "    •    Pioneer coach"
 			elif records[i]==STORE: action += "    •    Store stage"
@@ -806,6 +817,7 @@ func page(ui):
 			if licensed(c): options = "C    Coaches and Overland"
 			if c.feeders.max()>=0: options = "C    Coaches and feeders"
 			ui.button(footer,options,ui.open.bind("spring_coaches"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if c.tour.reunions.earned: ui.button(footer,"R    Reunion car",c.tour.reunions.open.bind(ui,true),ui.GREEN)
 		ui.button(footer,"A    Postcards    %d/9"%cards.total(),cards.album.bind(ui),ui.GREEN)
 		if tickets.earned: ui.button(footer,"B    Coach brakes",ui.game.inspect_brakes,ui.GREEN)
 		ui.button(footer,"Back to council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -816,6 +828,8 @@ func page(ui):
 		if not triple_local(c,i): towns.append(c.NAMES[i])
 	if charter==Thanks.ID:
 		ui.copy("Thank-you train    •    "+Thanks.rule(c,host,lender))
+	elif charter>=Reunion.BASE:
+		ui.copy(Reunion.RULE)
 	elif charter>Returns.BASE:
 		ui.copy(Returns.rule(c,charter))
 	elif charter==PIONEER:
@@ -856,6 +870,7 @@ func page(ui):
 			if done: route = "Arrived"
 			elif current and at[row]%2==1: route = "Last stop    •    "+c.NAMES[stops[index*2+1]]
 			var name: String = parties[index]
+			if charter>=Reunion.BASE and charter&(1<<index): name = "★ "+name+"   •   "+c.tour.ABBR[c.built[index]]
 			if charter==Pass.ID and c.built[index] in [c.built[0],c.built[1]]: name += "   •   "+c.NAMES[c.built[index]]
 			ui.label(card,name+"\n"+route,15,ui.CREAM,true)
 	var left := distance(c,at)
@@ -869,7 +884,7 @@ func page(ui):
 			var seats := riders(c,at,line)
 			var text: String = "Drive "+c.NAMES[line]+"    ·    "+str(line+1)+"\n"+(names(at,seats) if seats else "No riders")
 			if seats.size()==3:
-				var extra := "Thank-you train    •    " if charter==Thanks.ID else "Ruby bench    •    " if ruby() else "Relief coach    •    " if charter==RELIEF else ""
+				var extra := "Reunion car    •    " if charter>=Reunion.BASE else "Thank-you train    •    " if charter==Thanks.ID else "Ruby bench    •    " if ruby() else "Relief coach    •    " if charter==RELIEF else ""
 				text = "Drive "+c.NAMES[line]+"    ·    "+str(line+1)+"\n"+extra+"All three groups"
 			if charter==Pass.ID and Pass.pair(c,at,seats):
 				text = c.NAMES[line]+"    ·    "+str(line+1)+"\n"+Pass.title(c)+("    •    All three groups" if seats.size()==3 else "    •    Pair")
@@ -958,6 +973,7 @@ func rule(c,city: int) -> String:
 	return "Take two groups to either stop and one to the other. The "+c.NAMES[city]+" local takes three."
 
 func coach_rule(c,line: int) -> String:
+	if line>=Reunion.BASE: return Reunion.RULE
 	if line>Returns.BASE: return Returns.rule(c,line)
 	if line==PIONEER: return pioneer_rule(c)
 	if line==STORE: return c.shift.shop.spring_rule(c,c.shift.shop.owner)
