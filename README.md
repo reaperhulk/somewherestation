@@ -396,7 +396,7 @@ Run `godot --headless -s tests/charter_tour.gd -- --integration` to compare ever
 
 ### Finding the next train
 
-Open **[Council](docs/year-start.jpg)** after the dedication. The red button has keyboard focus. Press **Return** to follow the suggestion or choose a chapter by number. The 42 milestones count deliveries, outings, letters, lamps, irrigation projects, coach evenings and market days. Replaying a job can improve your record without advancing the count twice.
+Open **[Council](docs/year-start.jpg)** after the dedication. The red button has keyboard focus. Press **Return** to follow the suggestion or choose a chapter by number. The first 42 milestones count deliveries, outings, letters, lamps, irrigation projects, coach evenings and market days. Six evenings of Founders’ Week and six rooms at Valley Hospital bring the total to 54. Replaying a job can improve your record without advancing the count twice.
 
 | Key | Chapter | What opens it |
 |---|---|---|
@@ -408,14 +408,27 @@ Open **[Council](docs/year-start.jpg)** after the dedication. The red button has
 | 6 | [The acequia](docs/year-garden.jpg) | Light all nine lamps |
 | 7 | Last coach | Complete all nine irrigation projects |
 | 8 | Market days | Bring everyone home on all six evenings |
+| F | Founders’ Week | Open the Sunday book or Market days after all six markets |
+| V | Valley Hospital | Finish all six evenings of Founders’ Week |
+| N | The night register | Finish all six hospital rooms |
 
 Winter and spring can share trains. Choose **Pair winter freight with spring passengers** to compare schedules before picking either town. The board remembers your express, double local, meter, night office and headgate. A [job in progress](docs/year-active.jpg) takes priority, including a [town clock](docs/year-clock.jpg). At [30 milestones](docs/year-full.jpg), press **Return** to start Last coach. Council shows how many trains you have run and how many tickets remain on a [coach](docs/year-evening.jpg) or [market](docs/year-market.jpg) plan. The title screen names the active service when you come back.
 
 ### The Sunday book
 
-Once you reach [42 milestones](docs/market-council.jpg), open **The Sunday book** at the station or in Council. Read an ending shaped by your home town, the headgate and the warehouse. With a standing order, the [final keepsake](docs/morning-book.jpg) also remembers the town that supplied your market mornings. Choose the flower beds, coach cabinet or toy train to see the garden collections.
+Once you reach [42 milestones](docs/register-book0.jpg), open **The Sunday book** at the station or in Council. Read a letter shaped by your home town, the headgate and the warehouse. With a standing order, the [final keepsake](docs/morning-book.jpg) also remembers the town that supplied your market mornings. Choose the flower beds, coach cabinet or toy train to see the garden collections.
 
 The [book](docs/sunday-book.jpg) shows a star for each gold project, evening and market. For each unfinished collection it offers a return trip with your record and the number of trains needed for gold. Coach targets use your selected fleet. Replays keep all your rewards and the milestone count. When you finish a replay the book returns. [All 21 stars](docs/sunday-gold.jpg) add a final note.
+
+The forty-two keepsake tickets mark the first part of the year. **Return** follows the red button to the next unfinished chapter and then the next unfinished job. At [48 milestones](docs/register-book6.jpg), the hospital opens. The [Council tally](docs/register-council.jpg) includes each room as it opens. You can still choose your own evening during Founders’ Week.
+
+#### The night register
+
+After the night ward opens, press **N** from [the Sunday book](docs/register-book12.jpg), Market days or Valley Hospital. The [last entry](docs/register-gold.jpg) tells the story of a parcel on the evening freight. Your home town, the first two workshops and the exchanges at works five and eight determine how it arrives and what’s inside. The three town cards show the freight and passenger bonuses from these last two chapters.
+
+Choose **Model village** or **Hospital** to visit the collections. If an evening or room is short of gold, the register offers [a replay with its current record and target](docs/register-replay.jpg). Gold is optional. Replaying preserves the 54 milestones. **Esc** returns to the Sunday book.
+
+Run `godot --headless -s tests/night_register.gd -- --integration` to check the 48 story combinations across 192 building orders, follow the highlighted actions through all twelve jobs, reload the last entry and start both kinds of replay.
 
 ### Founders’ Week
 

@@ -58,12 +58,12 @@ static func page(ui):
 	var marks := gold(c)
 	var total := 0
 	for row in marks: total += row.count(true)
-	ui.sheet.add_theme_constant_override("separation",7)
+	var m = c.markets
+	ui.sheet.add_theme_constant_override("separation",4)
 	ui.heading("The Sunday book    /    "+c.NAMES[c.home])
-	ui.label(ui.sheet,"42 milestones    •    %d of 21 garden stars    •    "%total+c.HOMES[c.home],17,ui.RED,true)
+	ui.label(ui.sheet,"%d of 54 milestones    •    %d of 21 garden stars    •    "%[m.Register.total(m),total]+c.HOMES[c.home],17,ui.RED,true)
 	ui.copy(HOME[c.home]).custom_minimum_size.x = 738
 	ui.copy(GATE[c.ditch.hub])
-	var m = c.markets
 	ui.copy(TICKETS[m.patron][m.supplier] if m.patron>=0 else DEPOT[m.supplier])
 	ui.label(ui.sheet,"From the station garden    /    Visit your collection",17,ui.GREEN,true)
 	var shelf := HBoxContainer.new()
@@ -78,9 +78,9 @@ static func page(ui):
 		b.add_theme_color_override("font_color",Color("ffe2a2"))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if total==21:
-		ui.copy("All twenty-one stars are in place. Nell closes the book and slips it under the station clock, ready for the next keeper.")
+		ui.copy("Nell pins the twenty-first garden star above the station clock.")
 	else:
-		ui.copy("The garden is complete. For another gold star, try one of these return trips. Your best records and keepsakes stay with you.")
+		ui.copy("Optional return trips earn garden stars. Your best records stay with you.")
 		for i in 3:
 			var n: int = marks[i].find(false)
 			if n<0: continue
@@ -106,9 +106,14 @@ static func page(ui):
 					target = c.markets.targets[c.markets.supplier][n]
 			var score := "Best %d    /    "%record if record else ""
 			ui.button(ui.sheet,"Replay    /    "+title+"    •    "+score+"Gold in %d trains"%target,replay.bind(ui,i,n),ui.INK)
+	ui.label(ui.sheet,m.Register.prompt(m),17,ui.RED,true)
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
-	ui.button(row,"F    Founders’ Week    /    %d of 6"%(6-m.week.best.count(0)),ui.open.bind("founders_week"),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if m.hospital.unlocked(m):
-		ui.button(row,"V    Hospital    /    %d of 6"%(6-m.hospital.best.count(0)),ui.open.bind("valley_hospital"),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ui.button(row,"Back to Council",ui.open.bind("council"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var stage := 0 if 0 in m.week.best else 1 if 0 in m.hospital.best else 2
+	var chapter_titles := ["F    Founders’ Week   %d/6"%(6-m.week.best.count(0)),"V    Hospital   %d/6"%(6-m.hospital.best.count(0)),"N    Night register"]
+	for i in stage+1:
+		var page_name: String = ["founders_week","valley_hospital","night_register"][i]
+		var b = ui.button(row,chapter_titles[i],ui.open.bind(page_name),ui.RED if i==stage else ui.GREEN)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if i==stage: b.name = "NextChapter"
+	ui.button(row,"Back to Council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

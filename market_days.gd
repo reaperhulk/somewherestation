@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Register = preload("res://night_register.gd")
 var hospital := preload("res://valley_hospital.gd").new()
 var week := preload("res://founders_week.gd").new()
 const GOODS := ["Tin","Fruit","Cloth"]
@@ -423,11 +424,13 @@ func page(ui):
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
 	if job<0 and ui.game.headgate and ui.game.headgate.toys.selected>=0:
-		ui.button(row,"Toy train    /    %d of 6"%(6-best.count(0)),ui.game.headgate.toys.visit.bind(ui),ui.RED)
-	if job<0 and hospital.unlocked(self):
-		ui.button(row,"V    Hospital   /   %d of 6"%(6-hospital.best.count(0)),ui.open.bind("valley_hospital"),ui.RED)
+		ui.button(row,"Toy train    /    %d of 6"%(6-best.count(0)),ui.game.headgate.toys.visit.bind(ui),ui.GREEN if week.unlocked(self) else ui.RED)
+	if job<0 and Register.ready(c):
+		ui.button(row,"N    Night register",ui.open.bind("night_register"),ui.RED).name = "NextChapter"
+	elif job<0 and hospital.unlocked(self):
+		ui.button(row,"V    Hospital   /   %d of 6"%(6-hospital.best.count(0)),ui.open.bind("valley_hospital"),ui.RED).name = "NextChapter"
 	elif job<0 and week.unlocked(self):
-		ui.button(row,"F    Founders’ Week",ui.open.bind("founders_week"),ui.RED)
+		ui.button(row,"F    Founders’ Week",ui.open.bind("founders_week"),ui.RED).name = "NextChapter"
 	if job in range(6) and not testing:
 		var town: int = requests[job]
 		var title: String = "S    School "+GOODS[town].to_lower()

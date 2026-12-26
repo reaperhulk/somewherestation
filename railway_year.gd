@@ -69,7 +69,7 @@ static func description(c,i: int) -> String:
 
 static func guide(c,step: int) -> String:
 	if c.clocks.active>=0: return "Resume "+c.season_title()
-	if step<0: return "Open the Sunday book"
+	if step<0: return "Sunday book    /    "+c.markets.Register.next(c.markets)
 	if step==6:
 		if c.coach.job>=0: return "%d trips run    •    %d planned    /    Return to resume"%[c.coach.history.size(),c.coach.plan.steps.size()]
 		return "Finish six evenings to open Market days."
@@ -95,7 +95,8 @@ static func page(ui,c,joint):
 	var lead := step
 	if paired and c.winter.job<0 and c.outings.host<0: lead = -2
 	if c.clocks.active>=0: lead = -3
-	var title := "Milestones    %d / 42    •    "%total+guide(c,step)
+	total += c.markets.Register.extra(c.markets)
+	var title := "Milestones    %d / %d    •    "%[total,c.markets.Register.COUNT]+guide(c,step)
 	if lead==-3:
 		ui.button(ui.sheet,title,ui.open.bind("town_clocks"),ui.RED).name = "NextChapter"
 	elif step<0:

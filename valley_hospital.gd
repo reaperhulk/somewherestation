@@ -94,10 +94,15 @@ func page(ui):
 		if best[i]: score = "Gold  ✓" if best[i]==targets[i] else "Best %d / %d"%[best[i],targets[i]]
 		var text: String = "%d    "%(i+1)+m.DAYS[12+i]+"    /    "+c.NAMES[final_line(12+i)]+" last    •    "+score+"    /    "+c.NAMES[hosts[i%2]]
 		var b = ui.button(ui.sheet,text,start.bind(ui,i),ui.RED if i==best.find(0) else ui.GREEN)
+		if i==best.find(0): b.name = "NextChapter"
 		b.disabled = not ready(i)
 		if best[i]: b.tooltip_text = LETTERS[i]
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
+	if not 0 in best:
+		var next = ui.button(row,"N    Night register",ui.open.bind("night_register"),ui.RED)
+		next.name = "NextChapter"
+		next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if best.max() and ui.game.headgate:
 		ui.button(row,"T    Visit hospital",ui.game.headgate.toys.house.visit.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(row,"Esc    Founders’ Week",ui.open.bind("founders_week"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

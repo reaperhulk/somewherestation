@@ -377,7 +377,7 @@ func season_title() -> String:
 		if markets.job>=12: return "Valley Hospital    •    "+markets.DAYS[markets.job]
 		if markets.job>=6: return "Founders’ Week    •    "+markets.DAYS[markets.job]
 		if markets.job>=0: return "Market days    •    "+markets.DAYS[markets.job]
-		if not 0 in markets.best: return "The Sunday book    •    42 milestones"
+		if not 0 in markets.best: return "The Sunday book    •    "+markets.Register.next(markets)
 		return "Market days    •    %d of 6"%(6-markets.best.count(0))
 	if coach.available(self):
 		if coach.job>=0: return "Last coach    •    "+coach.TITLES[coach.job]

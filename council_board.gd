@@ -404,8 +404,8 @@ func sync(ui):
 								captions[0] = "Founders’ Week\n"+offer
 							if market.job<0 and not 0 in market.best:
 								h.keys = [-20,-1]
-								ui.left.text = "Milestones    /    42 of 42"
-								captions = ["The Sunday book\nVisit the garden and read the ending","Valley council\nReplay any chapter"]
+								ui.left.text = "Milestones    /    %d of 54"%market.Register.total(market)
+								captions = ["The Sunday book\n"+market.Register.next(market),"Valley council\nReplay a chapter"]
 						if c.coach.plan.steps:
 							var step: int = c.coach.plan.steps.front()
 							h.keys = [-16,-14]

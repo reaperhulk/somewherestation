@@ -2248,6 +2248,12 @@ func _unhandled_input(event):
 				elif event.keycode==KEY_T and headgate: headgate.toys.village.visit(desk)
 				elif event.keycode in range(KEY_1,KEY_7): service.council.markets.week.start(desk,event.keycode-KEY_1)
 				return
+			if desk.page=="night_register" and event.keycode==KEY_ESCAPE:
+				desk.open("sunday_book")
+				return
+			if desk.page in ["sunday_book","valley_hospital","market_days"] and event.keycode==KEY_N and service.council.markets.Register.ready(service.council):
+				desk.open("night_register")
+				return
 			if desk.page=="sunday_book" and event.keycode==KEY_F:
 				desk.open("founders_week")
 				return
