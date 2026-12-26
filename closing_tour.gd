@@ -54,6 +54,7 @@ var special := []
 var costs := {}
 var junction := []
 var tickets := 0
+var pilots := {}
 
 func prepare(c):
 	if queues[0] or c.built.size()!=9: return
@@ -63,6 +64,9 @@ func prepare(c):
 		for line in range(3,6):
 			if c.yard.crew(c,line): junction.append(line)
 	var first: int = c.built[0]
+	for town in 3:
+		if town!=first and c.first.qualified(town):
+			pilots[c.orders.corridor(c,first,town)] = [first,town]
 	var partner: int = first if c.built.count(first)>=3 else 3-c.home-first
 	var lots := [[],[],[]]
 	for town in c.built:
@@ -130,7 +134,16 @@ func next(at: Array,kind: int) -> int:
 func left(at: Array) -> int:
 	return tickets-(at[2] if at.size()==3 else 0)
 
+# A qualified crew can relay freight in either direction between
+# its through service and one local. Always preserve a yard ticket.
+func pilot(at: Array) -> bool:
+	if not pilots: return false
+	var coach := next(at,0)
+	var freight := next(at,1)
+	return (pilots.has(coach) and freight in pilots[coach]) or (pilots.has(freight) and coach in pilots[freight])
+
 func transfer(at: Array) -> bool:
+	if pilot(at): return true
 	return left(at)>0 and next(at,0)!=next(at,1) and next(at,0) in junction and next(at,1) in junction
 
 func carries(at: Array,kind: int,line: int) -> bool:
@@ -139,7 +152,7 @@ func carries(at: Array,kind: int,line: int) -> bool:
 func advance(at: Array,line: int) -> Array:
 	var after := [at[0]+int(next(at,0)==line),at[1]+int(carries(at,1,line))]
 	if tickets and after!=[9,9]:
-		var used := tickets-left(at)+int(transfer(at) and line==next(at,0))
+		var used := tickets-left(at)+int(line==next(at,0) and not pilot(at) and transfer(at))
 		if used: after.append(used)
 	return after
 
@@ -186,10 +199,12 @@ func shared(at: Array) -> bool:
 
 func hint(line: int) -> String:
 	if cursor[0]==9 or cursor[1]==9: return "Last calls    •    "+("Freight" if cursor[0]==9 else "Coach")
+	if pilot(cursor): return "Free relay    •    Take both" if line==next(cursor,0) else "Freight only    •    Hold coach"
 	if transfer(cursor): return "Yard    •    Take both" if line==next(cursor,0) else "Freight only    •    Hold coach"
 	if shared(cursor): return "Together    •    One train serves both"
 	var then := advance(cursor,line)
 	if then[0]==9 or then[1]==9: return "Then finish the "+("freight runs" if then[0]==9 else "coach runs")
+	if pilot(then): return "Then share with a qualified crew"
 	if transfer(then): return "Then share via "+ABBR[junction[0]]+" yard"
 	if shared(then): return "Next    •    Share the "+ABBR[next(then,0)]+" train"
 	return "Then "+ABBR[next(then,0)]+" or "+ABBR[next(then,1)]

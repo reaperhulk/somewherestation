@@ -804,6 +804,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","town_plans",[council.plans.focus,council.plans.partner,council.plans.loaded,council.plans.visits])
 	if council.home>=0:
 		data.set_value("station","council",council.pack())
+		if council.built.size()==9 and council.first.seals:
+			data.set_value("station","tour_pilots",council.first.seals)
 		if council.first.active(council):
 			data.set_value("station","first_work",[council.first.target,council.first.reserve,council.first.last,council.first.seals])
 		if council.yard.host>=0: data.set_value("station","transfer_yard",[council.yard.host,council.yard.origin])
@@ -1221,6 +1223,9 @@ func try_restore(path: String) -> int:
 	council.iron.restore(council,data.get_value("station","iron_works",[]))
 	council.orders.restore(council,data.get_value("station","work_orders",[]))
 	council.first.restore(council,data.get_value("station","first_work",[]))
+	if council.built.size()==9:
+		var pilots = data.get_value("station","tour_pilots",0)
+		if pilots is int and pilots in range(8): council.first.seals = pilots&~(1<<council.built[0])
 	council.yard.restore(council,data.get_value("station","transfer_yard",[]))
 	council.tour.restore(council,data.get_value("station","closing_tour") if data.has_section_key("station","closing_tour") else null)
 	council.outings.restore(council,data.get_value("station","excursions",[]))

@@ -78,6 +78,16 @@ func key(ui,code: int):
 	elif code in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6]: toggle(ui,code-KEY_1)
 	elif code in [KEY_B,KEY_L,KEY_R]: preset(ui,[KEY_B,KEY_L,KEY_R].find(code))
 
+# Compare upgrades against the same saved order or a balanced completion.
+func projected(c):
+	base = c.home
+	draft = c.sites.duplicate()
+	if not draft:
+		draft = c.built.duplicate()
+		draft.append(c.goal())
+		fill(0)
+	return forecast(c)
+
 # Use a separate tour so a forecast never freezes a real timetable.
 func forecast(c):
 	var v = c.get_script().new()
@@ -85,6 +95,7 @@ func forecast(c):
 	v.built = draft.duplicate()
 	v.plans.partner = c.plans.partner
 	v.yard.host = c.yard.host
+	v.first.seals = c.first.seals
 	v.plans.host = c.plans.host
 	v.orders.sent = c.orders.sent.duplicate(true)
 	for town in 3: v.tour.linked[town] = v.orders.sent[town].size()

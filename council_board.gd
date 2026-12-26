@@ -55,7 +55,11 @@ func timetable(ui,c):
 	ui.heading(c.tour.title(c) if c.tour.charter else c.ENDINGS[c.home])
 	var guide := "Dots mark trade routes. Hover for partners." if t.linked.max() else "Guests follow opening order. Freight starts at "+str(c.NAMES[t.queues[1][0][1]])+"."
 	if t.junction:
-		guide = c.NAMES[t.junction[0]]+" yard    /    BOTH spends a ticket to transfer freight to the coach train. SOLO saves the ticket and sends freight first."
+		guide = c.NAMES[t.junction[0]]+" yard    /    BOTH uses one ticket. SOLO sends freight alone and keeps the ticket."
+	if t.pilots:
+		var lines := []
+		for line in t.pilots: lines.append(c.NAMES[line])
+		ui.copy("FREE    /    "+ " and ".join(lines)+"    •    Qualified crews pair the through train with either local. No ticket needed.")
 	if t.charter:
 		var order: String = c.NAMES[c.built[0]]+" ships newest first, then the other neighbour, then home."
 		if not t.guild(c): order = "Home sends crates. Alternate neighbours until one runs out, then finish at home."
@@ -381,7 +385,7 @@ func sync(ui):
 				if c.built.size()==9 and not c.tour.legacy:
 					var t = c.tour
 					var kind := "Shared train" if t.shared(t.cursor) else ("Coach" if line==t.next(t.cursor,0) else "Freight")
-					if t.transfer(t.cursor) and line==t.next(t.cursor,0): kind = "Yard transfer"
+					if t.transfer(t.cursor) and line==t.next(t.cursor,0): kind = "Free relay" if t.pilot(t.cursor) else "Yard transfer"
 					var note: String = t.hint(line)
 					if t.plan: note = "Next in plan    •    %d left"%t.plan.size() if t.plan.front()==line else "Change course and clear plan"
 					captions.append("Drive "+c.NAMES[line]+"    /    "+kind+"\n"+t.cargo(line)+"\n"+note)

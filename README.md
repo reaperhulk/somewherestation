@@ -125,6 +125,18 @@ Open your first workplace in Council, select a destination and press **G** for a
 
 You can qualify both destinations. A [check mark beside the town](docs/pilot-earned.jpg) stays when you change routes. The bonus is included in the star totals until construction ends. You can still earn the separate final stop bonus on the same train.
 
+#### Take the qualified crew on tour
+
+Before starting a trial, compare the [estimated tour and charter lengths](docs/pilot-forecast.jpg) with and without the new qualification. These are the shortest timetables for the saved building order. If there’s no plan, the estimate keeps the next project and balances the remaining sites. Changes to orders, the post clock or a transfer yard can change the result.
+
+For example, choose Red Bluff as home and plan all six neighbouring works in Cottonwood. Qualifying the packing shed for Red Bluff reduces both schedules from eleven trains to ten.
+
+Once the ninth work opens, the qualified crew keeps the link between its workplace and the chosen town. For example, a Cottonwood crew qualified for Red Bluff can now carry freight between the Valley Limited and either the Cottonwood or Red Bluff local. This works in both directions on the [closing tour](docs/pilot-tour.jpg) and [charter](docs/pilot-charter.jpg).
+
+When the two next tickets show **FREE** and **SOLO**, press **1** to carry both on the coach train or **2** for freight alone. FREE needs no transfer yard and keeps every remaining yard ticket. Each extra shared departure raises the tour or charter premium by $1. Saves made before the game tracked qualifications past construction keep their existing tour schedules.
+
+Run `godot --headless -s tests/tour_pilots.gd -- --integration` to compare 3,072 schedules across 192 building orders, four qualification combinations, both timetables and two yard setups. Without yards, orders or a post clock, qualifying both destinations shortened 102 closing tours by up to two trains and 132 charters by up to three.
+
 #### Riding with the load
 
 Press **W** in the cab to inspect the workplace wagon. The switch forge can supply [a gang from Silver Bend](docs/workshop-load-0.jpg), the fruit reserve sends [apple crates](docs/workshop-load-1.jpg), and relief crews bring workers, iron and provisions together. The actual points decide which load goes out. Stop on gold at the final platform for one extra supply. Relief crews give an extra hand. The other services give another unit of whatever they sent.

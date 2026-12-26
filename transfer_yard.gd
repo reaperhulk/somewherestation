@@ -54,13 +54,7 @@ func fund(ui):
 # keep the current priority and balance the remaining sites.
 func forecast(c,town: int) -> Array:
 	var p := preload("res://works_plan.gd").new()
-	p.base = c.home
-	p.draft = c.sites.duplicate()
-	if not p.draft:
-		p.draft = c.built.duplicate()
-		p.draft.append(c.goal())
-		p.fill(0)
-	var v = p.forecast(c)
+	var v = p.projected(c)
 	var plain: int = v.tour.remaining([0,0])
 	v.yard.host = town
 	var revised := preload("res://closing_tour.gd").new()

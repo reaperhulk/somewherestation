@@ -61,6 +61,20 @@ func reward(c) -> String:
 func trial_line(c) -> int:
 	return c.orders.corridor(c,0,target) if c.built[0]==0 else target
 
+func estimate(c) -> Array:
+	var v = preload("res://works_plan.gd").new().projected(c)
+	var old = v.tour
+	v.first.seals |= 1<<target
+	var new_tour = old.get_script().new()
+	new_tour.linked = old.linked.duplicate()
+	new_tour.prepare(v)
+	var results := []
+	for t in [old,new_tour]:
+		var standard: int = t.remaining([0,0])
+		t.select_schedule(true)
+		results.append([standard,t.remaining([0,0])])
+	return results
+
 func challenge(ui):
 	var c = ui.s.council
 	if ui.page!="first_work" or not active(c) or qualified(target) or ui.s.done&3: return
@@ -96,7 +110,7 @@ func page(ui):
 	ui.sheet.add_theme_constant_override("separation",4)
 	ui.heading(c.WORKS[owner][0]+"    /    "+TITLES[owner])
 	ui.copy(STORY[owner])
-	ui.copy("Service ends at work nine. Each extra work in "+c.NAMES[owner]+" "+["adds one more supply per wagon.","makes room for one more crate.","adds one more supply from the chosen town."][owner])
+	ui.copy("Until work nine, each extra work in "+c.NAMES[owner]+" "+["adds one more supply per wagon.","makes room for one more crate.","adds one more supply from the chosen town."][owner])
 	for town in 3:
 		if town==owner: continue
 		var title: String = c.NAMES[town]
@@ -123,11 +137,16 @@ func page(ui):
 				if line==preferred: b.name = "FirstDeparture"
 				if bonus(c,line).max(): b.text = "★  "+b.text
 		ui.label(ui.sheet,"★    Includes the first workplace’s extra supplies",16,ui.INK)
+		var link: String = c.NAMES[c.orders.corridor(c,owner,target)]
 		if qualified(target):
-			ui.label(ui.sheet,"Route bonus earned    /    "+reward(c),17,ui.GREEN,true)
+			ui.label(ui.sheet,"Earned    /    "+reward(c)+"    •    Free tour relays on "+link,16,ui.GREEN,true)
 		else:
 			var trial = preload("res://pilot_run.gd")
 			ui.copy(trial.RULES[owner]+" Brake on gold at the first stop.")
+			var trips := estimate(c)
+			var forecast = ui.label(ui.sheet,"Free relay on "+link+"    /    Estimated trains    •    Tour %d → %d    •    Charter %d → %d"%[trips[0][0],trips[1][0],trips[0][1],trips[1][1]],16,ui.GREEN,true)
+			forecast.mouse_filter = Control.MOUSE_FILTER_STOP
+			forecast.tooltip_text = ("Using the saved building order." if c.sites else "Keeping the next project and balancing later works.")+" New orders or a different yard can change the totals."
 			var drive = ui.button(ui.sheet,"G    "+trial.TITLES[owner]+"    /    Drive "+c.NAMES[trial_line(c)]+"    •    "+reward(c),challenge.bind(ui),ui.RED)
 			drive.disabled = bool(ui.s.done&3)
 	ui.button(ui.sheet,"Valley council",ui.open.bind("council"),ui.INK)
