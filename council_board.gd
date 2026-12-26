@@ -77,7 +77,11 @@ func page(ui):
 		return
 	if c.built.size()<9 or c.tour.legacy:
 		ui.heading(c.HOMES[c.home]+"    /    "+s.TOWNS[c.home])
-		ui.copy(Early.RULES[c.home] if Early.active(s) else c.RULES[c.home])
+		var rules: String = Early.RULES[c.home] if Early.active(s) else c.RULES[c.home]
+		if Early.active(s) and not c.contract: rules += " ★ Stop on gold for a trade."
+		if Early.active(s): ui.sheet.add_theme_constant_override("separation",3)
+		if Early.active(s) and c.contract: rules += " Contract    "+preload("res://home_contract.gd").reward(c)+"."
+		ui.copy(rules)
 	if c.tour.charter and not c.finished():
 		ui.button(ui.sheet,"Pause charter    /    Save plan and return to seasons",pause_charter.bind(ui),ui.INK)
 	elif not c.finished():
@@ -254,6 +258,9 @@ func line_button(ui,row,line: int):
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.custom_minimum_size.x = 243
 	b.tooltip_text = cargo(ui.s,line)
+	if c.contract and c.built.size()<9 and line==Early.SPECIAL[c.home]:
+		b.tooltip_text += "\nContract    "+preload("res://home_contract.gd").reward(c)
+		b.text = b.text.replace(c.NAMES[line],c.NAMES[line]+"  ✓")
 	var transfer: String = c.plans.tip(c,line)
 	if c.yard.collects(c,line): b.tooltip_text += "\nCollect the wagon from "+c.NAMES[c.yard.origin]
 	if transfer: b.tooltip_text += "\n"+transfer

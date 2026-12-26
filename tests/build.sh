@@ -29,6 +29,7 @@ run_suite home_guide "Home guide" -- --integration
 run_suite first_work "First work" -- --integration
 run_suite pilot_run "Pilot run" -- --integration
 run_suite early_services "Early services" -- --integration
+run_suite home_contract "Home contract" -- --integration
 run_suite works_plan "Works plan" -- --integration
 run_suite express_forecast "Express forecast" -- --integration
 run_suite express_trials "Express trials" -- --integration

@@ -112,6 +112,7 @@ func trial(s):
 	if s.council.home==town:
 		c.stock = s.council.stock.duplicate()
 		c.charge = s.council.charge
+		c.contract = s.council.contract
 	return c
 
 func rehearsal(s):

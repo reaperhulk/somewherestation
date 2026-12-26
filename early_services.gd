@@ -10,8 +10,8 @@ const INVITE := [
 	"Tour two towns on Canyon Mail"
 ]
 const RULES := [
-	"Load steel on a Red Bluff local or an empty Valley Limited. The next two-stop train earns 3 extra supplies per stop.",
-	"Ride the Orchard Flyer before the night train. Load fruit on a Cottonwood local to earn 4 extra supplies per stop on your next run away from Cottonwood.",
+	"Load steel on a Red Bluff local or empty Valley Limited for 3 extra supplies per stop on your next two-stop train.",
+	"Ride the Flyer early. Load fruit on the Cottonwood local for 4 extra supplies per stop on your next trip away from town.",
 	"Canyon Mail visits two towns. Pair it with a Cottonwood local in either order to earn 4 extra of each supply."
 ]
 const CLOSED := ["Build the store","Finish the schoolhouse","Build the bandstand"]
@@ -82,6 +82,9 @@ static func board(ui):
 				tip = s.request(0,pair[0])+" + "+s.request(1,pair[1])+"    /    $%d"%s.pair_quote(pair[0],pair[1])
 				for note in s.charter.preview(s,pair[0],pair[1]): tip += "\n"+note
 			else: text += "\n"+lock
+			if line==SPECIAL[c.home] and not lock:
+				text = text.replace(c.NAMES[line],c.NAMES[line]+("  ✓" if c.contract else "  ★"))
+				tip += "\n"+("Contract active" if c.contract else "Brake on gold at the first stop to try for a supply contract.")
 			var b = ui.button(row,text,drive.bind(ui,line),ui.RED if (next if next>=0 else SPECIAL[c.home])==line else ui.GREEN)
 			b.disabled = not lock.is_empty()
 			if line==next and not lock: b.name = "HomeDeparture"

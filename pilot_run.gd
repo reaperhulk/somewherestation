@@ -5,6 +5,7 @@ const RULES := ["Coast across both spans. Power between them.","Keep 3–5½ yd/
 var workshop := -1
 var route := -1
 var market := false
+var trade := false
 var start := 0.
 var span := 0.
 var progress := 0.
@@ -16,7 +17,8 @@ var call_button: Button
 
 func begin(cab):
 	var first = cab.game.service.council.first
-	workshop = cab.game.service.council.built[0]
+	trade = cab.trade!=null
+	workshop = cab.trade.home if trade else cab.game.service.council.built[0]
 	route = first.target
 	market = cab.brake_test>=0
 	if market:
@@ -25,6 +27,7 @@ func begin(cab):
 	start = cab.metres
 	span = maxf(1.,cab.target-start-14.)
 	bands = [[Vector2(.27,.41),Vector2(.69,.84)],[Vector2(.35,.8)],[Vector2(.16,.33),Vector2(.43,.60),Vector2(.7,.87)]][workshop]
+	if trade: bands = [Vector2(.35,.68)]
 	if market:
 		bands = bands.duplicate()
 		for i in bands.size():
@@ -79,7 +82,8 @@ func prompt(cab) -> String:
 
 func display(cab,aim: float):
 	visible = active()
-	cab.offset_top = -208 if active() else -159
+	cab.offset_top = -234 if active() else -159
+	cab.offset_bottom = -18
 	if call_button: call_button.visible = active()
 	if active():
 		cab.label.text = ("Brake test    /    " if market else TITLES[workshop]+"    /    ")+prompt(cab)
@@ -91,6 +95,7 @@ func award(cab) -> String:
 	if missed or active(): return ""
 	var s = cab.game.service
 	var c = s.council
+	if trade: return cab.trade.award(s)
 	if market:
 		var m = c.markets
 		if m.brakes&(1<<route): return ""
@@ -106,7 +111,8 @@ func award(cab) -> String:
 
 func _draw():
 	var width := size.x-24.
-	draw_string(get_theme_default_font(),Vector2(12,16),RULES[workshop]+"    Then brake on gold at the first stop.",HORIZONTAL_ALIGNMENT_CENTER,width,16,Color("fff1ce"))
+	var text: String = preload("res://home_contract.gd").TASK[workshop]+"    •    Brake on gold to win the contract" if trade else RULES[workshop]+"    Then brake on gold at the first stop."
+	draw_string(get_theme_default_font(),Vector2(12,16),text,HORIZONTAL_ALIGNMENT_CENTER,width,16,Color("fff1ce"))
 	draw_rect(Rect2(12,34,width,4),Color("50776f"))
 	for i in bands.size():
 		var zone: Vector2 = bands[i]

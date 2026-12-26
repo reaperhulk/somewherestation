@@ -18,6 +18,7 @@ var spring_seats := []
 var relay_panel
 var trial
 var pilot
+var trade
 var pilot_line := -1
 var brake_test := -1
 var warrant := -1
@@ -265,6 +266,7 @@ func choose(index: int):
 func launch():
 	# Snapshot the instruction before the switch commits the train.
 	var council = game.service.council
+	var early: bool = preload("res://early_services.gd").active(game.service) and not council.contract
 	var fittings: int = council.outings.tickets.earned
 	var post = council.mail
 	if post.job>=0 and post.pending>=3 and (post.state&3)==post.clerk:
@@ -325,6 +327,8 @@ func launch():
 	yard_crew = winter_pair and council.yard.crew(council,planned)
 	winter_crew = winter_pair and council.winter_crew(planned)
 	var actual: int = council.LINES.find(game.service.register.entries[0].train)
+	if early and selected==2 and not automatic and actual==preload("res://early_services.gd").SPECIAL[council.home]:
+		trade = preload("res://home_contract.gd").new()
 	if clerk_trip and actual!=clerk_trip[3]: clerk_trip.clear()
 	if actual in range(3,6) and fittings&(1<<(actual-3)):
 		return_brakes = true
@@ -561,6 +565,11 @@ func _notification(what):
 		crane.hold(false)
 
 func handle(event):
+	if trade and trade.paused:
+		if event is InputEventKey and event.pressed and not event.echo:
+			if event.keycode in [KEY_1,KEY_2]: trade.choose(self,event.keycode-KEY_1)
+			elif event.keycode==KEY_ESCAPE: trade.choose(self,-1)
+		return
 	if spring_view:
 		if event is InputEventKey and event.pressed and not event.echo: spring_view.key(event.keycode)
 		return
@@ -814,7 +823,7 @@ func advance(delta: float) -> float:
 		cast_seeds.advance(delta)
 		return clock_at(metres)
 	if seed_button.visible and metres>=Cast.END: seed_button.hide()
-	if booking.paused: return line.arrival/line.duration
+	if booking.paused or (trade and trade.paused): return line.arrival/line.duration
 	if waiting>0.:
 		waiting = maxf(0.,waiting-delta)
 		if waiting==0.:
@@ -822,7 +831,8 @@ func advance(delta: float) -> float:
 			for i in 3: buttons.get_child(i).disabled = false
 			destination = second_town
 			target = line.second_stop
-			if express: express.begin(self)
+			if trade and trade.accepted: trade.begin(self)
+			elif express: express.begin(self)
 			elif booking.kind<0: begin_delivery()
 			booking.sample_leg(self)
 			set_lever(Lever.POWER)
@@ -971,10 +981,12 @@ func advance(delta: float) -> float:
 		if selected==2 and not second_leg:
 			if express and not precise: express.failure = "First stop missed"
 			unload(result)
-			if precise and booking.index>=0: booking.pause(self)
+			if precise and trade: trade.pause(self)
+			elif precise and booking.index>=0: booking.pause(self)
 			return end
 		finish()
 		game.stop_report = "Smooth stop    +$%d"%tip if second_leg and bonus else result
+		if trade and trade.accepted: game.stop_report = bonus if bonus else "Trade missed    •    Try the starred train again"
 		if express: game.stop_report = bonus if bonus else express.retry()
 		if second_leg and booking.kind>=0 and not bonus: game.stop_report = "Extra booking waiting    •    Retry on this line"
 		if precise and winter_pair and (winter_first or winter_crew): game.stop_report = shunt_result()
@@ -1151,6 +1163,7 @@ func instruments():
 		if aim>3.: label.text = "Post missed    /    Brake for the fare" if trial.missed else "Test passed    /    Brake on gold to fit "+game.service.council.iron.PARTS[part]
 	if destination=="Red Bluff": survey_signal(aim)
 	else: scale_line.signal_kind = -1
+	if trade and not second_leg and not dairy and not crane and aim>4.: label.text = "Brake on gold at "+destination+" for a supply contract"
 	if booking.index>=0: booking.prompt(self,aim)
 	if pilot: pilot.display(self,aim)
 	scale_line.show_stop(left,stop)

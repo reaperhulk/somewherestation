@@ -40,6 +40,22 @@ Before you commit, **T** switches between today and the timetable after the nigh
 
 Before installing the station lamps, open **Home trains** to plan your first works. Keys **1–6** book and drive a train. Each ticket shows which supplies you’ll bring home, any new lamps and the number of project stamps you can earn. Hover to see the passengers and freight. Routes open with the store at Red Bluff, the schoolhouse at Cottonwood and the bandstand at Silver Bend.
 
+#### Your first supply contract
+
+Before installing the lamps, drive the [starred train](docs/trade-board-0.jpg) and brake on gold at its first stop. The train waits while you [choose a trade](docs/trade-choice-1.jpg). **1** puts two of your home town’s supplies straight into stores. **2** gives up those two for a chance at four supplies from the town this train skips. Finish the task in blue and brake on gold at the second stop. **Esc** declines the offer. A missed trade leaves your ordinary cargo and fare intact. You can try again before installing the lamps.
+
+| Home and train | Second leg | Win now | Every later run until the ninth work |
+|---|---|---|---|
+| Red Bluff · Valley Limited | [Coast](docs/trade-drive-0.jpg) with **→** before the dot reaches blue and hold through the band | 4 hands | 1 hand |
+| Cottonwood · Orchard Flyer | [Hold 3–5½ yd/s](docs/trade-drive-1.jpg) in blue. Use **→** near 5 and **↑** to regain speed | 4 iron | 1 iron |
+| Silver Bend · Canyon Mail | [Whistle](docs/trade-drive-2.jpg) with **X** while the dot is blue | 4 food | 1 food |
+
+A [check on the route](docs/trade-earned-2.jpg) marks the contract. Later runs earn the extra supply even if the crew drives. The planner includes a contract once you win it. For example, Silver Bend’s Canyon Mail can bring back all three supplies on every trip while the troupe still earns its separate touring bonus.
+
+Run `godot --headless -s tests/home_contract.gd -- --integration` for the three driving challenges, taking the guaranteed supplies, declining, misses and save checks. The suite compares all six lines before and after each build on 192 railway histories, including the end of the contract at work nine.
+
+#### Opening combinations
+
 | Home | Try this before installing the lamps |
 |---|---|
 | [Red Bluff](docs/early-trains-0.jpg) | Take the Valley Limited with no steel aboard. Follow it with Canyon Mail to bring home four iron and four hands on the second trip. |
