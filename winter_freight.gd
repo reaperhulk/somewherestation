@@ -810,6 +810,7 @@ func page(ui):
 			ui.button(ui.sheet,c.NAMES[town]+"    /    "+TARGETS[town]+extra,accept.bind(ui,town),ui.RED if town==next else ui.GREEN)
 	var links := HBoxContainer.new()
 	ui.sheet.add_child(links)
+	if swing_line>=0: ui.button(links,"G    Porch swing"+("    ★" if swing_ready else ""),porch.bind(ui),ui.RED)
 	if breakfast.seed_train>=0: ui.button(links,"G    "+breakfast.garden_label(c),breakfast.garden.bind(ui),ui.RED)
 	if c.plans.partner>=0 and not supplied:
 		ui.button(links,"W    Delivery order",ui.open.bind("clock_study"),ui.GREEN)
@@ -850,3 +851,20 @@ func staged(c,manifest: Array) -> Array:
 	var key: int = c.KEYS[plan.front()]
 	if manifest!=[-1,-1] and manifest!=[key/3,key%3]: return []
 	return loads()
+
+var swing_line := -1
+var swing_ready := false
+
+func restore_swing(c,data):
+	if not data is Array or data.size()!=2 or not data[0] is int or not data[1] is bool: return
+	if data[0] not in [3,4] or not supplied or supplied.front()!=0: return
+	if not c.outings.relief_links(c,0)&(1<<(data[0]-2)): return
+	swing_line = data[0]
+	swing_ready = data[1]
+
+func porch(ui):
+	if swing_line<0 or job>=0 or ui.game.moving: return
+	ui.close()
+	ui.game.leave_porch()
+	ui.game.reset_view()
+	preload("res://swing_dock.gd").new().build(ui)

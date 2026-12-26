@@ -47,6 +47,7 @@ var speed := 0.
 var metres := 0.
 var target := 0.
 var return_brakes := false
+var swing_brakes := false
 var resistance := 2.
 var lever := Lever.POWER
 var junction := false
@@ -426,6 +427,7 @@ func launch():
 	yard_crew = winter_pair and council.yard.crew(council,planned)
 	winter_crew = winter_pair and council.winter_crew(planned)
 	var actual: int = council.LINES.find(game.service.register.entries[0].train)
+	swing_brakes = not automatic and selected==2 and winter.swing_ready and actual==winter.swing_line
 	if early: supply_town = council.Contract.unit(council.home)
 	if supply_town>=0 and selected==2 and not automatic and actual==council.Contract.line_for(supply_town):
 		trade = council.Contract.new()
@@ -1094,6 +1096,11 @@ func advance(delta: float) -> float:
 		if aim_distance()-metres-speed*speed/(2.*resistance)<=.24:
 			assist = false
 			set_lever(Lever.BRAKE)
+	if swing_brakes and not flags.calls and lever==Lever.COAST and speed>0.:
+		# Use the actual load and stopping distance on each leg. Power
+		# cancels the request and the ordinary brake always takes priority.
+		delta = minf(delta,.05)
+		if target-metres-speed*speed/(2.*resistance)<=.24: set_lever(Lever.BRAKE)
 	if crane:
 		delta = crane.approach(self,delta)
 	# Give the player time to line up the brake without a reflex test.
@@ -1331,6 +1338,12 @@ func lesson():
 		label.text = guest+" heard you    /    Crew stopping at Stage road"
 		report.text = goods.capitalize()+" left at the wagon"
 
+# Coasting is still available for cargo trials before we have enough
+# speed to reach the platform. Reserve the gold cue for a safe glide.
+func can_glide() -> bool:
+	var left := target-metres
+	return swing_brakes and not flags.calls and speed>0. and left>speed*speed/(2.*resistance) and left+.5<speed*speed/(2.*DRAG)
+
 func instruments():
 	if shuttle_strip: shuttle_strip.update_position()
 	if pennants and flags.calls:
@@ -1343,6 +1356,13 @@ func instruments():
 	if speed==0. and lever!=Lever.POWER: label.text = "Stopped short    /    Power to roll closer"
 	elif absf(aim)<=TOLERANCE: label.text = "On target    /    Hold the brake" if lever==Lever.BRAKE else "On target    /    Brake now"
 	elif aim<0.: label.text = "Running long    /    Brake now"
+	if swing_brakes:
+		var glide := can_glide()
+		var coast: Button = buttons.get_child(1)
+		var caption := "→    Coast to gold" if glide and lever!=Lever.BRAKE else "→    Coast"
+		if coast.text!=caption: coast.text = caption
+		if lever==Lever.COAST and aim>TOLERANCE:
+			label.text = destination+("    /    Red Bluff crew will brake on gold    •    ↑ to cancel" if glide else "    /    ↑ Power until Coast to gold appears")
 	if relay_panel and aim>4.: label.text = destination+"    /    Message sent    •    Brake on gold to gild the lamp"
 	if game.water_wagon and aim>4. and (speed>0. or lever==Lever.POWER):
 		var amount: int = game.water_wagon.count

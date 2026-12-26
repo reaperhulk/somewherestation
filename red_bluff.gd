@@ -355,6 +355,7 @@ func set_press():
 var shelter := {}
 var deck_end := {}
 var station_sign: Label3D
+var swing
 var porch_light := OmniLight3D.new()
 var open := false
 
@@ -362,6 +363,7 @@ func cutaway(value: bool):
 	if value==open: return
 	open = value
 	station_sign.visible = not value
+	if swing: swing.visible = not value
 	if paper_boxes: paper_boxes.visible = not value
 	if shops: shops.visible = not value
 	if home: home.visible = not value

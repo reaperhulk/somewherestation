@@ -950,6 +950,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if council.winter.job>=0 or council.winter.supplied:
 			data.set_value("station","winter_freight",council.winter.pack())
 			var meal = council.winter.breakfast
+			if council.winter.swing_line>=0: data.set_value("station","porch_swing",[council.winter.swing_line,council.winter.swing_ready])
 			if meal.seed_train>=0: data.set_value("station","apple_fence",[meal.seed_train,meal.plot,meal.watered])
 			if meal.packed>=0 or meal.gifts: data.set_value("station","school_breakfast",[meal.gifts,meal.packed])
 			var tin: Array = council.winter.tin.pack()
@@ -1411,6 +1412,7 @@ func try_restore(path: String) -> int:
 	var winter_data = data.get_value("station","winter_freight",[])
 	council.winter.restore_crews(council,winter_data)
 	council.winter.breakfast.restore(council.winter,data.get_value("station","school_breakfast",[]))
+	council.winter.restore_swing(council,data.get_value("station","porch_swing",[]))
 	council.winter.breakfast.restore_tree(council,data.get_value("station","apple_fence",[]))
 	council.winter.restore_roster(data.get_value("station","builder_roster",[]))
 	council.clocks.restore(council,data.get_value("station","town_clocks",[]))

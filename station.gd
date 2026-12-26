@@ -2130,6 +2130,14 @@ func refresh():
 	if landing and landing.boat and not (desk.switch_panel and desk.switch_panel.puzzle):
 		service.ferry.market.display(landing.boat,service.day)
 	if bluff and not moving:
+		if service.council.winter.swing_line>=0 and not bluff.swing:
+			bluff.swing = preload("res://porch_swing.gd").new()
+			bluff.add_child(bluff.swing)
+			bluff.swing.build()
+			bluff.swing.visible = not bluff.open
+		elif service.council.winter.swing_line<0 and bluff.swing:
+			bluff.swing.free()
+			bluff.swing = null
 		if service.stamps[0]>=3: bluff.set_press()
 		bluff.settle_home(service,evening)
 		bluff.populate(service.bluff_street,evening,service.mailbag.orders.mask(),service.parcels)
@@ -2304,6 +2312,9 @@ func night_train(ride := -1, ticket := -1):
 	special.begin(self,lines,ride,ticket)
 
 func _unhandled_input(event):
+	if swing_dock:
+		if not (event is InputEventKey and (event.meta_pressed or event.ctrl_pressed or event.alt_pressed)): swing_dock.handle(event)
+		return
 	if apple_dock:
 		if not (event is InputEventKey and (event.meta_pressed or event.ctrl_pressed or event.alt_pressed)): apple_dock.handle(event)
 		return
@@ -2324,7 +2335,8 @@ func _unhandled_input(event):
 			return
 	if event is InputEventKey and event.pressed and not event.echo and not event.alt_pressed:
 		if desk.page=="winter" and event.keycode==KEY_G and not event.shift_pressed:
-			service.council.winter.breakfast.garden(desk)
+			if service.council.winter.swing_line>=0: service.council.winter.porch(desk)
+			else: service.council.winter.breakfast.garden(desk)
 			return
 		if pantry_dock and not event.shift_pressed:
 			if event.keycode==KEY_G and pantry_dock.garden and pantry_dock.garden.visible:
@@ -4791,6 +4803,7 @@ func street_view():
 
 var reunion_box
 var pantry_dock
+var swing_dock
 var apple_dock
 var apple
 
@@ -4815,6 +4828,9 @@ func leave_pantry():
 		pantry_dock = null
 
 func put_away_box():
+	if swing_dock:
+		swing_dock.dismiss()
+		swing_dock = null
 	leave_pantry()
 	if not reunion_box: return
 	reunion_box.free()
@@ -5398,6 +5414,7 @@ func update_view():
 		var blocked := DEPOT_OBSTRUCTION.intersects_segment(focus,camera.position)!=null
 		if blocked!=scenery.cut_open: scenery.cutaway(blocked)
 	camera.look_at(aim)
+	if swing_dock and not camera.global_transform.is_equal_approx(swing_dock.frame): put_away_box()
 	if apple_dock and not camera.global_transform.is_equal_approx(apple_dock.frame): leave_pantry()
 	if pantry_dock and not camera.global_transform.is_equal_approx(pantry_dock.frame): leave_pantry()
 	if reunion_box and not camera.global_transform.is_equal_approx(reunion_box.frame): put_away_box()
@@ -5477,6 +5494,7 @@ func advance_light(delta: float):
 		lighting()
 
 func _process(delta):
+	if swing_dock: swing_dock.advance(delta)
 	if rosa:
 		rosa.advance(delta)
 		return
