@@ -909,6 +909,18 @@ A heavy wagon takes longer to accelerate and brake. The stopping diamond account
 
 Your first town keeps a [metered local](docs/summer-valve.jpg). Select that town or the depot and press **M** to carry just one barrel between them when a normal transfer would move more. The first town earns $5 extra per paid freight booking and each later town earns $2. Meet the shortest train count for another $2 per freight booking at that town. [Read the replies](docs/summer-finish.jpg) and replay any completed job under its original rules. The first job uses no metering on replay. Longer runs keep your best score.
 
+#### Volunteer brigade
+
+After the three summer deliveries, open **Council → 3 · Summer water trains → [F · Volunteer brigade](docs/brigade-unlock.jpg)**. Choose a [practice call](docs/brigade-orders.jpg) with **1–3**. These drills are optional. Autumn mail opens as soon as the original three water jobs are done.
+
+The first town you supplied in winter keeps the hose wagon. Every ordinary transfer must start or end there. The summer meter and founding pump still work on their own lines, even when neither end has the hose wagon. That makes it worth thinking about where you put each piece of equipment.
+
+On [this railway](docs/brigade-links.jpg), Silver Bend took the first winter shipment. A full load from the depot has to go to Silver Bend. Cottonwood got the meter and both founding works, so you can also send [one barrel there](docs/brigade-wagon.jpg) with **M** or two with **B**. Press **H** for a [preview of a shortest move](docs/brigade-hint.jpg). The three crews need six, seven and eight trains respectively for gold.
+
+Each completed drill adds $2 per paid freight booking in that town. Gold raises that to $3. The [crew replies and best times](docs/brigade-finish.jpg) stay on the board. A slower replay keeps your best result. Your summer records and original replays remain separate.
+
+Run `godot --headless -s tests/fire_drills.gd -- --integration` to check 513 layouts. Reverse searches from each target covered all 227,817 reachable positions across the layouts. All 171 combinations of tank capacities, founding works and meter produced three different sets of targets when the brigade moved.
+
 ### Spring excursions
 
 After the closing tour, open **Council → [Spring excursions](docs/spring-choose.jpg)**. Choose a canyon picnic, apple blossom day or riverside dance. Your first host keeps an extra coach on local trains for all three outings, including replays. Pick a town with fewer than three works to give it the same capacity as your busiest stations.

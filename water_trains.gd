@@ -1,15 +1,21 @@
 extends RefCounted
 
-const JOBS := ["The quenching trough","A nursery in the dust","The riverside baths"]
+const JOBS := ["The quenching trough","A nursery in the dust","The riverside baths","Sparks at the forge","The orchard watch","A lantern drill"]
 const REQUESTS := [
 	"Marta needs cold water to harden the points before the afternoon mail.",
 	"Inés has one more week to keep the new saplings alive before the rains.",
-	"Mr. Bell promised a cool bath to every hand coming off the track."
+	"Mr. Bell promised a cool bath to every hand coming off the track.",
+	"Marta wants the night shift to practice dousing sparks before they reach the shavings.",
+	"Inés has stationed a bucket crew at each end of the dry orchard.",
+	"Mr. Bell is rehearsing a lantern spill. The curtain is an old flour sack."
 ]
 const LETTERS := [
 	"The last switch clicked into place just as the mail came around the bend.",
 	"Inés tied a blue thread around each tree that lived. The whole row is blue.",
-	"The players carried their tubs outside and watched the lightning over the mesa."
+	"The players carried their tubs outside and watched the lightning over the mesa.",
+	"Marta chalked the crew’s time above the anvil. The apprentice shaved another minute off it.",
+	"Inés passed peaches down the empty bucket line. Every hand got one.",
+	"The curtain survived. Mr. Bell took a bow in soaking wet boots."
 ]
 const BASE := [4,5,7]
 const START := [0,0,0,13]
@@ -30,6 +36,13 @@ var hint := -1
 var original_jobs := 0
 var pump := []
 var measure := 0
+var brigade := -1
+var drills := [0,0,0]
+var medals := [false,false,false]
+
+func drill_fee(town: int) -> int:
+	if town not in range(3) or not drills[town]: return 0
+	return 3 if medals[town] else 2
 
 static func promise(sites: Array) -> String:
 	if sites[0]==sites[1]: return "Guild pump    /    2 barrels between "+NAMES[sites[0]]+" and Depot"
@@ -47,20 +60,24 @@ func fee(town: int) -> int:
 	return (5 if town==served.front() else 2)+(2 if gold[town] else 0)
 
 func pack() -> Array:
-	return [served,job,tanks,runs,records,original_jobs]
+	var data := [served,job,tanks,runs,records,original_jobs]
+	if drills.max() or job>=3: data.append(drills)
+	return data
 
 # Encode the two hose ends as a pair of base-four digits. A metered
 # local uses a separate code even when its destination is almost full.
 func step(at: Array,move: int) -> Array:
 	var a := (move%16)/4
 	var b := move%4
+	var bypass := brigade>=0 and brigade not in [a,b]
+	if bypass and move<16: return []
 	var n := mini(at[a],limits[b]-at[b])
 	if a==b or n<=0: return []
 	if move>=48:
-		if move!=pump_move(a) or n<=measure: return []
+		if move!=pump_move(a) or n<measure or (n==measure and not bypass): return []
 		n = measure
 	elif move>=16:
-		if not prior or not ((a==3 and b==prior[0]) or (b==3 and a==prior[0])) or n==1: return []
+		if not prior or not ((a==3 and b==prior[0]) or (b==3 and a==prior[0])) or (n==1 and not bypass): return []
 		n = 1
 	var result := at.duplicate()
 	result[a] -= n
@@ -95,6 +112,15 @@ func search(start: Array,stop := []) -> Dictionary:
 	return paths
 
 func prepare(c,town: int) -> Dictionary:
+	brigade = -1
+	if town>=3:
+		brigade = c.winter.supplied.front()
+		prior = served.duplicate()
+		set_limits(c)
+		fit_pump(c)
+		var drill_paths := search(START)
+		assign_drill(town,drill_paths)
+		return drill_paths
 	# Replay the original request, including the equipment available then.
 	prior = served.slice(0,served.find(town)) if town in served else served.duplicate()
 	set_limits(c)
@@ -102,12 +128,36 @@ func prepare(c,town: int) -> Dictionary:
 	var ordinary := {}
 	if prior and not (original_jobs&(1<<town)):
 		ordinary = search(START)
-		var guild: bool = c.built[0]==c.built[1]
-		pump = [c.built[0],3 if guild else c.built[1]]
-		measure = 2 if guild else 1
+		fit_pump(c)
 	var paths := search(START)
 	assign(c,town,paths,ordinary)
 	return paths
+
+func fit_pump(c):
+	var guild: bool = c.built[0]==c.built[1]
+	pump = [c.built[0],3 if guild else c.built[1]]
+	measure = 2 if guild else 1
+
+# Every crew needs a reserve in all three towns. Put the largest share
+# at the drill site so the three orders can never have the same answer.
+func assign_drill(index: int,paths: Dictionary):
+	job = index
+	tanks = START.duplicate()
+	runs = 0
+	source = -1
+	pending = -1
+	hint = -1
+	var site := index-3
+	var best := [999]
+	for at in paths:
+		if at[site]<=at[(site+1)%3] or at[site]<=at[(site+2)%3] or not at[(site+1)%3] or not at[(site+2)%3]: continue
+		var distance: int = paths[at][0]
+		var score := [absi(distance-(6+site)),-at[site],at[3]]
+		if score<best:
+			best = score
+			target = distance
+			goal = at.duplicate()
+	assert(best!=[999])
 
 func set_limits(c):
 	limits = BASE.duplicate()
@@ -142,15 +192,15 @@ func assign(c,town: int,paths: Dictionary,ordinary := {}):
 	hint = -1
 
 func restore(c,data):
-	if not data is Array or data.size() not in [5,6] or c.built.size()!=9 or c.winter.supplied.size()!=3 or not c.outings.count(): return
-	if data.size()==6 and (not data[5] is int or data[5] not in range(8)): return
+	if not data is Array or data.size() not in [5,6,7] or c.built.size()!=9 or c.winter.supplied.size()!=3 or not c.outings.count(): return
+	if data.size()>=6 and (not data[5] is int or data[5] not in range(8)): return
 	if not data[0] is Array or data[0].size()>3: return
 	for town in data[0]:
 		if not town is int or town not in range(3) or data[0].count(town)!=1: return
 	if not data[4] is Array or data[4].size()!=3: return
 	var check = get_script().new()
 	# Keep the original tank puzzle for completed and active pre-pump jobs.
-	if data.size()==6: check.original_jobs = data[5]
+	if data.size()>=6: check.original_jobs = data[5]
 	else:
 		for town in data[0]: check.original_jobs |= 1<<town
 		if data[1] is int and data[1] in range(3): check.original_jobs |= 1<<data[1]
@@ -166,7 +216,17 @@ func restore(c,data):
 	served = data[0].duplicate()
 	records = data[4].duplicate()
 	gold = check.gold.duplicate()
-	if not data[1] is int or data[1] not in range(3): return
+	if data.size()==7 and served.size()==3 and data[6] is Array and data[6].size()==3:
+		check.served = served.duplicate()
+		var drill_paths: Dictionary = check.prepare(c,3)
+		for i in 3:
+			var result = data[6][i]
+			if not result is int or result<=0: continue
+			check.assign_drill(i+3,drill_paths)
+			if result<check.target: continue
+			drills[i] = result
+			medals[i] = result==check.target
+	if not data[1] is int or data[1] not in range(6 if served.size()==3 and data.size()==7 else 3): return
 	if not data[2] is Array or data[2].size()!=4 or not data[3] is int or data[3]<0: return
 	for level in data[2]:
 		if not level is int or level not in range(14): return
@@ -193,7 +253,18 @@ func arrive(c,actual: int,notes: Array):
 	tanks = next
 	hint = -1
 	source = -1
-	if tanks==goal:
+	if tanks==goal and brigade>=0:
+		var site := job-3
+		if not drills[site] or runs<drills[site]: drills[site] = runs
+		medals[site] = drills[site]==target
+		c.report = JOBS[job]+"    •    +$%d freight"%drill_fee(site)+("    •    Gold" if runs==target else "")
+		notes.append(c.report+"    /    %d trains"%runs)
+		notes.append(LETTERS[job])
+		brigade = -1
+		job = -1
+		tanks = []
+		runs = 0
+	elif tanks==goal:
 		var first := not served
 		if job not in served: served.append(job)
 		if not records[job] or runs<records[job]: records[job] = runs
@@ -207,7 +278,7 @@ func arrive(c,actual: int,notes: Array):
 
 func start(ui,town: int):
 	var c = ui.s.council
-	if job>=0 or town not in range(3) or not available(c): return
+	if job>=0 or town not in range(6 if served.size()==3 else 3) or not available(c): return
 	prepare(c,town)
 	ui.game.store_progress()
 	ui.open("water_trains")
@@ -249,6 +320,20 @@ func key(ui,keycode: int):
 func barrels(n: int) -> String:
 	return "1 barrel" if n==1 else "%d barrels"%n
 
+func fire_page(ui):
+	var c = ui.s.council
+	if served.size()!=3 or job>=0: return
+	ui.heading("Volunteer brigade    /    %d of 3 drills"%(3-drills.count(0)))
+	ui.copy(NAMES[c.winter.supplied.front()]+" received the first winter freight and kept the hose wagon. Every full transfer must start or end there. The meter and pump can take other routes.")
+	ui.label(ui.sheet,"Meter at "+NAMES[served[0]]+"    •    "+promise(c.built),16,ui.GREEN,true)
+	ui.copy("Each drill earns $2 extra per freight booking in its town, or $3 for gold. Repeat any drill to improve your time.")
+	for i in 3:
+		ui.copy(LETTERS[i+3] if drills[i] else REQUESTS[i+3])
+		var title: String = "%d    "%(i+1)+NAMES[i]+"    /    "+JOBS[i+3]
+		if drills[i]: title += "    •    Best %d    •    +$%d"%[drills[i],drill_fee(i)]+("    •    Gold" if medals[i] else "")
+		ui.button(ui.sheet,title,start.bind(ui,i+3),ui.INK if drills[i] else ui.GREEN)
+	ui.button(ui.sheet,"Esc    Back to summer water",ui.open.bind("water_trains"),ui.INK)
+
 func page(ui):
 	var c = ui.s.council
 	ui.sheet.add_theme_constant_override("separation",5)
@@ -264,12 +349,14 @@ func page(ui):
 				title = NAMES[i]+"    /    Replay    •    Best %d    •    +$%d"%[records[i],fee(i)]+("    •    Gold" if gold[i] else "")
 			var b: Button = ui.button(ui.sheet,title,start.bind(ui,i),ui.INK if i in served else ui.GREEN)
 			b.custom_minimum_size.x = 607
+		if served.size()==3: ui.button(ui.sheet,"F    Volunteer brigade    /    %d of 3 drills    •    Base in "%(3-drills.count(0))+NAMES[c.winter.supplied.front()],ui.open.bind("fire_drills"),ui.RED)
 		if not served: ui.button(ui.sheet,"A    Compare autumn mail routes",ui.open.bind("meter_forecast"),ui.RED)
 		ui.button(ui.sheet,"Back to council",ui.open.bind("council"),ui.INK)
 		return
 	ui.heading(JOBS[job]+"    /    "+("1 train" if runs==1 else "%d trains"%runs))
 	ui.copy(REQUESTS[job]+(" Replay uses the original tanks before the valve opened." if job in served and not prior else ""))
-	ui.copy("Match all four gold marks. Pick a source, then a destination to drive. Water flows until the source is empty or the destination is full.")
+	if brigade>=0: ui.copy("Match the gold marks. Full transfers must touch "+NAMES[brigade]+". M meters one barrel on the "+NAMES[served[0]]+" local. B uses the pump.")
+	else: ui.copy("Match all four gold marks. Pick a source, then a destination to drive. Water flows until the source is empty or the destination is full.")
 	if prior and not pump: ui.label(ui.sheet,"Original request    •    Before the pump opened",16,ui.GREEN,true)
 	if pump: ui.label(ui.sheet,promise(c.built),16,ui.GREEN,true)
 	var gauges := preload("res://tank_gauges.gd").new()
@@ -287,7 +374,7 @@ func page(ui):
 			else:
 				var after := step(tanks,move)
 				blocked = not after
-				title = "Full" if blocked else "Drive    •    "+barrels(after[i]-tanks[i])
+				title = "Via brigade" if blocked and brigade>=0 and brigade not in [source,i] else "Full" if blocked else "Drive    •    "+barrels(after[i]-tanks[i])
 		var b: Button = ui.button(row,"%d    %s\n%s"%[i+1,NAMES[i],title],key.bind(ui,KEY_1+i),ui.RED if source>=0 and move==hint else ui.GREEN)
 		b.custom_minimum_size.x = 174
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL

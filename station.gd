@@ -2476,8 +2476,15 @@ func _unhandled_input(event):
 		if desk.page=="acequia" and service.council.ditch.job>=0 and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_G,KEY_H,KEY_Z,KEY_M] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.ditch.key(desk,event.keycode)
 			return
-		if desk.page in ["water_trains","meter_forecast"] and not event.is_command_or_control_pressed() and not event.alt_pressed:
+		if desk.page in ["water_trains","meter_forecast","fire_drills"] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			var water = service.council.water
+			if desk.page=="fire_drills":
+				if event.keycode==KEY_ESCAPE: desk.open("water_trains")
+				elif event.keycode in range(KEY_1,KEY_4): water.start(desk,3+event.keycode-KEY_1)
+				return
+			if event.keycode==KEY_F and water.job<0 and water.served.size()==3:
+				desk.open("fire_drills")
+				return
 			if desk.page=="meter_forecast":
 				if event.keycode==KEY_ESCAPE: desk.open("water_trains")
 				elif event.keycode in range(KEY_1,KEY_4): water.start(desk,event.keycode-KEY_1)

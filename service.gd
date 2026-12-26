@@ -415,6 +415,9 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 		var extra := council.water.fee(freight)
 		tickets += extra
 		if extra and receipt!=null: receipt["Water trains"] = extra
+		extra = council.water.drill_fee(freight)
+		tickets += extra
+		if extra and receipt!=null: receipt["Volunteer brigade"] = extra
 	if district.pledge<0 and album.selected<0 and council.winter.supplied:
 		var fee := council.winter.fee(passenger,freight)
 		tickets += fee

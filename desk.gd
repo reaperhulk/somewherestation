@@ -1017,6 +1017,7 @@ func open(which: String):
 		"post_riders": s.council.mail.riders.page(self)
 		"mail_covers": preload("res://mail_covers.gd").page(self)
 		"autumn_mail": s.council.mail.page(self)
+		"fire_drills": s.council.water.fire_page(self)
 		"meter_forecast": s.council.water.meter_page(self)
 		"water_trains": s.council.water.page(self)
 		"supply_plan": chapter.board.planner.supply.page(self)

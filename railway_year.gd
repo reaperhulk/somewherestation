@@ -45,6 +45,7 @@ static func description(c,i: int) -> String:
 			return "First host keeps a double local"
 		2:
 			if c.water.job>=0: return "Resume "+c.water.JOBS[c.water.job]
+			if c.water.served.size()==3: return "Volunteer brigade    •    %d of 3 drills"%(3-c.water.drills.count(0))
 			if c.water.served: return "Meter at "+c.NAMES[c.water.served[0]]
 			return "First town gets the meter"
 		3:
