@@ -592,6 +592,8 @@ Open your first workplace in Council, select a destination and press **G** for a
 
 A [check mark beside the town](docs/pilot-earned.jpg) stays when you change routes. The bonus is included in the star totals until construction ends. You can still earn the separate final stop bonus on the same train.
 
+Choose **Works ledger → Crew badges** to see who qualified at your first workplace. Red Bluff sends an anvil, Cottonwood an apple and Silver Bend a theatre star. A home crew trained before construction gets its badge when you open the matching workshop. The enamel badges stay on the sign through every expansion, including the [completed exchange](docs/crew-pins.jpg).
+
 **Qualify both destinations** to run both crews from the next departure until the ninth work opens. Existing saves with both check marks get the same benefit. Select a town to give it priority. The other crew keeps working.
 
 * At the [Switch forge](docs/both-crews-0.jpg), Valley Limited brings extra food and Canyon Mail brings extra hands. The priority town sends one more. For example, with one forge and Silver Bend first in line, those trains carry three food and four hands respectively, plus their iron.

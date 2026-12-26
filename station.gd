@@ -1600,16 +1600,17 @@ func fit_works():
 		var delivery: int = c.winter.supplied.find(i)
 		var crew: int = c.builders[c.winter.roster[delivery]] if delivery>=0 else -2
 		var lender: int = c.plans.partner if i==c.plans.loan_from and count else -1
+		var seals: int = c.first.seals if count and i==c.built[0] else 0
 		var concert: int = c.winter.fiddle_line if i==2 else -1
 		if landmarks[i]:
-			if landmarks[i].concert_line==concert and landmarks[i].level==count and landmarks[i].winter_crew==crew and landmarks[i].bay_owner==lender:
+			if landmarks[i].seals==seals and landmarks[i].concert_line==concert and landmarks[i].level==count and landmarks[i].winter_crew==crew and landmarks[i].bay_owner==lender:
 				if i==1 and delivery>=0: landmarks[i].serve(c.winter.breakfast.gifts)
 				continue
 			landmarks[i].free()
 			landmarks[i] = null
 		if count or delivery>=0:
 			var work := CivicWorks.new()
-			work.build(i,count,crew,lender,concert)
+			work.build(i,count,crew,lender,concert,seals)
 			if i==1 and delivery>=0: work.serve(c.winter.breakfast.gifts)
 			add_child(work)
 			landmarks[i] = work
@@ -2012,7 +2013,7 @@ func refresh():
 	if not moving:
 		if service.council.plans.host>=0 and not exchange_clock: build_exchange_clock()
 		fit_apple()
-		if service.council.winter.supplied: fit_works()
+		if service.council.winter.supplied or service.council.first.seals: fit_works()
 		fit_cisterns()
 		fit_stage_stop()
 	if mesa_line: mesa_line.decorate(service.council.connections)

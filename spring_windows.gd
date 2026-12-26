@@ -352,19 +352,7 @@ func spring_ticket(x: float,city: int,rank: int):
 	part(p+Vector3(.091,.008,.012),Vector3(.015,.053,.009),BRASS)
 
 func badge(p: Vector3,city: int):
-	match city:
-		0: # Anvil
-			part(p+Vector3(0,.007,0),Vector3(.032,.007,.004),BRASS)
-			part(p,Vector3(.012,.013,.004),BRASS)
-			part(p-Vector3(0,.008,0),Vector3(.023,.005,.004),BRASS)
-		1: # Apple
-			for side in [-1,1]:
-				part(p+Vector3(side*.005,-.003,0),Vector3(.014,.017,.004),BRASS,Vector3.ZERO,2)
-			part(p+Vector3(.004,.009,0),Vector3(.012,.005,.004),BRASS,Vector3(0,0,.49))
-		2: # Theatre star
-			for i in 5:
-				var ray := i*TAU/5.
-				part(p+Vector3(0,.005,0).rotated(Vector3.BACK,ray),Vector3(.007,.015,.004),BRASS,Vector3(0,0,ray))
+	town_badge(p,city)
 
 func wave(delta: float):
 	if road:

@@ -150,6 +150,21 @@ func part(p: Vector3, size: Vector3, paint: String, angles := Vector3.ZERO, shap
 	var color := Color(paint) if shape==2 or shape==4 or shape==HEAD else linear_paint(paint)
 	groups[shape].append([transform_part,color,Color(finish_id,p.x,p.z,boards)])
 
+func town_badge(p: Vector3,city: int, magnification := 1.):
+	match city:
+		0: # Anvil
+			part(p+magnification*Vector3(0,.007,0),magnification*Vector3(.032,.007,.004),BRASS)
+			part(p,magnification*Vector3(.012,.013,.004),BRASS)
+			part(p-magnification*Vector3(0,.008,0),magnification*Vector3(.023,.005,.004),BRASS)
+		1: # Apple
+			for side in [-1,1]:
+				part(p+magnification*Vector3(side*.005,-.003,0),magnification*Vector3(.014,.017,.004),BRASS,Vector3.ZERO,2)
+			part(p+magnification*Vector3(.004,.009,0),magnification*Vector3(.012,.005,.004),BRASS,Vector3(0,0,.49))
+		2: # Theatre star
+			for i in 5:
+				var ray := i*TAU/5.
+				part(p+magnification*Vector3(0,.005,0).rotated(Vector3.BACK,ray),magnification*Vector3(.007,.015,.004),BRASS,Vector3(0,0,ray))
+
 func post(x, z, h, color, width = 0.1):
 	part(Vector3(x,h/2,z),Vector3(width,h,width),color)
 

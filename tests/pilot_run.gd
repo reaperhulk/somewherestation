@@ -48,6 +48,7 @@ func attempt(owner: int,other: int,win: bool):
 		game._process(1./30.)
 	home()
 	assert(f.seals==(seals|(1<<other) if win else seals))
+	assert(game.landmarks[owner].seals==f.seals)
 	assert(reload_game(s).council.first.seals==f.seals)
 	if owner==1: f.reserve = 3
 	if owner==2: f.last = 2
@@ -94,6 +95,7 @@ func run():
 		c.built = [owner]
 		c.first = c.first.get_script().new()
 		c.first.restore(c,[(owner+1)%3,0,-1])
+		game.fit_works()
 		assert(not c.first.seals)
 		if not render and not owner: check_points(c)
 		if not render: await attempt(owner,(owner+1)%3,false)
@@ -101,9 +103,28 @@ func run():
 		await attempt(owner,(owner+2)%3,true)
 		assert(c.first.seals==(7^(1<<owner)))
 		await both_crews(c,owner)
+		for rank in [1,6]:
+			c.built = [owner]
+			if rank==6: c.built = [owner,owner,c.home,owner,owner,c.home,owner,owner,c.home]
+			game.fit_works()
+			var site = game.landmarks[owner]
+			assert(site.level==rank and site.seals==c.first.seals)
+			assert(not game.landmarks[c.home] or not game.landmarks[c.home].seals)
+			game.fit_works()
+			assert(site==game.landmarks[owner])
+			ui.open("works_ledger")
+			press("Crew badges")
+			assert(game.visiting==owner and game.distance==3.65)
+			for pin in [1,2]:
+				var box: AABB = site.signs[pin]
+				var rim := box.get_center()+Vector3.RIGHT*.15*signf(box.get_center().x)
+				assert(site.hit_sign(game.camera,game.camera.unproject_position(site.to_global(rim))))
+			await capture("crew-pin-%d-%d"%[owner,rank])
 	DirAccess.remove_absolute(slot)
 	if render: await process_frame
 	game.free()
+	if render:
+		for frame in 40: await RenderingServer.frame_post_draw
 	await create_timer(.35).timeout
 	print("Pilot run tests passed")
 	quit()

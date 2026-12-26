@@ -287,7 +287,27 @@ func ledger(ui):
 		var detail: String = ["At the hearth","Grain towers","Ring theatre bell"][featured]
 		ui.button(visits,detail,close_up.bind(ui,featured),ui.RED)
 	if ui.game.mesa_line: ui.button(visits,"M    High Mesa",ui.game.mesa_line.open.bind(ui),ui.GREEN)
+	if c.first.seals:
+		var names := PackedStringArray()
+		for town in 3:
+			if c.first.qualified(town): names.append(c.NAMES[town])
+		var pins = ui.button(visits,"Crew badges",visit_badges.bind(ui),ui.GREEN)
+		pins.tooltip_text = " + ".join(names)+"    /    "+c.NAMES[c.built[0]]
 	ui.button(visits,"Back to the council",ui.open.bind("council"),ui.INK)
+
+func visit_badges(ui):
+	var game = ui.game
+	var c = ui.s.council
+	if not c.first.seals: return
+	var site = game.landmarks[c.built[0]]
+	if not site: return
+	visit(ui,c.built[0])
+	game.focus = site.to_global(site.signs[0].get_center())
+	game.visit_focus = game.focus
+	game.yaw = site.rotation.y+.11
+	game.pitch = .08
+	game.distance = 3.65
+	game.update_view()
 
 func visit_vane(ui):
 	var game = ui.game

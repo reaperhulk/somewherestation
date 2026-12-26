@@ -9,6 +9,8 @@ const SLATE := "354046"
 var chimes
 var concert_line := -1
 var level := 0
+var seals := 0
+var founder := -1
 # -2 before delivery, -1 for a local workshop, otherwise the signing town.
 var winter_crew := -2
 var tray
@@ -56,7 +58,9 @@ func hit_sign(camera: Camera3D,pixel: Vector2) -> bool:
 		if rect.intersects_ray(origin,ray)!=null: return true
 	return false
 
-func build(town: int, count: int, crew_town := -2, lender := -1, concert := -1):
+func build(town: int, count: int, crew_town := -2, lender := -1, concert := -1, earned := 0):
+	seals = earned
+	founder = town if earned else -1
 	bay_owner = lender
 	winter_crew = crew_town
 	level = count
@@ -89,11 +93,21 @@ func build(town: int, count: int, crew_town := -2, lender := -1, concert := -1):
 			batch.visibility_range_end = 22.
 
 func signboard(title: String, p: Vector3, width: float, paint: String):
+	var main := signs.is_empty()
 	signs.append(AABB(p-Vector3(width*.5,.194,.04),Vector3(width,.388,.1)))
 	part(p,Vector3(width,.33,.08),paint)
 	for side in [-1,1]:
 		part(p+Vector3(0,side*.164,0),Vector3(width+.05,.032,.105),BRASS)
-		part(p+Vector3(side*(width*.5-.091),0,.043),Vector3(.078,.078,.012),BRASS,Vector3(0,0,PI/4),5)
+		var endpoint := (founder+(1 if side<0 else 2))%3
+		if main and seals&(1<<endpoint):
+			var pin := p+Vector3(side*(width*.5-.028),0,.075)
+			signs.append(AABB(pin-Vector3(.206,.206,.035),Vector3(.412,.412,.108)))
+			var tilt := Vector3(0,0,PI/4)
+			part(pin,Vector3(.292,.292,.07),BRASS,tilt,5)
+			part(pin+Vector3.BACK*.039,Vector3(.254,.254,.021),TRIM[endpoint],tilt,5)
+			town_badge(pin+Vector3.BACK*.061,endpoint,6.)
+		else:
+			part(p+Vector3(side*(width*.5-.091),0,.043),Vector3(.078,.078,.012),BRASS,Vector3(0,0,PI/4),5)
 	var ink := Label3D.new()
 	ink.text = title
 	ink.position = p+Vector3.BACK*.043
