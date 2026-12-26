@@ -974,6 +974,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 			data.set_value("station","town_clocks",[bells.awards,bells.repeat,bells.active,bells.routes,bells.jewels])
 		if council.built.size()==9 and not council.tour.legacy:
 			data.set_value("station","closing_tour",council.tour.pack())
+			if council.tour.meetings_enabled: data.set_value("station","crew_meetings",true)
 			if council.tour.feeders and council.tour.feeders.max()>=0:
 				data.set_value("station","tour_feeders",council.tour.feeders)
 			if council.tour.reunions.earned: data.set_value("station","reunion_seats",council.tour.reunions.earned)
@@ -1420,6 +1421,8 @@ func try_restore(path: String) -> int:
 	council.yard.restore(council,data.get_value("station","transfer_yard",[]))
 	if council.built.size()==9:
 		council.tour.feeders = CabSchool.Feeder.valid_links(self,data.get_value("station","tour_feeders",[]))
+	if council.built.size()==9 and data.has_section_key("station","closing_tour"):
+		council.tour.meetings_enabled = data.get_value("station","crew_meetings",false)==true
 	council.tour.restore(council,data.get_value("station","closing_tour") if data.has_section_key("station","closing_tour") else null)
 	if council.built.size()==9 and not council.tour.legacy:
 		council.tour.recover_relays(data.get_value("station","relay_stops",0))

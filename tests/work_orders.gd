@@ -1,4 +1,4 @@
-extends "res://tests/council.gd"
+extends "res://tests/town_plans.gd"
 
 func run():
 	if "--integration" not in OS.get_cmdline_user_args():
@@ -119,6 +119,7 @@ func run():
 		c.first.seals = 0
 		legacy.restore_returns(c,[63,63,63])
 		assert(legacy.returns==[0,0,0])
+	await timetable(s)
 	DirAccess.remove_absolute(slot)
 
 	game.free()
@@ -184,12 +185,15 @@ func survey(s):
 	var jobs := {}
 	var shorter := [0,0,0]
 	var longer := [0,0,0]
+	var local_wins := [0,0]
+	var guest_wins := [0,0]
 	for home in 3:
 		for path in 64:
 			var owner := (home+1+(path&1))%3
 			for offset in [1,2]:
 				var partner: int = (owner+offset)%3
 				var trips := [0,0]
+				var schedules := [[],[]]
 				for guest in 2:
 					var c = s.council.get_script().new()
 					c.home = home
@@ -210,7 +214,74 @@ func survey(s):
 						var key := [town,c.built.count(town)/2]
 						if not jobs.has(key): jobs[key] = solve(town,key[1])
 						assert(c.invest(s,town,jobs[key]))
+					var t = c.tour
+					t.prepare(c)
+					assert(t.meetings.size()==1)
+					for kind in 2:
+						t.select_schedule(bool(kind))
+						schedules[kind].append(t.remaining([0,0]))
+				for kind in 2:
+					if schedules[kind][0]<schedules[kind][1]: local_wins[kind] += 1
+					if schedules[kind][1]<schedules[kind][0]: guest_wins[kind] += 1
 				if trips[1]<trips[0]: shorter[owner] += 1
 				if trips[1]>trips[0]: longer[owner] += 1
 	print("Guest loads across 384 openings, fewer trips ",shorter,", more ",longer)
+	print("Tour and charter, local wins ",local_wins,", guest wins ",guest_wins)
+	assert(local_wins==[0,18] and guest_wins==[6,0])
 	assert(shorter.min()>0 and longer.min()>0)
+
+func timetable(s):
+	var c = s.council
+	c.home = 0
+	c.built = [1,2,0,2,2,0,2,1]
+	c.first = c.first.get_script().new()
+	c.first.restore(c,[2,0,-1,4])
+	c.orders = c.orders.get_script().new()
+	c.orders.sent = [[],[0],[]]
+	var prediction: Array = c.orders.estimate(c,2,1,true)
+	assert(c.orders.sent[2].is_empty() and c.orders.returns[2]==0)
+	c.orders.sent[2].append(1)
+	c.orders.returns = [0,0,1]
+	c.tour = c.tour.get_script().new()
+	c.finale = 0
+	c.stock = c.price(0)
+	var forecast = preload("res://works_plan.gd").new().projected(c)
+	assert(c.invest(s,0,solve(0,1)))
+	var t = c.tour
+	t.prepare(c)
+	assert(prediction==c.peddler.estimate(c))
+	assert(t.meetings==forecast.tour.meetings and t.meeting(t.cursor))
+	assert(t.options(t.cursor)==[3,5])
+	assert(t.advance([0,0],3)==[1,1] and t.advance([0,0],5)==[0,1])
+	assert(not t.pilot(t.cursor))
+	game.build_shop(4)
+	game.refresh()
+	ui.open("council")
+	var panel = ui.sheet.get_node("TourBoard")
+	assert("Valley Limited" in panel._get_tooltip(panel.origin(9)+Vector2(15,15)))
+	case_key(KEY_H)
+	await capture("tour-loading")
+	case_key(KEY_2)
+	assert(panel.at==[0,1])
+	case_key(KEY_Z)
+	case_key(KEY_1)
+	assert(panel.at==[1,1] and panel.numbers[1][0]==1)
+	ui.close()
+	assert(s.save_game(slot,1)==OK)
+	var cfg := ConfigFile.new()
+	assert(cfg.load(slot)==OK)
+	cfg.erase_section_key("station","crew_meetings")
+	assert(cfg.save(slot)==OK)
+	var old := Service.new()
+	assert(old.try_restore(slot)==1)
+	var prior = old.council.tour
+	assert(not prior.meeting([0,0]) and prior.advance([0,0],3)==[1,0])
+	assert(not reload_game(old).council.tour.meetings_enabled)
+	assert(reload_game(s).council.tour.plan==[3])
+	dispatch(s,3)
+	assert(t.cursor==[1,1] and t.aboard.size()==2)
+	assert(reload_game(s).council.tour.cursor==[1,1])
+	while not c.finished(): dispatch(s,t.recommended())
+	t.restart(true)
+	while not c.finished(): dispatch(s,t.recommended())
+	assert(reload_game(s).council.tour.pack()==t.pack())

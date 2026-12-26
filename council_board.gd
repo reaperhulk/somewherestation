@@ -77,7 +77,7 @@ func timetable(ui,c):
 	if t.pilots:
 		var lines := []
 		for line in t.pilots: lines.append(c.NAMES[line])
-		ui.copy("FREE    /    "+ " and ".join(lines)+"    •    Crew pairs either local with the through train.")
+		ui.copy("FREE    /    "+ " and ".join(lines)+("    •    Pair either local. Hover rings for crew connections." if t.meetings else "    •    Crew pairs either local with the through train."))
 	if t.charter:
 		var order: String = c.NAMES[c.built[0]]+" ships newest first, then the other neighbour, then home."
 		if not t.guild(c): order = "Home sends crates. Alternate neighbours until one runs out, then finish at home."
@@ -569,7 +569,7 @@ func sync(ui):
 				if c.built.size()==9 and not c.tour.legacy:
 					var t = c.tour
 					var kind := "Shared train" if t.shared(t.cursor) else ("Coach" if line==t.next(t.cursor,0) else "Freight")
-					if t.transfer(t.cursor) and line==t.next(t.cursor,0): kind = "Circuit pact" if t.pact(t.cursor) else "Feeder" if t.feeder(t.cursor)>=0 else "Free relay" if t.pilot(t.cursor) else "Yard transfer"
+					if t.transfer(t.cursor) and line==t.next(t.cursor,0): kind = "Loading crew" if t.meeting(t.cursor) else "Circuit pact" if t.pact(t.cursor) else "Feeder" if t.feeder(t.cursor)>=0 else "Free relay" if t.pilot(t.cursor) else "Yard transfer"
 					var note: String = t.hint(line)
 					if t.plan: note = "Next in plan    •    %d left"%t.plan.size() if t.plan.front()==line else "Change course and clear plan"
 					captions.append("Drive "+c.NAMES[line]+"    /    "+kind+"\n"+t.cargo(line)+"\n"+note)

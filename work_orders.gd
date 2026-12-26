@@ -19,6 +19,10 @@ func crew_link(c,town: int,other: int) -> bool:
 	var founder: int = c.built[0]
 	return (town==founder and c.first.qualified(other)) or (other==founder and c.first.qualified(town))
 
+# A qualified crew can meet the other through service at its own stop.
+func meeting_line(c,town: int,other: int,guest: bool) -> int:
+	return corridor(c,other if guest else town,3-town-other)
+
 func restore_returns(c,data):
 	if not data is Array or data.size()!=3: return
 	for town in 3:
@@ -134,6 +138,22 @@ func offer(ui,town: int):
 	ui.chapter.board.order_town = town
 	ui.open("order_offer")
 
+func estimate(c,town: int,other: int,guest: bool) -> Array:
+	var v = preload("res://works_plan.gd").new().projected(c)
+	if guest: v.orders.returns[town] |= 1<<sent[town].size()
+	v.orders.sent[town].append(other)
+	var tour = v.tour.get_script().new()
+	tour.linked = v.tour.linked.duplicate()
+	tour.linked[town] += 1
+	tour.prepare(v)
+	var ordinary: int = tour.remaining([0,0])
+	tour.select_schedule(true)
+	return [ordinary,tour.remaining([0,0])]
+
+func forecast(c,town: int,other: int,guest: bool) -> String:
+	var route: String = c.tour.ABBR[meeting_line(c,town,other,guest)]
+	return "Meet "+route+"    •    Tour %d    •    Charter %d"%estimate(c,town,other,guest)
+
 func details(ui):
 	var c = ui.s.council
 	var town: int = ui.chapter.board.order_town
@@ -151,12 +171,13 @@ func details(ui):
 		if c.built.size()<9 and crew_link(c,town,other): guests.append(other)
 		var line := corridor(c,town,other)
 		var reward := terms(c,line,other,other)
+		if other in guests: reward += "\n"+forecast(c,town,other,false)
 		ui.button(ui.sheet,"Send to "+c.NAMES[other]+"    /    "+reward,ui.chapter.board.choose.bind(ui,town,other),ui.RED if c.goal()==other else ui.GREEN)
 	if guests:
 		ui.label(ui.sheet,"Crew badges    /    Change the return load",18,ui.GREEN,true)
-		ui.copy("Use their loading rules to earn "+c.GOODS[town]+" on later trips.")
+		ui.copy("Meet the named coach to share freight. Estimated trains with "+("your saved plan." if c.sites else "a balanced plan."))
 		for other in guests:
 			var line := corridor(c,town,other)
 			var title: String = "Invite "+c.NAMES[other]+"    /    "+terms(c,line,other,town)
-			ui.button(ui.sheet,title+"\n"+VISITING[other]+"    •    "+CUES[other],ui.chapter.board.choose.bind(ui,town,other,true),ui.INK)
+			ui.button(ui.sheet,title+"\n"+CUES[other]+"    •    "+forecast(c,town,other,true),ui.chapter.board.choose.bind(ui,town,other,true),ui.INK)
 	ui.button(ui.sheet,"Back to orders",ui.open.bind("work_orders"),ui.INK)

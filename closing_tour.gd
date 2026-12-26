@@ -61,6 +61,9 @@ var costs := {}
 var junction := []
 var tickets := 0
 var pilots := {}
+# Keep timetables printed before crew meetings replayable.
+var meetings_enabled := true
+var meetings := {}
 # The first workplace is common to every qualified line. Remember its
 # opposite endpoints even when a later record replaces the winning trip.
 var relay_stops := 0
@@ -135,7 +138,10 @@ func prepare(c):
 		var peer: int = partner if town==c.home else c.home
 		var line: int = town if rank%2==0 else c.MASK.find((1<<town)|(1<<peer))
 		if rank<linked[town]:
-			line = c.orders.corridor(c,town,c.orders.sent[town][rank])
+			var other: int = c.orders.sent[town][rank]
+			line = c.orders.corridor(c,town,other)
+			if meetings_enabled and c.orders.crew_link(c,town,other):
+				meetings[town*6+rank] = c.orders.meeting_line(c,town,other,bool(c.orders.returns[town]&(1<<rank)))
 		elif c.plans.host>=0 and line<3 and town in [c.plans.partner,c.plans.host]:
 			line = c.orders.corridor(c,c.plans.partner,c.plans.host)
 		var call := [line,town,rank]
@@ -249,8 +255,16 @@ func feeder_aboard() -> int:
 	var at := [cursor[0]-1,cursor[1]-1]
 	return -1 if pact(at) else feeder(at)
 
+func meeting_line(call: Array) -> int:
+	return meetings.get(call[1]*6+call[2],-1)
+
+func meeting(at: Array) -> bool:
+	if not meetings or at[0]>=9 or at[1]>=9: return false
+	var coach := next(at,0)
+	return coach>=3 and coach==meeting_line(queues[1][at[1]])
+
 func free_relay(at: Array) -> bool:
-	return pilot(at) or pact(at) or (has_feeder and feeder(at)>=0)
+	return meeting(at) or pilot(at) or pact(at) or (has_feeder and feeder(at)>=0)
 
 func transfer(at: Array) -> bool:
 	if free_relay(at): return true
@@ -309,6 +323,7 @@ func shared(at: Array) -> bool:
 
 func hint(line: int) -> String:
 	if cursor[0]==9 or cursor[1]==9: return "Last calls    •    "+("Freight" if cursor[0]==9 else "Coach")
+	if meeting(cursor): return "Loading crew    •    Take both" if line==next(cursor,0) else "Freight only    •    Hold coach"
 	if pact(cursor): return "Pact    •    Take both free" if line==next(cursor,0) else "Freight only    •    Hold coach"
 	var stop := feeder(cursor)
 	if stop>=0: return "Feeder at "+ABBR[stop]+"    •    Both" if line==next(cursor,0) else "Freight only    •    Hold coach"
@@ -317,6 +332,7 @@ func hint(line: int) -> String:
 	if shared(cursor): return "Together    •    One train serves both"
 	var then := advance(cursor,line)
 	if then[0]==9 or then[1]==9: return "Then finish the "+("freight runs" if then[0]==9 else "coach runs")
+	if meeting(then): return "Then meet the loading crew"
 	if pact(then): return "Then share with a circuit partner"
 	if feeder(then)>=0: return "Then collect at "+ABBR[feeder(then)]
 	if pilot(then): return "Then share with a qualified crew"

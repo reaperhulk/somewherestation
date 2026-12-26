@@ -1010,11 +1010,15 @@ A delivery gives two supplies from the partner immediately. With the local crew 
 
 #### Invite a loading crew
 
-A crew badge unlocks [**Invite** on work orders](docs/guest-loader.jpg) in either direction between your first workplace and the qualified town. Before the ninth opening, choose who loads each order. Both choices keep the same trade partner, immediate payment and closing tour route. The loading crew changes the driving task and the extra supply on every later connecting train during construction.
+A crew badge unlocks [**Invite** on work orders](docs/guest-loader.jpg) in either direction between your first workplace and the qualified town. Before the ninth opening, choose who loads each order. Both choices keep the same trade partner, immediate payment and booked route. The loading crew changes the driving task and the extra supply on every later connecting train during construction.
 
 For example, send forge tongs to Cottonwood. With **Send to Cottonwood**, pass Red Bluff’s steam test for two food now and one food on each Valley Limited. With **Invite Cottonwood**, make [an extra loading stop on the Red Bluff local](docs/guest-loading.jpg) instead. You still earn two food now, but every Valley Limited brings an extra iron. Later orders can split the loads between food and iron.
 
 Run `godot --headless -s tests/work_orders.gd -- --integration` for six guest combinations, failed pickups, saves and a construction comparison. With the fair open, the first suggested train and one qualified trade link, switching the first order to a guest crew saved trips in 70 of 384 cases, added trips in 88 and left 226 unchanged. These compare both partners across 192 building orders and hold the initial delivery fixed.
+
+The order also shows which other coach can collect the freight during the closing tour and charter. Red Bluff’s crew can pass those tongs to the Canyon Mail, while Cottonwood’s crew can meet the Orchard Flyer. **Tour** and **Charter** show the shortest estimated departures with that order, using your saved building plan or a balanced finish after your next project. Future orders and new connections can change the totals.
+
+Across the same 384 comparisons, guest crews shortened six closing tours and local crews shortened 18 charters. The other comparisons tied for that schedule. A different train can still change which passengers meet or which mail routes you open.
 
 ### The closing tour
 
@@ -1025,6 +1029,12 @@ After nine works, open **[Tour timetable](docs/closing-tour.jpg)**. The coach pi
 Choose **Drive** to run a train. At the depot, look for **Next in plan**. When both rows need the same train, [one departure carries both](docs/shared-run.jpg). Taking an alternative that advances the timetable clears the rest of the plan. Unrelated detours keep your place. Plans survive a restart. These guests and loads ride alongside your regular bookings.
 
 A shared departure with guests from one town and freight from another opens **two-way autumn mail** between their towns. Match the towns on the tickets, even if a yard transfer or a pilot puts them on a local. [Press L for a mail hint](docs/post-hint.jpg) to see which ticket keeps the shortest finish that opens another link, including any extra departures it costs. Press **L** again after each choice. **H** still favors the shortest tour. The [Mail ↔ list](docs/tour-post.jpg) includes planned links when marked with an asterisk. Only running the train makes the link permanent. Dedication and charter replays can add links without costing you an earlier fare record. On older saves, run new shared departures to earn links.
+
+#### Meet a loading crew
+
+On [the timetable](docs/tour-loading.jpg), hover over a ring on a freight ticket to see its alternate coach. If that coach and the freight are both next, press **1** on **+ CREW** to carry both without spending a yard ticket. Press **2** on **+ SOLO** to send the freight alone and hold the coach. In the example the Valley Limited can take Silver Bend’s work gloves alongside Cottonwood’s packers and open mail between their towns.
+
+A link qualifies when its crew badge and trade order are both earned by the ninth opening, in either order. Previously printed timetables keep their original rules so saved departures, paused charters and records still replay.
 
 #### Reserve seats for spring
 
