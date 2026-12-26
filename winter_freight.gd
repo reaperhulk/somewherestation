@@ -574,11 +574,44 @@ func relief_targets(c) -> Array:
 const REWARDS := ["Snow fence","School pantry","Concert footlights"]
 const LOOK := [Vector3(.72,.51,1.33),Vector3(0,.83,.76),Vector3(0,.994,1.04)]
 
+func team_view(site,town: int) -> Vector3:
+	return site.to_global(site.team.FEET[town]+Vector3(.38,.63,0))
+
+func at_team(g) -> bool:
+	for town in supplied:
+		var site = g.landmarks[town]
+		if site and site.team and g.focus.is_equal_approx(team_view(site,town)): return true
+	return false
+
+func team_key(g,code: int) -> bool:
+	var town := viewing(g)
+	if town<0: return false
+	var site = g.landmarks[town]
+	if not site.team: return false
+	var team = site.team
+	var close: bool = g.focus.is_equal_approx(team_view(site,town))
+	if code==KEY_TAB:
+		if close: visit(g.desk,town)
+		else:
+			g.focus = team_view(site,town)
+			g.distance = 2.74
+			g.yaw = [-.5,PI+.27,.32][town]
+			g.pitch = .212
+			g.update_view()
+			g.desk.instruction.text = team.NAMES[town]+"    •    Space    Offer an apple    /    Tab    "+REWARDS[town]+"    /    Return    Freight"
+		return true
+	if not close: return false
+	if team.feed():
+		site.set_process(true)
+		g.desk_sound(preload("res://audio/atlas_bell.wav"),1.37)
+		g.desk.instruction.text = team.TALES[town][(team.bites-1)%2]+"    •    Space    Again    /    Tab    Back"
+	return true
+
 func viewing(g) -> int:
 	if not supplied or g.moving or g.follow or g.distance>7.5 or job>=0 or not g.service.council.finished(): return -1
 	for town in supplied:
 		var site = g.landmarks[town]
-		if site and g.focus.is_equal_approx(site.to_global(LOOK[town])): return town
+		if site and (g.focus.is_equal_approx(site.to_global(LOOK[town])) or (site.team and g.focus.is_equal_approx(team_view(site,town)))): return town
 	return -1
 
 func visit(ui,town: int):
@@ -596,6 +629,7 @@ func visit(ui,town: int):
 	if town==2: g.porch_music.begin(g,g.porch_music.BEND)
 	g.update_view()
 	ui.instruction.text = REWARDS[town]+"    •    Return    Winter freight"
+	if site.team: ui.instruction.text += "    /    Tab    Meet "+site.team.NAMES[town]
 
 func page(ui):
 	var c = ui.s.council
@@ -620,6 +654,7 @@ func page(ui):
 	for i in supplied:
 		var crew: int = c.builders[roster[supplied.find(i)]]
 		var signature: String = c.NAMES[crew]+" crew    •    Spring thank-you train" if crew>=0 else "Local workshop"
+		if i not in c.built: signature = "Meet "+preload("res://mule_team.gd").NAMES[i]+"    •    "+signature
 		ui.button(ui.sheet,"%d    Visit "%(7+i)+c.NAMES[i]+"    /    "+REWARDS[i]+"    •    "+signature,visit.bind(ui,i),ui.GREEN)
 		ui.copy("Our siding is clear. Press R then T on the next delivery to call our teamsters." if i not in c.built and supplied.size()<3 else LETTERS[i])
 	var targets := []

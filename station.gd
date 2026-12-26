@@ -1641,7 +1641,7 @@ const SCHOOL_BOUNDS := AABB(Vector3(22.6,.1,-.7),Vector3(3.3,2.2,3.1))
 const PORCH_BOUNDS := AABB(Bluff.Ortega.CENTER-Vector3(1.32,1.2,.65),Vector3(2.64,2.6,2.15))
 const LUNCH_BOUNDS := AABB(Flats.Lunch.BASE-Vector3(1.25,0,1.35),Vector3(2.5,1.6,2.1))
 const PRESS_BOUNDS := AABB(Bluff.PRINT_BENCH-Vector3(1.21,0,.62),Vector3(2.85,1.42,1.24))
-enum ShadowRange { VALLEY, PLATFORM, DETAIL, BOARD, TOWN, WORKS }
+enum ShadowRange { VALLEY, PLATFORM, DETAIL, BOARD, TOWN, WORKS, TEAM }
 var shadow_range := -1
 var shadow_tier := -1
 
@@ -1677,6 +1677,8 @@ func frame_shadows():
 		if (PRESS_BOUNDS.has_point(focus) or SCHOOL_BOUNDS.has_point(focus) or TRAM_BOUNDS.has_point(focus)
 				or PORCH_BOUNDS.has_point(focus) or LUNCH_BOUNDS.has_point(focus)):
 			zone = ShadowRange.DETAIL if distance<=3.5 else ShadowRange.PLATFORM
+		elif distance<=3. and service.council.winter.at_team(self):
+			zone = ShadowRange.TEAM
 		elif distance<=3. and landmarks[0] and landmarks[0].winter_crew>=-1 and focus.distance_squared_to(CivicWorks.SITES[0]+service.council.winter.LOOK[0])<.09 and absf(angle_difference(yaw,.35))<.24:
 			zone = ShadowRange.DETAIL
 		elif depot or post_portrait() or PLAZA_BOUNDS.has_point(focus) or chart.near_dock(focus,chart.WEST) or chart.near_dock(focus,chart.EAST) or focus.distance_squared_to(chart.LIFT)<2.25:
@@ -1698,6 +1700,11 @@ func frame_shadows():
 	var ultra := quality==2
 	sun.directional_shadow_mode = quality if zone==ShadowRange.VALLEY else int(ultra and zone!=ShadowRange.BOARD)
 	match zone:
+		ShadowRange.TEAM:
+			# The subjects share a shallow plane. A second split draws the
+			# same platform twice even on the shortest winter siding.
+			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+			sun.directional_shadow_max_distance = 8.
 		ShadowRange.DETAIL:
 			sun.directional_shadow_max_distance = 12. if ultra else 8.
 			sun.directional_shadow_split_1 = .35
@@ -2542,6 +2549,7 @@ func _unhandled_input(event):
 			if desk.page in ["exchange","winter"] and event.keycode==KEY_W and service.council.plans.partner>=0 and service.council.winter.job<0 and not service.council.winter.supplied:
 				desk.open("clock_study")
 				return
+			if desk.page=="" and event.keycode in [KEY_TAB,KEY_SPACE] and not event.shift_pressed and service.council.winter.team_key(self,event.keycode): return
 			if desk.page=="" and event.keycode in [KEY_ENTER,KEY_KP_ENTER] and not event.shift_pressed and service.council.winter.viewing(self)>=0:
 				desk.open("winter")
 				return

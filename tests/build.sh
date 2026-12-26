@@ -90,6 +90,7 @@ run_suite mesa_freight "Mesa freight" -- --integration
 run_suite mesa_survey "Mesa survey" -- --integration
 run_suite landmarks Landmarks -- --integration
 run_suite winter_visits "Winter visits" -- --integration
+run_suite mule_team "Mule team" -- --integration
 run_suite home_guide "Home guide" -- --integration
 run_suite opening_pair "Opening pair" -- --integration
 run_suite first_wagon "First wagon" -- --integration

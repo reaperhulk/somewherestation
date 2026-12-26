@@ -9,6 +9,7 @@ const SLATE := "354046"
 var level := 0
 # -2 before delivery, -1 for a local workshop, otherwise the signing town.
 var winter_crew := -2
+var team
 const TRIM := ["a32e1c","126453","294776","653824"]
 var signs := []
 
@@ -55,8 +56,11 @@ func build(town: int, count: int, crew_town := -2):
 			0: snow_fence(TRIM[winter_crew])
 			1: pantry(TRIM[winter_crew])
 			2: footlights(TRIM[winter_crew])
+		if not count:
+			team = preload("res://mule_team.gd").new()
+			team.build(self,team.FEET[town],town)
 	street_details = true
-	finish(not bell_parts.is_empty())
+	finish(team!=null or not bell_parts.is_empty())
 	for batch in get_children():
 		if batch is MultiMeshInstance3D and batch.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			batch.visibility_range_end = 22.
@@ -334,3 +338,10 @@ func footlights(trim: String):
 			part(p+Vector3.UP*.092,Vector3(.186,.029,.144),BRASS,Vector3(0,a,0),5)
 			part(p+Vector3.UP*.179,Vector3(.168,.117,.168),IRON,Vector3(PI*.5-.32,a,0),1)
 			part(p+Vector3.UP*.179+Vector3(.066*sin(a),.022,.066*cos(a)),Vector3(.15,.024,.15),BRASS,Vector3(PI*.5-.32,a,0),1,6)
+
+func _ready():
+	set_process(false)
+
+func _process(delta: float):
+	team.advance(self,delta)
+	if team.time<=0.: set_process(false)
