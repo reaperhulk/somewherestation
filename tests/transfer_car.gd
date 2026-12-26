@@ -44,6 +44,23 @@ func zoom_curves():
 				assert(wagon.body.multimesh.get_instance_transform(wagon.drawbar).is_equal_approx(wagon.link_pose))
 	wagon.free()
 
+func wave_cost(car):
+	var writes := 0
+	var baseline := 0
+	for frame in range(1,421):
+		var metres := frame/30.
+		baseline += 2*car.arms.size()
+		writes += car.greet(metres,car.position)
+		for i in car.arms.size():
+			var t: float = metres-i*.54
+			assert(bool(car.raised&(1<<i))==(t>0. and t<11.))
+	assert(writes<baseline and not car.raised and not car.waving)
+	print("Six hands, transform writes ",baseline," -> ",writes)
+	assert(car.greet(6.,car.position)==12)
+	assert(car.greet(6.,car.position+Vector3.UP*16.)==12)
+	assert(car.greet(6.,car.position+Vector3.UP*16.)==0)
+	assert(car.greet(6.,car.position)==12 and car.greet(0.,car.position)==12)
+
 func run():
 	var types := []
 	for town in 3:
@@ -72,6 +89,7 @@ func run():
 			wagon.select_detail(45.,1000.)
 			wagon.select_detail(5.,1000.)
 			assert(not wagon.reduced and triangles(wagon)==full)
+			if town==2 and n==6: wave_cost(wagon)
 			wagon.free()
 		types.append(last)
 	assert(types[0]>types[1] and types[1]>types[2])

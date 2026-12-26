@@ -20,6 +20,7 @@ var source := "Yard"
 var places := []
 var arms := []
 var waving := false
+var raised := 0
 var small_load := false
 var fine_trim := []
 var wide_count := 0
@@ -345,16 +346,24 @@ func hands(p: Vector3,i: int):
 
 # Stagger the painted arms by distance from the platform. Returning the
 # arms to rest once avoids updating the batches for the rest of the trip.
-func greet(metres: float,eye: Vector3):
+func greet(metres: float,eye: Vector3) -> int:
 	var active := metres>0. and metres<14. and eye.distance_squared_to(position)<225.
-	if not active and not waving: return
+	if not active and not waving: return 0
 	waving = active
+	var updates := 0
 	for i in arms.size():
 		var pivot: Vector3 = arms[i][0]
 		var parts: Array = arms[i][1]
 		var t := metres-i*.54
 		var amount := smoothstep(0.,2.8,t)*(1.-smoothstep(8.,11.,t)) if active else 0.
+		# Each arm waits its turn and settles independently. Restore the
+		# original transforms only on the first frame back at rest.
+		if amount>0.: raised |= 1<<i
+		elif raised&(1<<i): raised &= ~(1<<i)
+		else: continue
+		updates += 2
 		var tilt := Basis(Vector3.RIGHT,(-2.08+.31*cos(t*1.7))*amount)
 		var move := Transform3D(tilt,pivot-tilt*pivot)
 		batches[1].set_instance_transform(parts[0],move*parts[1])
 		batches[2].set_instance_transform(parts[2],move*parts[3])
+	return updates

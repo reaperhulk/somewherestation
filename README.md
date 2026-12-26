@@ -4876,6 +4876,23 @@ Run the comparison on a Linux Vulkan display with the following command. Append 
 xvfb-run -a godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/works_budget.gd -- --integration
 ```
 
+The **W** camera follows a freight wagon from 4.73 units away. It now draws shadows out to 12 units instead of 24. Ultra keeps the near split at 7.5 for the brake wheel, passengers and deck. [Leaving the station](docs/freight-departure.jpg), [crossing the bridge](docs/freight-crossing.jpg) and [carrying a relief crew](docs/freight-hands.jpg) show the shorter range. The engine and water wagon keep their own settings.
+
+The freight comparison samples four positions on each of three trains with both workplace crews qualified. Here are totals over twelve views per preset at 1280 × 720 on Linux Vulkan llvmpipe. Each pair had identical visible draw and primitive counts. The figures measure rendering work and do not predict Metal frame rates.
+
+| Preset | Shadow draws | Shadow primitives | Fewer shadow primitives |
+| --- | ---: | ---: | ---: |
+| Eco | 263 → 200 | 344,244 → 281,828 | 18.1% |
+| Balanced | 262 → 199 | 343,800 → 281,384 | 18.2% |
+| Ultra | 371 → 308 | 520,352 → 457,936 | 12.0% |
+
+A crew member now updates the painted sleeve and hand only while waving and once when returning to rest. Sampling the first 14 units of travel at 30 samples per unit with six figures reduced transform writes from 5,040 to 3,968. The test also moves the camera away and back mid-wave.
+
+```sh
+xvfb-run -a godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/freight_budget.gd -- --integration --pictures
+godot --headless -s tests/transfer_car.gd -- --integration
+```
+
 The [water wagon camera](docs/wagon-bend.jpg) rises over the north bank and uses 24 units of shadow coverage. Returning to the engine restores the usual range. From a distance, wheel journals, brass fasteners and barrel plugs drop out when the nearest wheel would be under 20 rendered pixels across. They return above 24 pixels to avoid flicker. The wheels, barrel bodies, moving drawbar and valve remain in the same two batches.
 
 On founding pump runs the piston, cylinders and pressure vessel share those batches up close. The four enamel badges share one shadowless surface. In a paired 1280 × 720 Linux software Vulkan test, adding the guild pump to the same two-barrel load increased visible draws from 42 to 43 and visible primitives from 87,854 to 89,126. Forcing the distant detail level on both wagons at that same camera position gave 42 draws and 86,294 primitives for each. Reproduce with `godot --audio-driver Dummy --resolution 1280x720 -s tests/water_trains.gd -- --integration --pictures --view=water-rolling-2`.

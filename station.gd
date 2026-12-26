@@ -1711,7 +1711,7 @@ const PORCH_BOUNDS := AABB(Bluff.Ortega.CENTER-Vector3(1.32,1.2,.65),Vector3(2.6
 const LUNCH_BOUNDS := AABB(Flats.Lunch.BASE-Vector3(1.25,0,1.35),Vector3(2.5,1.6,2.1))
 const PRESS_BOUNDS := AABB(Bluff.PRINT_BENCH-Vector3(1.21,0,.62),Vector3(2.85,1.42,1.24))
 const HALT_CENTER := Vector3(-35.,1.35,0.)
-enum ShadowRange { VALLEY, PLATFORM, DETAIL, BOARD, TOWN, WORKS, TEAM, HALT }
+enum ShadowRange { VALLEY, PLATFORM, DETAIL, BOARD, TOWN, WORKS, TEAM, HALT, FREIGHT }
 var shadow_range := -1
 var shadow_tier := -1
 
@@ -1743,7 +1743,7 @@ func frame_shadows():
 	elif mesa_line and mesa_line.trip>=0:
 		zone = ShadowRange.PLATFORM
 	elif driver and driver.watching_wagon and tail_car() and not driver.booking.visiting:
-		zone = ShadowRange.WORKS
+		zone = ShadowRange.FREIGHT if transfer_car and tail_car()==transfer_car else ShadowRange.WORKS
 	elif at_night_office() and pitch>=.15 and absf(angle_difference(yaw,night_office.ANGLE[night_office.host]))<.25:
 		zone = ShadowRange.PLATFORM
 	elif site_work is FutureWorks or (visiting>=0 and works_portrait()):
@@ -1793,6 +1793,9 @@ func frame_shadows():
 			sun.directional_shadow_max_distance = 18. if ultra else 12.
 			# Keep the original 7.5-unit near cascade for fine brasswork.
 			sun.directional_shadow_split_1 = 7.5/18.
+		ShadowRange.FREIGHT:
+			sun.directional_shadow_max_distance = 12.
+			sun.directional_shadow_split_1 = 7.5/12.
 		ShadowRange.WORKS:
 			sun.directional_shadow_max_distance = 24.
 			sun.directional_shadow_split_1 = 7.5/24.
