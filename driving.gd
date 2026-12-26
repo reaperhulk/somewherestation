@@ -319,6 +319,11 @@ func launch():
 		return
 	if selected==2 or direct<0 or destination!=game.service.TOWNS[direct]: direct = -1
 	line = game.branch_line()
+	if flags.second_bay and not line and not game.tail_car():
+		game.spare_car = game.SpareCar.new()
+		game.spare_car.build(calls[0].town)
+		game.add_child(game.spare_car)
+		game.position_train()
 	if game.tail_car():
 		# Same tractive force and brakes acting on the heavier consist.
 		var mass: float = 1.06+.017*game.water_wagon.count if game.water_wagon else game.tail_car().weight()
@@ -522,6 +527,7 @@ func signal_pickup():
 
 func look_ahead():
 	if not guided and lookout and flags.calls:
+		if watching_wagon: toggle_wagon()
 		show_pickup(0)
 		return
 	if not guided or not lesson_hold or flags.calls.size()!=2: return
@@ -681,6 +687,7 @@ func visit_spring():
 	spring_view.visit(self,spring_seats)
 
 func wagon_title() -> String:
+	if game.spare_car: return game.spare_car.title()
 	if game.market_car: return game.market_car.title()
 	if game.transfer_car: return game.transfer_car.title()
 	return game.service.council.water.barrels(game.water_wagon.count)
@@ -913,7 +920,15 @@ func advance(delta: float) -> float:
 		elif gap-speed*speed/(2.*resistance)<-TOLERANCE:
 			pass_flag()
 		elif speed==0. and absf(gap)<=TOLERANCE and lever==Lever.BRAKE:
+			var side: int = flags.calls.front().side
 			if flags.collect(game.service):
+				if game.spare_car:
+					var mass: float = game.spare_car.weight()
+					game.spare_car.board(flags,side,metres)
+					var factor: float = mass/game.spare_car.weight()
+					thrust *= factor
+					resistance *= factor
+					if not watching_wagon: wagon_button.text = "W    "+wagon_title()
 				if guided: game.first_visit = flags.transfer/3
 				game.engine_bell.pull(true)
 				game.store_progress()

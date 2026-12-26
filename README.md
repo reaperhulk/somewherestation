@@ -25,6 +25,8 @@ The town you helped on the first drive lends a spare compartment while you finis
 
 At the [wagon landing](docs/spare-preview.jpg), brake on gold or use **V** then **Space** for a crew stop. Press **↑** to continue to Stage road, or use **V** then **Space** again. Hit both stops to [finish both projects](docs/spare-finish-1.jpg). Passing one leaves that town’s half delivery in place. Finishing a prioritized third project can sign the freight partner at either stop.
 
+Press **W** to ride the fifth car. The gold bay takes [Red Bluff’s tin](docs/spare-goods-0.jpg) or Cottonwood’s desks. The teal bay takes [a traveler and their luggage](docs/spare-ride-1.jpg). Each pickup adds weight, so allow more braking distance on the way home. **W** returns to the engine and **V** goes straight to the next flag.
+
 ### Choose a town project
 
 After the first drive, [two trains](docs/town-crossroads.jpg) show who is waiting, what the car carries and what you can do afterward. Click a train or press **1** or **2** to drive it. If Marta has her road, Tomás gets home on either train. Brake for the band to conduct it in Silver Bend, or bring roofing tin and stop for the Ortegas to start growing peaches. Miss a pickup and the first half stays in town. **Station desk** restores the manual controls described below. **Town projects** brings the choices back while the train is empty.

@@ -71,6 +71,8 @@ const TransferCar = preload("res://transfer_car.gd")
 var transfer_car: TransferCar
 const MarketCar = preload("res://market_car.gd")
 var market_car: MarketCar
+const SpareCar = preload("res://spare_car.gd")
+var spare_car: SpareCar
 
 var mechanism := preload("res://motion.gd").new()
 var sounds := AudioStreamPlayer.new()
@@ -1149,6 +1151,7 @@ func west_view():
 	update_view()
 
 func tail_car() -> Flatcar:
+	if spare_car: return spare_car
 	if market_car: return market_car
 	return water_wagon if water_wagon else transfer_car
 
@@ -4176,10 +4179,11 @@ func position_train():
 		var offset := fposmod(PARKED-CAR_OFFSETS[i]+progress,length)
 		cars[i].transform = line.sample_baked_with_rotation(offset,true).rotated_local(Vector3.UP,-PI/2)
 
-	if water_wagon or transfer_car or market_car:
+	if water_wagon or transfer_car or market_car or spare_car:
 		var elapsed: float = journey*branch.duration-branch.arrival if branch else 0.
 		if market_car and market_car.returning and elapsed>=0.: market_exchange()
 		tail_car().place(line,PARKED-CAR_OFFSETS[3]+progress,elapsed,cars[3].transform)
+	if spare_car and spare_car.sleeve: spare_car.greet(progress)
 	if transfer_car and transfer_car.arms:
 		transfer_car.greet(progress,camera.position)
 	if west and bluff.neighbors: bluff.neighbors.pass_train(cars[0].position)
@@ -4319,7 +4323,7 @@ func fit_drivers():
 	for i in range(2,4):
 		var axles: Vector3 = cars[i].transform*Vector3(0,0.42,0)
 		cars[i].fit_trucks((camera.position-axles).dot(camera.basis.z)-1.5,pixels_at_unit_depth)
-	if water_wagon or transfer_car or market_car:
+	if water_wagon or transfer_car or market_car or spare_car:
 		var tank: Vector3 = tail_car().transform*Vector3(0,.8,0)
 		tail_car().select_detail((camera.position-tank).dot(camera.basis.z)-1.85,pixels_at_unit_depth)
 
@@ -4415,6 +4419,9 @@ func update_view():
 		focus = tail_car().transform*Vector3(0,1.,0)
 		heading = tail_car().rotation.y+.32
 		elevation = .49+.39*smoothstep(3.,8.,-focus.z)
+		if spare_car:
+			heading += PI
+			elevation = .44
 		view_distance = 4.73
 	elif driver and driver.booking.visiting:
 		focus = cars[2].transform*Vector3(.76,1.47,.54)
@@ -4860,6 +4867,9 @@ func _process(delta):
 				bluff.stand.west = false
 			journey = 0
 			moving = false
+			if spare_car:
+				spare_car.queue_free()
+				spare_car = null
 			if water_wagon:
 				water_wagon.queue_free()
 				water_wagon = null

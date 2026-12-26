@@ -166,8 +166,15 @@ func install(game):
 			wagon = post
 			luggage.packing = luggage.style_for(call.load)
 			var cargo: Vector3 = Vector3.UP*(.28+luggage.DECK)
-			luggage.load_parts(cargo,call.load)
-			luggage.truck(cargo)
+			luggage.load_parts(Vector3.UP*.28 if second_bay else cargo,call.load)
+			if second_bay:
+				var truck = preload("res://freight.gd").new()
+				post.add_child(truck)
+				truck.position = luggage.position
+				truck.truck(cargo)
+				truck.finish()
+				luggage.position.y += luggage.DECK
+			else: luggage.truck(cargo)
 		elif call.side==0:
 			luggage.part(Vector3(0,.244,0),Vector3(.59,.488,.872),"c8813e")
 			for z in [-.34,.34]:
