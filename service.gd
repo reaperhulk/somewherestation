@@ -805,7 +805,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if council.home>=0:
 		data.set_value("station","council",council.pack())
 		if council.first.active(council):
-			data.set_value("station","first_work",[council.first.target,council.first.reserve,council.first.last])
+			data.set_value("station","first_work",[council.first.target,council.first.reserve,council.first.last,council.first.seals])
 		if council.yard.host>=0: data.set_value("station","transfer_yard",[council.yard.host,council.yard.origin])
 		if council.sites: data.set_value("station","works_plan",council.sites)
 		if council.opening: data.set_value("station","first_services",council.opening)

@@ -113,6 +113,18 @@ Your home determines which two neighbours can host your [first workplace](docs/f
 
 Run `godot --headless -s tests/first_work.gd -- --integration` to compare both destinations on all 192 building paths. With the fair open and the first suggested train each time, the two destinations took different numbers of construction trips on 131 paths. The test holds each destination fixed from the second through ninth works.
 
+#### Earn a route bonus
+
+Open your first workplace in Council, select a destination and press **G** for an [optional trial](docs/pilot-offer-2.jpg). This runs a real train. Follow the yellow dot across the blue bands, then brake on gold at the **first** platform. A missed trial still delivers the regular supplies. Switching away from the booked line or handing over before the stop leaves the qualification open.
+
+| First workplace | Driving trial | Extra supply on future starred runs |
+|---|---|---|
+| Red Bluff | [Marta’s trestles](docs/pilot-drive-0.jpg) · Build speed, coast across each blue span and apply power between them. | One food on the Limited or one hand on Canyon Mail |
+| Cottonwood | [Inés’s apple crates](docs/pilot-drive-1.jpg) · Keep between 3 and 5½ yd/s throughout the blue band. Coast near 5 yd/s. | One more food whenever you collect the reserve |
+| Silver Bend | [Mr. Bell’s watchmen](docs/pilot-drive-2.jpg) · Press **X** or click Whistle in each of the three blue bands. | One more supply from the chosen town on each crew change |
+
+You can qualify both destinations. A [check mark beside the town](docs/pilot-earned.jpg) stays when you change routes. The bonus is included in the star totals until construction ends. You can still earn the separate final stop bonus on the same train.
+
 #### Riding with the load
 
 Press **W** in the cab to inspect the workplace wagon. The switch forge can supply [a gang from Silver Bend](docs/workshop-load-0.jpg), the fruit reserve sends [apple crates](docs/workshop-load-1.jpg), and relief crews bring workers, iron and provisions together. The actual points decide which load goes out. Stop on gold at the final platform for one extra supply. Relief crews give an extra hand. The other services give another unit of whatever they sent.

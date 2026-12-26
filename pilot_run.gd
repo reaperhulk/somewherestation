@@ -1,0 +1,100 @@
+extends Control
+
+const TITLES := ["Marta’s trestles","Inés’s apple crates","Mr. Bell’s watchmen"]
+const RULES := ["Coast across both spans. Power between them.","Keep 3–5½ yd/s across the blue band.","Whistle once inside each blue band."]
+var workshop := -1
+var route := -1
+var start := 0.
+var span := 0.
+var progress := 0.
+var bands := []
+var cleared := 0
+var missed := false
+var powered := false
+var call_button: Button
+
+func begin(cab):
+	var first = cab.game.service.council.first
+	workshop = cab.game.service.council.built[0]
+	route = first.target
+	start = cab.metres
+	span = maxf(1.,cab.target-start-14.)
+	bands = [[Vector2(.27,.41),Vector2(.69,.84)],[Vector2(.35,.8)],[Vector2(.16,.33),Vector2(.43,.60),Vector2(.7,.87)]][workshop]
+	custom_minimum_size.y = 51
+	mouse_filter = MOUSE_FILTER_IGNORE
+	if workshop==2:
+		cab.add_key("X    Whistle",cab.sound_call,cab.game.desk.RED)
+		call_button = cab.buttons.get_child(-1)
+
+func active() -> bool:
+	return not missed and cleared<bands.size()
+
+func inside() -> bool:
+	return active() and progress>=bands[cleared].x and progress<=bands[cleared].y
+
+func whistle():
+	if workshop==2 and inside():
+		cleared += 1
+		queue_redraw()
+
+func pace(delta: float) -> float:
+	if not active(): return delta
+	return minf(delta,.06)*lerpf(.38,1.,smoothstep(.02,.14,absf(progress-bands[cleared].x)))
+
+func sample(cab):
+	if not active(): return
+	var prior := progress
+	progress = (cab.metres-start)/span
+	var zone: Vector2 = bands[cleared]
+	if workshop==0 and cleared==1 and prior<zone.x and cab.lever==cab.Lever.POWER: powered = true
+	if progress>=zone.x and prior<=zone.y:
+		match workshop:
+			0: missed = cab.lever!=cab.Lever.COAST or (cleared==1 and not powered)
+			1: missed = cab.speed<3. or cab.speed>5.5
+	if progress>zone.y and not missed:
+		if workshop==2: missed = true
+		else: cleared += 1
+	queue_redraw()
+
+func prompt(cab) -> String:
+	if workshop==0:
+		if inside(): return "Hold coast across the trestle"
+		if cab.speed<1.5: return "↑ Build speed before coasting"
+		if cleared==1 and not powered: return "↑ Power between trestles"
+		return "→ Coast before the blue span"
+	if workshop==1:
+		if cab.speed<3.: return "↑ Power to 5 yd/s"
+		if cab.speed>5.5: return "Space to slow below 5½ yd/s"
+		return "→ Coast    •    Keep 3–5½ yd/s" if cab.speed>=4.4 else "↑ Ease back up to 5 yd/s"
+	return "X    Whistle now" if inside() else "X    Whistle in each blue band"
+
+func display(cab,aim: float):
+	visible = active()
+	cab.offset_top = -208 if active() else -159
+	if call_button: call_button.visible = active()
+	if active():
+		cab.label.text = TITLES[workshop]+"    /    "+prompt(cab)
+		cab.report.text = "%.1f yd/s    •    %d / %d"%[cab.speed,cleared,bands.size()]
+	elif aim>4. and (cab.speed>0. or cab.lever==cab.Lever.POWER):
+		cab.label.text = "Trial missed    /    Brake for the fare" if missed else "Brake on gold at "+cab.destination+" to earn the route bonus"
+
+func award(cab) -> String:
+	if missed or active(): return ""
+	var s = cab.game.service
+	var c = s.council
+	if not c.first.active(c) or c.first.target!=route or c.first.qualified(route): return ""
+	c.first.seals |= 1<<route
+	var note: String = TITLES[workshop]+"    •    "+c.NAMES[route]+"    /    "+c.first.reward(c)
+	s.register.entries[0].notes.append(note)
+	return note
+
+func _draw():
+	var width := size.x-24.
+	draw_string(get_theme_default_font(),Vector2(12,16),RULES[workshop]+"    Then brake on gold at the first stop.",HORIZONTAL_ALIGNMENT_CENTER,width,16,Color("fff1ce"))
+	draw_rect(Rect2(12,34,width,4),Color("50776f"))
+	for i in bands.size():
+		var zone: Vector2 = bands[i]
+		draw_rect(Rect2(12+zone.x*width,25,(zone.y-zone.x)*width,22),Color("51aa83" if i<cleared else "377cc6"))
+	var p := Vector2(12+width*progress,36)
+	draw_circle(p,9,Color("132624"))
+	draw_circle(p,6,Color("ffcf6a"))

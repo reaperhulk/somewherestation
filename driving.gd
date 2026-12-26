@@ -16,6 +16,8 @@ var spring_seats := []
 
 var relay_panel
 var trial
+var pilot
+var pilot_line := -1
 var warrant := -1
 var express
 var part := -1
@@ -140,6 +142,7 @@ func begin(g):
 	if s.council.midnight.pending>=0:
 		relay_index = s.council.midnight.pending
 		relay_town = s.manifest[0]
+	pilot_line = s.council.first.pending
 	part = s.council.iron.pending
 	if s.council.iron.fitted[0]==0: resistance *= 1.30
 	if s.council.iron.fitted[0]==1: thrust *= 1.25
@@ -258,7 +261,7 @@ func launch():
 	var winter = council.winter
 	var planned: int = winter.plan.front() if council.finished() and winter.plan and not winter.credit else -1
 	junction = false
-	var sacks: Array = game.service.mailbag.pouches(game.service) if warrant<0 and selected==2 and second_town=="Silver Bend" and not automatic else []
+	var sacks: Array = game.service.mailbag.pouches(game.service) if pilot_line<0 and warrant<0 and selected==2 and second_town=="Silver Bend" and not automatic else []
 	var calls := Pennants.offers(game.service,game.service.manifest) if pennants else Flags.offers(game.service,game.service.manifest)
 	for b in buttons.get_children():
 		buttons.remove_child(b)
@@ -309,6 +312,10 @@ func launch():
 	yard_crew = winter_pair and council.yard.crew(council,planned)
 	winter_crew = winter_pair and council.winter_crew(planned)
 	var actual: int = council.LINES.find(game.service.register.entries[0].train)
+	if pilot_line>=0 and actual==pilot_line and not automatic:
+		pilot = preload("res://pilot_run.gd").new()
+		buttons.get_parent().add_child(pilot)
+		buttons.get_parent().move_child(pilot,1)
 	if actual in range(3): tip += council.midnight.bonus(actual)
 	if relay_index>=0 and actual==relay_town and not automatic:
 		relay_panel = preload("res://wire_panel.gd").new()
@@ -339,7 +346,7 @@ func launch():
 	if flags.calls and not (guided or rehearsal or pennants):
 		add_key("V    See flags",look_ahead)
 		lookout = buttons.get_child(-1)
-	if express or rehearsal or game.water_wagon: seed_button.hide()
+	if pilot or express or rehearsal or game.water_wagon: seed_button.hide()
 	if guided:
 		add_key("V    See Tomás",look_ahead)
 		lookout = buttons.get_child(-1)
@@ -357,7 +364,7 @@ func launch():
 	if guest>=0 and line==game.bend_stop:
 		add_key("2    Echo to invite\n"+["Marta","Mrs. Reed"][guest],play_echo,game.desk.RED)
 		invite_button = buttons.get_child(-1)
-	elif not express and not game.water_wagon and Peaches.available(game.service):
+	elif not pilot and not express and not game.water_wagon and Peaches.available(game.service):
 		add_key("2    Resume tray" if game.service.rain.packing else "2    Pack peaches",pack_peaches,game.desk.RED)
 		peach_button = buttons.get_child(-1)
 	if sacks:
@@ -371,6 +378,7 @@ func launch():
 		order.begin(self,order_from,order_to)
 		offset_top = -230
 		if order_from==2: add_key("X    Whistle",sound_call,game.desk.RED)
+	if pilot: pilot.begin(self)
 	if game.tail_car():
 		add_key("W    "+wagon_title(),toggle_wagon)
 		wagon_button = buttons.get_child(-1)
@@ -384,7 +392,7 @@ func launch():
 		buttons.get_parent().move_child(trial,1)
 		trial.begin(self,part)
 	elif express: express.begin(self)
-	elif not order: begin_delivery()
+	elif not order and not pilot: begin_delivery()
 	set_lever(Lever.POWER)
 	instruments()
 	game.journey = clock_at(metres)
@@ -706,6 +714,7 @@ func next_visit() -> String:
 	return "home_note"
 
 func sound_call():
+	if pilot: pilot.whistle()
 	if order: order.whistle()
 	booking.whistle()
 	if pennants and flags.calls: pennants.sound(self)
@@ -821,6 +830,7 @@ func advance(delta: float) -> float:
 	if lever!=Lever.BRAKE and speed>0. and not (pennants and flags.calls):
 		var gap := aim_distance()-metres-speed*speed/(2.*resistance)
 		delta *= lerpf(.18,1.,smoothstep(TOLERANCE,4.5,absf(gap)))
+	if pilot: delta = pilot.pace(delta)
 	if order: delta = order.pace(delta)
 	if express: delta = express.pace(self,delta)
 	if trial: delta = trial.pace(delta,metres)
@@ -834,6 +844,7 @@ func advance(delta: float) -> float:
 	var initial := speed
 	speed = next
 	if express: express.sample(self,before,initial)
+	if pilot: pilot.sample(self)
 	if trial: trial.sample(self,before,initial)
 	if order: order.sample(self)
 	if second_leg and booking.kind>=0: booking.sample_leg(self)
@@ -895,6 +906,7 @@ func advance(delta: float) -> float:
 				bonus = s.council.orders.settle(s,order_from,order_to,order.rank)
 			if trial and not trial.missed and not trial.active():
 				bonus = s.council.iron.certify(s,part)
+			if pilot: bonus = pilot.award(self)
 			if winter_pair:
 				if not second_leg: winter_first = true
 				elif winter_first or winter_crew:
@@ -940,6 +952,11 @@ func shunt_result() -> String:
 	return ("Two smooth stops" if winter_first else "Transfer yard crew" if yard_crew else "Shared coach crew")+"    •    Free local shunt earned"
 
 func unload(result: String):
+	if pilot:
+		if pilot.call_button: pilot.call_button.hide()
+		pilot.queue_free()
+		pilot = null
+		offset_top = -159
 	if express: express.platform(self)
 	crew_braking = false
 	waiting = line.DWELL
@@ -1093,6 +1110,7 @@ func instruments():
 	if destination=="Red Bluff": survey_signal(aim)
 	else: scale_line.signal_kind = -1
 	if booking.index>=0: booking.prompt(self,aim)
+	if pilot: pilot.display(self,aim)
 	scale_line.show_stop(left,stop)
 
 func survey_signal(aim: float):
