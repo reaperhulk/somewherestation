@@ -1,9 +1,42 @@
 extends "res://tests/home_guide.gd"
 
+# Breadth-first over reachable cursor positions. Score the first visit
+# to each possible reunion with the ordinary cheapest suffix.
+func check_invitation(planner,c) -> int:
+	var v = planner.forecast(c,c.built)
+	var offer = planner.services.invitation(v)
+	var t = v.tour
+	var slots: int = t.reunions.crew_slots(v)
+	var minimum := 19
+	var pinned := 19
+	for charter in [false,true]:
+		t.select_schedule(charter)
+		var baseline: int = t.remaining([0,0])
+		assert(offer.runs[int(charter)]==baseline)
+		if not slots: continue
+		var queue := [[0,0]]
+		var depth := {[0,0]:0}
+		while queue:
+			var at: Array = queue.pop_front()
+			for line in t.options(at):
+				var next: Array = t.advance(at,line)
+				if not depth.has(next):
+					depth[next] = depth[at]+1
+					queue.append(next)
+				if not (slots&(1<<at[0])) or next[0]==at[0] or next[1]==at[1]: continue
+				if t.queues[0][at[0]]!=t.queues[1][at[1]]: continue
+				var cost: int = depth[at]+1+t.remaining(next)-baseline
+				minimum = mini(minimum,cost)
+				if offer.pin==at[0]+1 and charter==(offer.when=="Charter"): pinned = mini(pinned,cost)
+	assert(pinned==minimum and offer.extra==minimum)
+	assert(bool(offer.pin)==(minimum<19))
+	return minimum
+
 func survey():
 	var planner := preload("res://works_plan.gd").new()
 	var c = preload("res://valley_council.gd").new()
 	var checked := 0
+	var costs := {}
 	for home in 3:
 		c.home = home
 		var plans := []
@@ -12,6 +45,13 @@ func survey():
 			for i in 6:
 				c.built.append((home+1+((mask>>i)&1))%3)
 				if i%2: c.built.append(home)
+			planner.base = home
+			var cost := check_invitation(planner,c)
+			costs[cost] = costs.get(cost,0)+1
+			if mask%8==0:
+				c.yard.host = home
+				check_invitation(planner,c)
+				c.yard.host = -1
 			var road: int = c.outings.stage(c)
 			var city: int = c.outings.terminal(c)
 			var index: int = road if road>=0 else 3*posmod(city-home,3)+c.built.count(city)-4
@@ -43,6 +83,7 @@ func survey():
 					assert([choices[k].sites,k] in plans)
 					assert(choices[k].sites.slice(0,locked)==start[0].slice(0,locked))
 					checked += 1
+	print("Invitation costs (19 for balanced) ",costs)
 	print("Verified ",checked," minimum edits across 192 drafts at 10 construction stages")
 
 func compare_pairs(s,p):
@@ -124,6 +165,19 @@ func run():
 	assert(ui.page=="service_plans" and p.services.choices.size()==9)
 	await capture("service-choices")
 	fits()
+	case_key(KEY_T)
+	assert(ui.page=="tour_plans" and p.draft==initial and c.home<0)
+	await capture("service-tours")
+	fits()
+	case_key(KEY_T)
+	assert(ui.page=="service_plans")
+	press("T    Compare tours")
+	case_key(KEY_4)
+	assert(p.draft.count(1)==4 and ui.page=="works_plan")
+	case_key(KEY_Z)
+	assert(p.draft==initial)
+	case_key(KEY_S)
+	fits()
 	case_key(KEY_ESCAPE)
 	assert(p.draft==initial and ui.page=="works_plan")
 	press("S    Plan by service")
@@ -171,6 +225,11 @@ func run():
 	case_key(KEY_2)
 	assert(ui.page=="service_plans" and p.draft==c.sites)
 	await capture("service-locked")
+	fits()
+	case_key(KEY_T)
+	case_key(KEY_2)
+	assert(ui.page=="tour_plans" and p.draft==c.sites)
+	await capture("tour-locked")
 	fits()
 	case_key(KEY_8)
 	assert(p.draft.count(2)==5 and p.draft.front()==1 and p.draft!=c.sites)

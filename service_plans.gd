@@ -34,7 +34,7 @@ func compare(base: int,draft: Array,locked: int):
 			choices[index] = {"sites":sites,"changed":changed}
 
 func apply(ui,index: int):
-	if ui.page!="service_plans": return
+	if ui.page not in ["service_plans","tour_plans"]: return
 	var planner = ui.chapter.board.planner
 	if index>=0:
 		if not choices.has(index): return
@@ -44,18 +44,51 @@ func apply(ui,index: int):
 			planner.service_edits = choices[index].changed.duplicate()
 	ui.open("works_plan")
 
+# Find the cheapest invitation across both schedules. The same crew can
+# sign on either journey. Prefer a tour invitation when the cost ties.
+static func invitation(v) -> Dictionary:
+	var t = v.tour
+	var r = t.reunions
+	var slots: int = r.crew_slots(v)
+	var offer := {"runs":[],"extra":19,"pin":0,"when":""}
+	for charter in [false,true]:
+		t.select_schedule(charter)
+		var runs: int = t.remaining([0,0])
+		offer.runs.append(runs)
+		if not slots or offer.extra==0: continue
+		var paths: Dictionary = r.routes(t,[0,0],{})
+		for mask in paths:
+			if not mask&slots: continue
+			var extra: int = paths[mask].size()-runs
+			if extra>=offer.extra: continue
+			offer.extra = extra
+			offer.when = "Charter" if charter else "Tour"
+			for i in 9:
+				if slots&mask&(1<<i):
+					offer.pin = i+1
+					break
+	return offer
+
 func page(ui):
 	var planner = ui.chapter.board.planner
 	var base: int = planner.base
 	var c = ui.s.council
 	compare(base,planner.draft,c.built.size())
 	ui.sheet.add_theme_constant_override("separation",6)
-	ui.heading("Plan a spring service    /    "+c.NAMES[base])
-	ui.copy("Choose a service to revise the fewest sites. Open works stay put. Review the new draft before saving.")
+	var tours: bool = ui.page=="tour_plans"
+	if tours:
+		ui.heading("Winter crews    /    "+c.NAMES[base])
+		ui.copy("Train counts use current upgrades. Press R on the listed trip, pin the group by number and run both journeys to earn a six-wagon exchange.")
+	else:
+		ui.heading("Plan a spring service    /    "+c.NAMES[base])
+		ui.copy("Choose a service to revise the fewest sites. Open works stay put. Review the new draft before saving.")
 	for row in 3:
 		var town: int = (base+row)%3
 		var rule := "Three works each    /    Train and stage take one group per town"
 		if row: rule = c.NAMES[town]+"    /    Through trains can carry three groups"
+		if tours:
+			rule = "Three works each    /    Spring stagecoach    •    No winter reunion crew"
+			if row: rule = c.NAMES[town]+"    /    Home receives the rear three wagons    •    "+c.winter.EXCHANGE[town]
 		ui.label(ui.sheet,rule,17,ui.GREEN,true)
 		var strip := HBoxContainer.new()
 		ui.sheet.add_child(strip)
@@ -72,8 +105,17 @@ func page(ui):
 				var edits: Array = choices[index].changed
 				current = edits.is_empty()
 				note = "Current draft" if current else "Change "+("site " if edits.size()==1 else "sites ")+", ".join(edits)
-			var b = ui.button(strip,"%d    %s\n%s\n%s"%[index+1,title,detail,note],apply.bind(ui,index),ui.RED if current else ui.GREEN)
+			var text := "%d    %s\n%s\n%s"%[index+1,title,detail,note]
+			if tours and choices.has(index):
+				var offer := invitation(planner.forecast(c,choices[index].sites))
+				var cost := "No extra trains" if not offer.extra else "+%d train%s"%[offer.extra,"" if offer.extra==1 else "s"]
+				var invite: String = "%s pin %d    •    %s"%[offer.when,offer.pin,cost] if offer.pin else "No invitation"
+				text = "%d    %s    /    %s\nTour %d    •    Charter %d\n%s"%[index+1,title,"Draft" if current else "Edit "+", ".join(choices[index].changed),offer.runs[0],offer.runs[1],invite]
+			var b = ui.button(strip,text,apply.bind(ui,index),ui.RED if current else ui.GREEN)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			b.custom_minimum_size.x = 262
+			b.custom_minimum_size.x = 332 if tours else 262
 			b.disabled = not choices.has(index)
-	ui.button(ui.sheet,"Esc    Keep current draft",apply.bind(ui,-1),ui.INK)
+	var tools := HBoxContainer.new()
+	ui.sheet.add_child(tools)
+	ui.button(tools,"T    Spring coaches" if tours else "T    Compare tours and winter crews",ui.open.bind("service_plans" if tours else "tour_plans"),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(tools,"Esc    Keep current draft",apply.bind(ui,-1),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

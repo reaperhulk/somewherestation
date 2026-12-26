@@ -112,10 +112,10 @@ func projected(c):
 	return forecast(c)
 
 # Use a separate tour so a forecast never freezes a real timetable.
-func forecast(c):
+func forecast(c,sites := draft):
 	var v = c.get_script().new()
 	v.home = base
-	v.built = draft.duplicate()
+	v.built = sites.duplicate()
 	v.shift.shop.owner = c.shift.shop.owner
 	v.plans.partner = c.plans.partner
 	v.plans.copy_roads(c.plans)
