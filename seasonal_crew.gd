@@ -12,6 +12,11 @@ var expected := 0
 var total := 0
 var switching := false
 var departures := 0
+# Absolute departure number, zero based. This is a live instruction only.
+var board_at := -1
+
+func blocked(s) -> bool:
+	return bool(s.done&3) or s.reminder()>=0 or s.parcels.handcar>=0 or s.district.pledge>=0 or s.album.selected>=0
 
 func cancel():
 	if not banner: return
@@ -23,16 +28,18 @@ func cancel():
 		next_button.queue_free()
 		next_button = null
 	take_over = false
+	board_at = -1
 	expected = 0
 	switching = false
 
-func start(ui,service: Duty,use_yard := false):
+func start(ui,service: Duty,use_yard := false,ride := -1):
 	var c = ui.s.council
 	if banner or ui.game.driver or ui.game.moving: return
 	if service==Duty.TOUR:
 		var t = c.tour
 		if c.built.size()!=9 or t.legacy or c.finished() or not t.plan or t.replay(t.runs+t.plan)!=[9,9]: return
 		total = t.plan.size()
+		board_at = ride
 	elif not c.finished(): return
 	elif service in [Duty.MIXED,Duty.MESA]:
 		var mixed = c.markets.mixed if service==Duty.MIXED else c.connections
@@ -116,7 +123,7 @@ func next_leg(ui):
 		cancel()
 		ui.open("council")
 		return
-	if not plan or (expected and plan.size()!=expected-1) or ui.page not in ["",page] or s.done&3 or s.reminder()>=0 or s.parcels.handcar>=0 or s.district.pledge>=0 or s.album.selected>=0:
+	if not plan or (expected and plan.size()!=expected-1) or ui.page not in ["",page] or blocked(s):
 		cancel()
 		return
 	var free: Array = c.winter.switches(c) if switching else []
@@ -139,12 +146,26 @@ func next_leg(ui):
 		return
 	var caption: String
 	if duty in [Duty.TOUR,Duty.SPRING]:
+		if duty==Duty.TOUR and board_at==c.tour.runs.size() and not take_over:
+			cancel()
+			if not c.tour.meeting(c.tour.cursor) or step!=c.tour.next(c.tour.cursor,0):
+				ui.open("council")
+				return
+			ui.chapter.board.choose(ui,step)
+			var cab = ui.game.driver
+			if cab:
+				if cab.junction: cab.board_meeting = true
+				elif c.tour.loading_crew()>=0: cab.visit_spring()
+			return
 		if take_over:
 			cancel()
 			ui.chapter.board.choose(ui,step)
 			return
 		next_button.disabled = expected==1
 		next_label = "Last departure" if next_button.disabled else "D    Drive next · "+c.tour.ABBR[plan[1]]
+		if board_at==c.tour.runs.size()+1:
+			next_button.disabled = true
+			next_label = "Boarding next"
 		next_button.text = next_label
 		next_button.tooltip_text = "" if next_button.disabled else "Take the controls on the next train to "+c.NAMES[plan[1]]+". Press D again to leave it with the crew."
 		if duty==Duty.SPRING:
@@ -166,6 +187,8 @@ func next_leg(ui):
 	else: caption = c.NAMES[step]
 	banner.text = "%d/%d    %s    •    3×    /    Esc   Stop after this trip"%[departures,total,caption]
 	if duty in [Duty.TOUR,Duty.SPRING]: banner.text = "%d/%d   %s   •   3×   /   Esc   Stop at depot"%[departures,total,caption]
+	if board_at>=0:
+		banner.text = "Crew %d/%d    •    Board #%d    •    %s    /    Esc   Stop at depot"%[departures,total,board_at+1,c.NAMES[step]]
 	match duty:
 		Duty.COACH: c.coach.send(ui,step)
 		Duty.FREIGHT,Duty.TOUR,Duty.SPRING: ui.chapter.board.choose(ui,step)

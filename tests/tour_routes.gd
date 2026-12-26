@@ -1,4 +1,4 @@
-extends "res://tests/town_plans.gd"
+extends "res://tests/tour_crew.gd"
 
 func survey():
 	var planner = preload("res://tour_routes.gd").new()
@@ -109,9 +109,49 @@ func run():
 	assert(board.pins==128 and board.pick[0].size()==11)
 	await capture("meet-pinned")
 	assert(ui.sheet.get_parent().size.x<=1280 and ui.sheet.get_parent().size.y<=720)
-	case_key(KEY_ENTER)
-	assert(c.tour.replay(c.tour.plan)==[9,9])
-	ui.close()
+	assert(board.target==7 and board.boarding_steps[7]==7)
+	var t2 = c.tour
+	var crew = c.dispatcher
+	var day: int = s.day
+	var schedule: Array = board.pick[0].duplicate()
+	s.penciled = [day,2]
+	case_key(KEY_D)
+	assert(ui.page=="tour_loads" and not t2.plan and not crew.banner)
+	s.penciled = []
+	case_key(KEY_D)
+	assert(crew.banner and crew.board_at==7)
+	wait_for_train()
+	await capture("meet-running")
+	case_key(KEY_ESCAPE)
+	assert(crew.board_at==-1)
+	finish_leg()
+	var saved = reload_game(s).council
+	assert(saved.tour.plan==schedule.slice(1) and saved.dispatcher.board_at==-1)
+	ui.open("council")
+	case_key(KEY_B)
+	case_key(KEY_8)
+	assert(board.target==7 and not board.pick[0])
+	await capture("meet-resume")
+	case_key(KEY_D)
+	var last := false
+	for tick in 10000:
+		if game.driver and game.driver.spring_view: break
+		if crew.banner and crew.next_button.disabled:
+			last = true
+			assert(crew.next_button.text=="Boarding next")
+		game._process(.05)
+	assert(last and not crew.banner and crew.board_at==-1)
+	assert(game.driver and game.driver.spring_view and game.driver.spring_view.loader>=0)
+	assert(t2.runs==schedule.slice(0,8) and t2.plan==schedule.slice(8) and s.day==day+8)
+	var distance: float = game.driver.metres
+	for frame in 12: game._process(.04)
+	assert(game.driver.metres==distance)
+	await capture("meet-boarded")
+	case_key(KEY_P)
+	finish_leg()
+	assert(reload_game(s).council.tour.plan==schedule.slice(8))
+	while not c.finished(): dispatch(s,t2.plan.front())
+	assert(t2.record==schedule)
 	DirAccess.remove_absolute(slot)
 	if render:
 		for frame in 12: await RenderingServer.frame_post_draw

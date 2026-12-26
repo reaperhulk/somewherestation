@@ -309,13 +309,16 @@ func timetable(s):
 	assert(not prior.meeting([0,0]) and prior.advance([0,0],3)==[1,0])
 	assert(not reload_game(old).council.tour.meetings_enabled)
 	assert(reload_game(s).council.tour.plan==[3])
-	ui.chapter.board.choose(ui,3)
+	ui.open("council")
+	case_key(KEY_B)
+	assert(ui.chapter.board.loads.boarding_steps[0]==0)
+	case_key(KEY_D)
+	assert(not c.dispatcher.banner and c.dispatcher.board_at==-1)
 	var cab = game.driver
 	for tick in 500:
 		if not cab.junction: break
 		game._process(.03)
-	assert(t.loading_crew()==1)
-	case_key(KEY_P)
+	assert(t.loading_crew()==1 and cab.spring_view)
 	var view = cab.spring_view
 	assert(view.loader==1 and view.speaker==0)
 	for i in 2:

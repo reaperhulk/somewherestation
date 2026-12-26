@@ -22,6 +22,7 @@ var relay_loan := -1
 var shuttle_strip
 var relay_town := -1
 var spring_view
+var board_meeting := false
 var clerk_trip := []
 var wagon_trip := []
 var night_trip := []
@@ -587,6 +588,7 @@ func launch():
 	game.journey = clock_at(metres)
 	game.update_view()
 	if seed_start and not automatic: sow()
+	if board_meeting and not automatic and council.tour.loading_crew()>=0: visit_spring()
 
 func begin_delivery():
 	if school or connection or game.water_wagon or game.market_car: return
