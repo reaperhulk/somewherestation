@@ -2,6 +2,8 @@ extends RefCounted
 
 # Each opening creates one new order on that town's local service.
 const FARE := 2
+var guests := []
+const Lists = preload("res://guest_list.gd")
 const Links = preload("res://freight_links.gd")
 const Pairs = preload("res://freight_pairs.gd")
 const JOBS := ["Steam test","Orchard pickup","Whistle signals"]
@@ -195,7 +197,7 @@ func plan(ui,town: int):
 
 func page(ui):
 	var c = ui.s.council
-	ui.sheet.add_theme_constant_override("separation",7)
+	ui.sheet.add_theme_constant_override("separation",3 if guests else 7)
 	ui.heading(("Work orders    /    " if c.built else "Compare works    /    ")+c.NAMES[c.home])
 	if c.built.size()<9:
 		var notes := Pairs.notes(c)
@@ -235,7 +237,9 @@ func page(ui):
 	for town in 3:
 		if ready(c,town):
 			var rank: int = sent[town].size()
-			ui.button(ui.sheet,c.WORKS[town][rank]+"    /    "+shipment(town,rank)+"    •    "+JOBS[town],offer.bind(ui,town),ui.GREEN)
+			var reminder := Lists.advice(c,town)
+			var caption: String = c.WORKS[town][rank]+"    /    "+shipment(town,rank)+"    •    "
+			ui.button(ui.sheet,caption+(reminder if reminder else JOBS[town]),offer.bind(ui,town),ui.RED if "until work nine" in reminder or "Short by" in reminder else ui.GREEN)
 	if not count(c): ui.copy("All current orders delivered." if c.built else "Choosing a plan costs nothing. Build the workplace to open its driving job.")
 	for line in range(3,6):
 		var gain := bonus(c,line)
@@ -244,6 +248,7 @@ func page(ui):
 			ui.label(ui.sheet,c.NAMES[line]+"    /    "+effect,17,ui.GREEN,true)
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
+	if guests: ui.button(row,"X    Unpin evenings",Lists.clear.bind(ui),ui.INK)
 	if ui.s.CabSchool.eligible(ui.s):
 		ui.button(row,"L    Cab school",ui.open.bind("cab_school"),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if ui.s.CabSchool.Feeder.available(ui.s):
@@ -309,7 +314,9 @@ func details(ui):
 	ui.copy(c.STORY[town][rank])
 	ui.label(ui.sheet,"Drive "+c.NAMES[town]+"    •    "+JOBS[town],19,ui.GREEN,true)
 	ui.copy(BRIEF[town]+" Brake on gold to sign. You can retry missed orders.")
-	ui.copy("Your partner sets the route for these guests and goods on tour." if c.built.size()<9 else "Choose a permanent partner. The tour stays as printed.")
+	var reminder := Lists.advice(c,town)
+	if reminder: ui.label(ui.sheet,reminder,18,ui.RED,true)
+	else: ui.copy("Your partner sets the route for these guests and goods on tour." if c.built.size()<9 else "Choose a permanent partner. The tour stays as printed.")
 	var choices := {}
 	var compare: bool = c.built.size()==9 and c.winter.job<0 and town not in c.winter.supplied
 	if c.built.size()==9 and town not in c.winter.supplied and not (c.winter.job==town and c.winter.engine_used):
@@ -328,10 +335,10 @@ func details(ui):
 	for pair in Pairs.notes(c).values():
 		if not pair.has("met") and pair.ready and pair.source==town: pairs[pair.recipient] = pair
 	if pairs: ui.sheet.add_theme_constant_override("separation",2)
-	var guests := []
+	var crew_guests := []
 	for other in 3:
 		if town==other: continue
-		if c.built.size()<9 and crew_link(c,town,other): guests.append(other)
+		if c.built.size()<9 and crew_link(c,town,other): crew_guests.append(other)
 		var line := corridor(c,town,other)
 		var reward := terms(c,line,other,other)
 		if c.built.size()==9:
@@ -346,8 +353,12 @@ func details(ui):
 			elif invite and town in c.winter.supplied:
 				reward += "\n"+("Spring seat already open" if c.outings.relief_links(c,town)&(1<<other) else "Open a spring seat")+" on "+c.NAMES[line]
 			if compare: reward += "\nComparing crews…"
-		if other in guests: reward += "\n"+forecast(c,town,other,false)
+		if other in crew_guests: reward += "\n"+forecast(c,town,other,false)
 		var label: String = "Send to "+c.NAMES[other]
+		if c.built.size()==9 and Lists.fits(guests,c.built):
+			var needed := Lists.due(c,guests,town)
+			if other in needed: label += "    ★"
+			elif needed and c.built.count(town)-sent[town].size()<=needed.size(): label += "    •    Risks guest list"
 		var lost := Links.closes(c,town,other)
 		if lost>=0: label += "    •    Closes "+c.NAMES[lost]+(" depot" if c.outings.stage(c)>=0 else " return coach")
 		label += "    /    "+reward
@@ -355,10 +366,10 @@ func details(ui):
 		var choice = ui.button(ui.sheet,label,ui.chapter.board.choose.bind(ui,town,other),ui.RED if pairs.has(other) or c.goal()==other else ui.GREEN)
 		choice.name = "Buyer%d"%other
 		if compare: choices[other] = choice
-	if guests:
+	if crew_guests:
 		ui.label(ui.sheet,"Crew badges    /    Change the return load",18,ui.GREEN,true)
 		ui.copy("A dash means no meeting yet. (+) shows extra trains. Estimates use "+("your saved plan." if c.sites else "a balanced plan."))
-		for other in guests:
+		for other in crew_guests:
 			var line := corridor(c,town,other)
 			var title: String = "Invite "+c.NAMES[other]+"    /    "+terms(c,line,other,town)
 			ui.button(ui.sheet,title+"\n"+CUES[other]+"    •    "+forecast(c,town,other,true),ui.chapter.board.choose.bind(ui,town,other,true),ui.INK)

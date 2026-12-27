@@ -17,7 +17,8 @@ func open(ui):
 	guests = 7
 	for town in 3:
 		if p.draft.count(town)>=4: guests &= ~(1<<town)
-	if origin=="delivery_plan": guests = 1<<p.deliveries.buyer
+	if p.guests: guests = p.guests[0]
+	elif origin=="delivery_plan": guests = 1<<p.deliveries.buyer
 	ui.open("invitation_plan")
 
 func compare(c,p):
@@ -90,6 +91,11 @@ func key(ui,code: int):
 	if code in [KEY_A,KEY_S,KEY_D]:
 		var toggle := 1<<[KEY_A,KEY_S,KEY_D].find(code)
 		if guests!=toggle: guests ^= toggle
+	elif code==KEY_X and p.guests:
+		p.remember()
+		p.guests = []
+		ui.open("works_plan")
+		return
 	elif code==KEY_R and fallback:
 		guests = fallback
 	elif code==KEY_Q and order>=0:
@@ -97,8 +103,10 @@ func key(ui,code: int):
 	elif code-KEY_1 in range(3):
 		var choice: Dictionary = rows[code-KEY_1].plan
 		if not choice: return
-		if choice.changed:
+		var pin := [guests,rows[code-KEY_1].hub]
+		if choice.changed or pin!=p.guests:
 			p.remember()
+			p.guests = pin
 			p.draft = choice.sites.duplicate()
 			p.service_edits = choice.changed.duplicate()
 		ui.open("works_plan")
@@ -144,5 +152,8 @@ func page(ui):
 	elif not rows.any(func(row): return not row.plan.is_empty()):
 		ui.copy("No selected host can receive two orders. "+("Try holding this shipment or change hosts." if spend else "Choose another host."))
 	else:
-		ui.copy("Choose a railway to copy its building changes. No orders are reserved. Z undoes the changes in Nine works.")
-	ui.button(ui.sheet,"Esc    Back to "+("deliveries" if origin=="delivery_plan" else "Nine works"),key.bind(ui,KEY_ESCAPE),ui.INK)
+		ui.copy("Choose a railway to pin these evenings to your draft. Orders stay open. Z undoes the change in Nine works.")
+	var footer := HBoxContainer.new()
+	ui.sheet.add_child(footer)
+	if p.guests: ui.button(footer,"X    Unpin evenings",key.bind(ui,KEY_X),ui.RED)
+	ui.button(footer,"Esc    Back to "+("deliveries" if origin=="delivery_plan" else "Nine works"),key.bind(ui,KEY_ESCAPE),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

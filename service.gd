@@ -915,6 +915,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		var shop = council.shift.shop
 		if shop.owner>=0 or shop.diverted: data.set_value("station","company_store",[shop.owner,shop.opened,shop.diverted])
 		if council.shift.ticket>=0: data.set_value("station","founders_shift",[council.built.size(),council.shift.ticket,council.shift.step])
+		if council.orders.guests: data.set_value("station","guest_list",council.orders.guests)
 		if council.sites: data.set_value("station","works_plan",council.sites)
 		if council.winter.volunteer>=0: data.set_value("station","volunteer_town",council.winter.volunteer)
 		if council.winter.preferred: data.set_value("station","winter_order",council.winter.preferred)
@@ -1379,6 +1380,7 @@ func try_restore(path: String) -> int:
 	council.shift.school.restore(council,data.get_value("station","wagon_crews",0))
 	council.shift.restore_passes(council,data.get_value("station","founders_passes",[]))
 	council.shift.deck.restore(council,data.get_value("station","wagon_deck",[]))
+	council.orders.Lists.restore(council,data.get_value("station","guest_list",[]))
 	council.restore_sites(data.get_value("station","works_plan",[]))
 	council.plans.restore(self,data.get_value("station","town_plans",[]))
 	first_load = -1

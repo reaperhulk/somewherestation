@@ -87,6 +87,7 @@ static func page(ui):
 		var buyer: int = row.buyer
 		var name: String = c.NAMES[buyer]
 		var title: String = str(index)+"    "+name
+		if c.orders.Lists.fits(c.orders.guests,c.built) and c.orders.guests[0]&(1<<buyer): title += "    ★"
 		var reward: String = preload("res://town_stories.gd").TITLES[buyer]
 		if c.orders.spring_invite(c,buyer):
 			reward += "    /    "+("both lines" if balanced else c.NAMES[c.orders.corridor(c,buyer,c.outings.terminal(c))])

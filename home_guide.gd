@@ -21,6 +21,7 @@ var town := -1
 var target := -1
 var route := []
 var sites := []
+var guests := []
 var winter_order := []
 var volunteer := -1
 var starts := []
@@ -73,6 +74,7 @@ func choose_start(ui,index: int):
 	town = plan.town
 	target = plan.target
 	route = plan.route.duplicate()
+	guests = []
 	sites.clear()
 	winter_order = []
 	volunteer = -1
@@ -160,6 +162,7 @@ func prepare(ui,i: int):
 	comparing = false
 	town = i
 	today = ui.s.level<4 and not ui.s.celebrated
+	guests = []
 	sites.clear()
 	winter_order = []
 	volunteer = -1
@@ -216,6 +219,7 @@ func confirm(ui):
 	comparing = false
 	starts.clear()
 	c.sites = sites.duplicate()
+	c.orders.guests = guests.duplicate()
 	c.winter.preferred = winter_order.duplicate()
 	c.winter.volunteer = volunteer
 	if c.Pair.valid(c,pair.draft): c.partnership = pair.draft.duplicate()

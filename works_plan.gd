@@ -5,6 +5,7 @@ extends RefCounted
 const Plans = preload("res://service_plans.gd")
 const SITES := Plans.SITES
 var deliveries := preload("res://delivery_plan.gd").new()
+var guests := []
 var invitations := preload("res://invitation_plan.gd").new()
 var stories := preload("res://town_stories.gd").new()
 var wire := preload("res://wire_practice.gd").new()
@@ -36,6 +37,7 @@ func prepare(ui):
 	service_edits.clear()
 	var c = ui.s.council
 	var guide = ui.chapter.board.guide
+	guests = (guide.guests if c.home<0 else c.orders.guests).duplicate()
 	base = guide.town if c.home<0 else c.home
 	winter_order = (guide.winter_order if c.home<0 else c.winter.preferred).duplicate()
 	volunteer = guide.volunteer if c.home<0 else c.winter.volunteer
@@ -54,7 +56,7 @@ func fill(side: int):
 		draft.append(base if i%3==2 else (base+offset)%3)
 
 func remember():
-	history.append([draft.duplicate(),service_edits.duplicate()])
+	history.append([draft.duplicate(),service_edits.duplicate(),guests.duplicate()])
 	service_edits.clear()
 
 func undo(ui):
@@ -62,6 +64,7 @@ func undo(ui):
 	var previous: Array = history.pop_back()
 	draft = previous[0]
 	service_edits = previous[1]
+	guests = previous[2]
 	ui.open("works_plan")
 
 func preset(ui,side: int):
@@ -85,6 +88,7 @@ func close(ui,keep: bool):
 		if keep:
 			if guide.target!=draft[0]: guide.route.clear()
 			guide.target = draft[0]
+			guide.guests = guests.duplicate()
 			guide.sites = draft.duplicate()
 			guide.winter_order = winter_order.duplicate()
 			guide.volunteer = volunteer
@@ -92,6 +96,7 @@ func close(ui,keep: bool):
 		ui.open("home_preview")
 	else:
 		if keep:
+			c.orders.guests = guests.duplicate()
 			c.sites = draft.duplicate()
 			c.winter.preferred = winter_order.duplicate()
 			c.winter.volunteer = volunteer
@@ -239,6 +244,7 @@ func page(ui):
 		summary = "%d shared letters    •    Winter bay at %s    /    %s    •    Spring    /    %s"%[shared,c.NAMES[sender],benefit,"2 groups" if counts[sender]>=3 else "1 group" if counts[sender] else "no bay"]
 	if depots and c.plans.loan_from<0:
 		summary = "%d shared letters    •    Hold one order per neighbour until work nine for both spring lines and all sidings."%shared
+	if guests: summary = c.orders.Lists.summary(c,guests,draft)
 	var forecast_row := HBoxContainer.new()
 	ui.sheet.add_child(forecast_row)
 	ui.label(forecast_row,summary,16,ui.RED,true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
