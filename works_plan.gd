@@ -125,6 +125,7 @@ func projected(c):
 func forecast(c,sites := draft):
 	var v = c.get_script().new()
 	v.home = base
+	v.winter.sister_line = c.winter.sister_line
 	v.built = sites.duplicate()
 	v.shift.shop.owner = c.shift.shop.owner
 	v.plans.partner = c.plans.partner
@@ -228,6 +229,14 @@ func page(ui):
 			wagons.text += "  ◆"
 			wagons.mouse_filter = Control.MOUSE_FILTER_STOP
 			wagons.tooltip_text = "Finish a charter and reunite a crew from the third work here or later. Trade the rear three wagons with home in winter ("+v.winter.EXCHANGE[town]+")."
+		var sisters: int = c.winter.sister_line
+		if sisters>=3 and c.MASK[sisters]&(1<<town):
+			var other: int = c.MASK.find(c.MASK[sisters]^(1<<town))
+			var six: bool = counts[town]>=3 and counts[other]>=3
+			wagons.text += "  ♥"
+			wagons.mouse_filter = Control.MOUSE_FILTER_STOP
+			var offer := "Swap six wagons" if six else "Swap four wagons"
+			wagons.tooltip_text = offer+" with "+c.NAMES[other]+". Three works in each sister town unlock six." + ("\n"+wagons.tooltip_text if wagons.tooltip_text else "")
 		var seats = ui.label(table,"2" if counts[town]>=3 else "1    /    2 if first host",16,ui.INK)
 		if counts[town]>=4:
 			seats.text += "    + return coach"

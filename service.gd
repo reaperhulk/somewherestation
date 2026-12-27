@@ -961,6 +961,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 			if riders.first>=0 or riders.earned or riders.requests: data.set_value("station","post_riders",[riders.earned,riders.first,riders.phase,riders.requests])
 		if council.water.job>=0 or council.water.served:
 			data.set_value("station","summer_water",council.water.pack())
+		if council.winter.sister_line>=3: data.set_value("station","sister_crew",council.winter.sister_line)
 		if council.winter.job>=0 or council.winter.supplied:
 			data.set_value("station","winter_freight",council.winter.pack())
 			var meal = council.winter.breakfast
@@ -1440,6 +1441,8 @@ func try_restore(path: String) -> int:
 	if council.built.size()==9 and post is int and post in range(8): council.tour.post = post
 	# Passenger replay needs the winter base. Freight holds in turn
 	# depend on whether replay restored a live passenger booking.
+	var crew = data.get_value("station","sister_crew",-1)
+	if council.home>=0 and crew is int and crew==charter.sister_line(council): council.winter.sister_line = crew
 	var winter_data = data.get_value("station","winter_freight",[])
 	council.winter.restore_crews(council,winter_data)
 	council.winter.breakfast.restore(council.winter,data.get_value("station","school_breakfast",[]))

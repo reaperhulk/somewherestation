@@ -155,6 +155,10 @@ func run_line(route: int,kind: int,hit: bool,omit := ""):
 	if hit:
 		gain[c.letters.goods(route,kind)] += 1 if kind==2 else 3
 		if kind==2: gain[2] += 1
+	# The optional booking can fail independently of the two platform stops.
+	var sisters: Array = s.charter.sister_goods(c,3+route)
+	if sisters:
+		for i in 3: gain[i] += sisters[i]
 	for i in 3: assert(c.stock[i]==before[i]+gain[i])
 	assert(c.letters.choices[route].size()==index%3+int(hit))
 	if hit: assert(not c.letters.deliver(s,index,kind))

@@ -101,6 +101,11 @@ func charter(leg: int,twin: bool):
 	assert(not game.driver and not game.moving)
 	var front: int = pair[leg] if leg>=0 else -1
 	assert(c.builders==[front,-1,-1])
+	# Both stops hit gold even if the player skips the recruitment whistle.
+	if not twin:
+		assert(c.winter.sister_line==5)
+		load[1] += 2
+		load[2] += 2
 	if leg>=0: load[front] += Builders.amount(c,front)
 	assert(c.stock==load and reload_game(s).council.builders==c.builders)
 	assert(Builders.open_run(c)==(leg<0))

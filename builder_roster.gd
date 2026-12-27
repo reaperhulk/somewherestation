@@ -49,6 +49,7 @@ func begin(desk):
 	name = "BuilderRoster"
 	model = c.get_script().new()
 	model.home = c.home
+	model.winter.sister_line = c.winter.sister_line
 	model.tour.charter_record = c.tour.charter_record.duplicate()
 	model.tour.reunions.earned = c.tour.reunions.earned
 	model.built = c.built.duplicate()

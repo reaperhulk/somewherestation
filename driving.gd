@@ -1288,6 +1288,9 @@ func advance(delta: float) -> float:
 			if sister_load:
 				if not second_leg: sister_first = true
 				elif sister_first:
+					if s.council.winter.sister_line<0:
+						s.council.winter.sister_line = s.charter.sister_line(s.council)
+						s.register.entries[0].notes.append("Winter crew hired    •    R then X to exchange wagons between sister towns.")
 					for i in 3: s.council.stock[i] += sister_load[i]
 					s.register.entries[0].notes.append("Sister towns    •    Two gold stops    "+sister_label)
 			if first_load: bonus = first_load.deliver(s)

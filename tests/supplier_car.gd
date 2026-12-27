@@ -68,6 +68,10 @@ func run():
 		if yard: assert(game.transfer_car and game.transfer_car.origin==2 and game.transfer_car.supplier<0)
 		else: assert(not game.transfer_car)
 		gain[origin] += 1
+		if supplier==0:
+			# This shipment rides the Orchard Flyer before the first work.
+			gain[1] += 1
+			gain[2] += 1
 		for i in 3: assert(c.stock[i]==before[i]+gain[i])
 		assert(s.register.entries[0].notes.any(func(note): return note.begins_with(source+" delivery")))
 		assert(reload_game(s).council.stock==c.stock)

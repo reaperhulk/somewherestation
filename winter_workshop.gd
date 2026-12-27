@@ -67,6 +67,30 @@ func setup_workshop(desk):
 		var b = ui.button(row,"%d    "%towns.size()+action+"    /    "+count,choose.bind(KEY_1+towns.size()-1),ui.GREEN)
 		b.disabled = not next
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
+	if yard.sister_slots:
+		ui.sheet.add_theme_constant_override("separation",2)
+		var compact: bool = yard.bay or yard.stage_swaps or yard.builders or yard.teamsters>=0
+		var choices := row
+		if compact:
+			for b in row.get_children():
+				b.text = b.text.replace(" now","").replace("Pact    •    Swap rears","Pact").replace("    /    "," / ")
+				b.add_theme_font_size_override("font_size",15)
+		else:
+			choices = HBoxContainer.new()
+			ui.sheet.add_child(choices)
+			ui.label(choices,"♥    "+c.NAMES[yard.sister_line],16,ui.GREEN,true)
+		for action in [yard.SISTERS,yard.SIX]:
+			var six: bool = action==yard.SIX
+			if six and yard.sister_slots.size()<6: continue
+			var next: Array = yard.workshop_move(founder,action,at)
+			var count := "%d left"%yard.distances[next] if next else "No change"
+			var title := "C   ♥ 6" if six else "X   ♥ 4"
+			if not compact: title = "C   Ends + second wagons" if six else "X   Front for rear"
+			var b = ui.button(choices,title+" / "+count,choose.bind(KEY_C if six else KEY_X),ui.GREEN)
+			b.disabled = not next
+			b.size_flags_horizontal = SIZE_EXPAND_FILL
+			b.add_theme_font_size_override("font_size",15)
+			b.tooltip_text = yard.sister_route(c,action)
 	var crews: HBoxContainer
 	if yard.builders or yard.teamsters>=0:
 		crews = HBoxContainer.new()
@@ -165,6 +189,8 @@ func choose(code: int):
 		path = result.path
 	elif code in [KEY_D,KEY_E] and yard.stage_swaps.size()>int(code==KEY_E):
 		town = yard.stage_swaps.keys()[int(code==KEY_E)]
+	elif code==KEY_C and yard.sister_slots.size()==6: town = yard.SIX
+	elif code==KEY_X and yard.sister_slots: town = yard.SISTERS
 	elif yard.relay and code in [KEY_N,KEY_K,KEY_J]: town = yard.RELAY+[KEY_N,KEY_K,KEY_J].find(code)
 	elif code==KEY_J and yard.reunion: town = yard.REUNION
 	elif code==KEY_L and yard.bay: town = yard.BAY
@@ -199,7 +225,8 @@ func choose(code: int):
 		return
 	var remaining: int = yard.distances[at]
 	var title: String
-	if town>=yard.RELAY: title = "Relay ×%d"%[3*(town-yard.RELAY+1)]
+	if town in [yard.SISTERS,yard.SIX]: title = "C   Sisters ×6" if town==yard.SIX else "X   Sisters ×4"
+	elif town>=yard.RELAY: title = "Relay ×%d"%[3*(town-yard.RELAY+1)]
 	elif town==yard.REUNION: title = "Reunion"
 	elif town==yard.BAY: title = "Bay ×3"
 	elif town==yard.DOUBLE_BAY: title = "Bay ×6"
@@ -223,6 +250,9 @@ func choose(code: int):
 			status.text += "    •    Longer route"
 		confirm.text = "Return    Swap rear wagons" if town==yard.PACT else "Return    Move wagons with "+title
 		if town in [yard.BAY,yard.DOUBLE_BAY]: confirm.text = "Return    Rotate "+("six" if town==yard.DOUBLE_BAY else "three")+" wagons"
+		elif town in [yard.SISTERS,yard.SIX]:
+			confirm.text = "Return    Exchange six wagons" if town==yard.SIX else "Return    Exchange four wagons"
+			note.text = "“We still have the two tickets from opening day. You can read the same date on both.”"
 		elif town>=yard.RELAY:
 			confirm.text = "Return    Rotate %d wagons"%[3*(town-yard.RELAY+1)]
 			note.text = "“At the whistle we each send the same number of wagons one town along.”"

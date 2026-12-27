@@ -34,6 +34,21 @@ static func departures(c,save: bool) -> int:
 						next[end] = pos[dst]
 						next[src] = pos[end]
 					queue.append([next,item[1],item[2],item[3],false])
+			if item[4] and w.sister_line>=3:
+				var pair: Array = w.PAIRS[w.sister_line-3]
+				var next := pos.duplicate()
+				var slots := [0,-1]
+				var six: bool = c.built.count(pair[0])>=3 and c.built.count(pair[1])>=3
+				for slot in slots:
+					var a: int = w.goal.rfind(pair[0]) if slot<0 else w.goal.find(pair[0])+slot
+					var b: int = w.goal.rfind(pair[1]) if slot==0 else w.goal.find(pair[1])+maxi(slot,0)
+					next[a] = pos[b]
+					next[b] = pos[a]
+				queue.append([next,item[1],item[2],item[3],false])
+				if six:
+					var full := next.duplicate()
+					for side in 2: full[w.goal.find(pair[side])+1] = pos[w.goal.find(pair[1-side])+1]
+					queue.append([full,item[1],item[2],item[3],false])
 			if item[4] and w.relay:
 				for width in range(1,4):
 					var next := []

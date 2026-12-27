@@ -130,6 +130,8 @@ func run():
 	if not render:
 		# Fit the densest set of crews together at the minimum window size.
 		w.workshop_used = false
+		w.sister_line = 5
+		w.fit_sisters(c)
 		w.store_slots = [0,4,2]
 		w.pact_partner = 1
 		w.builders = [2,0]

@@ -62,6 +62,9 @@ func drive(choice: int,win: bool,offer := -1):
 	finish(line)
 	if choice==0 and not old: stock[town] += 2
 	if win and not old: stock[unit] += 4
+	var sisters: Array = s.charter.sister_goods(c,line)
+	if sisters:
+		for i in 3: stock[i] += sisters[i]
 	print("Trade ",town," choice ",choice," win ",win," expected ",stock," actual ",c.stock)
 	assert(c.stock==stock and c.contract==(win or old))
 	var saved = reload_game(s).council

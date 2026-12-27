@@ -161,6 +161,10 @@ func setup(desk):
 	if yard.bay: workshop.text = "R    Workshop + partner bay"
 	if yard.relay: workshop.text = "R    Workshop + all nine"
 	elif yard.reunion: workshop.text = "R    Workshop + reunion"
+	if yard.sister_slots:
+		workshop.text = "R    Workshop + sister towns"
+		workshop.tooltip_text = "X    "+yard.sister_route(c)
+		if yard.sister_slots.size()==6: workshop.tooltip_text += "\nC    "+yard.sister_route(c,yard.SIX)
 	workshop.add_theme_font_size_override("font_size",16)
 	workshop.size_flags_horizontal = SIZE_EXPAND_FILL
 	drive = ui.button(tools,"",depart,ui.RED)

@@ -47,6 +47,26 @@ const REUNION := 15
 var reunion := []
 const RELAY := 16 # Front one, front two, whole row.
 var relay := []
+const SISTERS := 19
+const SIX := 20
+var sister_line := -1
+var sister_slots := []
+
+# Each pair is exchanged in both the freight and numbered wagon previews.
+func fit_sisters(c):
+	sister_slots.clear()
+	if sister_line not in range(3,6): return
+	var towns: Array = PAIRS[sister_line-3]
+	var a: int = towns[0]
+	var b: int = towns[1]
+	sister_slots = [offsets[a],offsets[b]+sizes[b]-1,offsets[b],offsets[a]+sizes[a]-1]
+	if c.built.count(a)>=3 and c.built.count(b)>=3:
+		sister_slots.append_array([offsets[a]+1,offsets[b]+1])
+
+func sister_route(c,action := SISTERS) -> String:
+	var towns: Array = PAIRS[sister_line-3]
+	return c.NAMES[towns[0]]+" ↔ "+c.NAMES[towns[1]]+("    /    Swap ends and second wagons" if action==SIX else "    /    Each front for the opposite rear")
+
 # Pair each home slot with one of the last three places in the large
 # town. The same exchanges operate on cargo and individual wagon tags.
 const PAIRING := [[0,1,2],[2,1,0],[1,2,0]]
@@ -156,6 +176,8 @@ func workshop_options() -> Array:
 	if paired_bay: options.append(DOUBLE_BAY)
 	if reunion: options.append(REUNION)
 	if relay: options.append_array([RELAY,RELAY+1,RELAY+2])
+	if sister_slots: options.append(SISTERS)
+	if sister_slots.size()==6: options.append(SIX)
 	return options
 var sizes := []
 var goal := []
@@ -222,6 +244,7 @@ func prepare(c):
 	fit_engine(c)
 	fit_stage(c)
 	fit_bay(c)
+	fit_sisters(c)
 	fit_reunion(c)
 	var stage := supplied.size()
 	builders = c.Builders.route(c,roster[stage],c.builders[roster[stage]]) if stage<3 else []
@@ -497,6 +520,12 @@ func workshop_move(owner: int,town: int,start: Array) -> Array:
 	return after if after and after!=start and distances.has(after) else []
 
 func crew_order(owner: int,town: int,start: Array) -> Array:
+	if town in [SISTERS,SIX]:
+		var count := 6 if town==SIX else 4
+		if job<0 or sister_slots.size()<count: return []
+		var out := start.duplicate()
+		for i in count: out[sister_slots[i]] = start[sister_slots[i^1]]
+		return out
 	if town>=RELAY:
 		if job<0 or not relay or town>RELAY+2: return []
 		var out := start.duplicate()
@@ -585,7 +614,8 @@ func call_workshop(c,town: int) -> bool:
 	ids = crew_order(owner,town,ids)
 	tracks = after
 	workshop_used = true
-	if town>=RELAY: c.report = "Relay ×%d    •    "%[3*(town-RELAY+1)]+relay_route(c)
+	if town in [SISTERS,SIX]: c.report = "Sister towns    •    "+sister_route(c,town)
+	elif town>=RELAY: c.report = "Relay ×%d    •    "%[3*(town-RELAY+1)]+relay_route(c)
 	elif town==REUNION: c.report = "Reunion    •    "+reunion_route(c)
 	elif town in [BAY,DOUBLE_BAY]: c.report = ("Six wagons" if town==DOUBLE_BAY else "Three wagons")+"    •    "+bay_route(c)
 	elif town==TEAMSTERS: c.report = "Teamsters    •    "+team_route(c)

@@ -55,6 +55,10 @@ For example, the Ortegas in Red Bluff are waiting for roofing tin and the school
 
 After choosing home, drive the [train marked ♥](docs/sister-train.jpg). [Stop on gold at both platforms](docs/sister-stop.jpg) to earn one extra supply from each town. Each of the first two works you build in either town adds one more supply from its partner. For example, a Cottonwood packing shed raises the Flyer’s reward to one food and two hands. Build Silver Bend’s hiring hall next and you’ll get two of each. The reward lasts until the ninth work opens. The timetable shows guaranteed supplies. Hover over the train for the extra shipment.
 
+**Keep the crew for winter.** Your first pair of gold stops on the marked train hires both towns’ crews. In **Plan nine works**, hover over the ♥ in the winter wagon column to see how many wagons they can move. The crew stays with you even after construction ends.
+
+In [Winter freight](docs/sister-winter.jpg), press **R** before planning a departure. Press **X** to trade each town’s front wagon for the other’s rear wagon. If you built at least three works in each sister town, **C** also trades their second wagons. Compare the two previews. A wagon already in the right place can make the smaller exchange better. **Return** spends the delivery’s one workshop move, **Esc** leaves everything in place, and **A** on the winter board checks the shortest timetable with all crews.
+
 Open [a home preview](docs/first-stores.jpg) to see the supplies. **F** switches the first project. **H** suggests trains for the remaining supplies. Confirming a home puts the load into stock once. Keep the full load and make that town home to start with its first railway bonus already in progress. These examples use the ordinary timetable after the night train.
 
 | Teacher and home | First departure | What you can do next |

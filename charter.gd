@@ -97,7 +97,8 @@ func sister_goods(c,line: int) -> Array:
 func sister_hint(c,line: int) -> String:
 	var goods := sister_goods(c,line)
 	if not goods: return ""
-	return "Sister towns    /    Two gold stops earn +"+c.quantities(goods)+"\nEach new work increases the other town’s shipment, up to three each."
+	var crew := "Winter crew hired" if c.winter.sister_line==line else "Two gold stops also hire the winter crew"
+	return "Sister towns    /    Two gold stops earn +"+c.quantities(goods)+"\nEach new work increases the other town’s shipment, up to three each.\n"+crew+"    •    Three works in each town let them trade six wagons."
 
 func deliver(s, p: int, f: int, notes: Array) -> String:
 	var earned := []

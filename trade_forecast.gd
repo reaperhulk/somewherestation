@@ -17,6 +17,7 @@ static func yard_for(c,town: int) -> Dictionary:
 	var live = c.winter
 	if c.built.size()!=9 or live.job>=0 or town in live.supplied: return {}
 	var w = live.get_script().new()
+	w.sister_line = live.sister_line
 	w.supplied = live.supplied.duplicate()
 	w.roster = live.roster.duplicate()
 	w.job = town
@@ -62,6 +63,8 @@ static func tactic(c,action: int) -> String:
 	if action==w.TEAMSTERS: return "Teamsters"
 	if action==w.BAY or action==w.DOUBLE_BAY: return "Spare bay"
 	if action==w.REUNION: return "Reunion"
+	if action==w.SISTERS: return "Sisters ×4"
+	if action==w.SIX: return "Sisters ×6"
 	return "Relay"
 
 func compare(ui,town: int,choices: Dictionary,footer):

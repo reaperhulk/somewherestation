@@ -4,7 +4,7 @@ extends RefCounted
 # (9..17, numbered by the wagon's position when the engine arrives).
 const SHUNT := 6
 const PULL := 9
-const WORK := 18 # 18..20 for the first workplace, 21 for a circuit pact, 22 for a store, 23..28 for stage roads, 29 for builders, 30 for teamsters, 31..32 for the partner bay, 33 for reunions, 34..36 for relays
+const WORK := 18 # 18..20 for the first workplace, 21 for a circuit pact, 22 for a store, 23..28 for stage roads, 29 for builders, 30 for teamsters, 31..32 for the partner bay, 33 for reunions, 34..36 for relays, 37..38 for sister towns
 const STAR := 16
 const WORKSHOP := 8
 const LOAN := 1
@@ -80,8 +80,8 @@ func find(c,combine := false,save_gold := false,cancel: Semaphore = null):
 		# A three-way rotation can replace two single exchanges.
 		if left&WORKSHOP and w.relay: minimum = 0
 		elif left&WORKSHOP and w.paired_bay: minimum = maxi(0,minimum-4)
-		elif left&WORKSHOP and w.reunion: minimum = maxi(0,minimum-3)
-		elif left&WORKSHOP and (w.bay or w.store_slots or w.stage_swaps or w.builders or w.teamsters>=0): minimum = maxi(0,minimum-2)
+		elif left&WORKSHOP and (w.reunion or w.sister_slots.size()==6): minimum = maxi(0,minimum-3)
+		elif left&WORKSHOP and (w.sister_slots or w.bay or w.store_slots or w.stage_swaps or w.builders or w.teamsters>=0): minimum = maxi(0,minimum-2)
 		elif left&WORKSHOP and (c.built[0]!=2 or w.pact_partner>=0): minimum = maxi(0,minimum-1)
 		if [paid+minimum,(available-left)&GOLD,path.size()+minimum]>=best: continue
 		expanded += 1
@@ -122,7 +122,9 @@ func find(c,combine := false,save_gold := false,cancel: Semaphore = null):
 func summary() -> String:
 	var codes := []
 	for move in route:
-		if move>=WORK+16: codes.append("R·Relay%d"%[3*(move-WORK-15)])
+		if move==WORK+20: codes.append("R·C Sisters6")
+		elif move==WORK+19: codes.append("R·X Sisters4")
+		elif move>=WORK+16: codes.append("R·Relay%d"%[3*(move-WORK-15)])
 		elif move==WORK+15: codes.append("R·Reunion")
 		elif move==WORK+14: codes.append("R·Bay6")
 		elif move==WORK+13: codes.append("R·Bay3")
