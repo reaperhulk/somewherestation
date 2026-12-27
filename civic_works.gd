@@ -36,6 +36,11 @@ var carving_start := -1
 var branch := -1
 const Sign = preload("res://loading_sill.gd")
 const CUTS := 24
+const PAIR_SPACE := 2*CUTS+12
+var arrivals := []
+var route_buyer := -1
+var pair_sign := AABB()
+var backing := []
 
 # The cupola shares the round hardware batch with its swinging bell.
 const PIVOT := Vector3(0,3.57,0)
@@ -120,31 +125,67 @@ func fit_placard():
 		for y in [-.194,.194]:
 			part(p+Vector3(edge*.408,y,.058),Vector3(.044,.044,.016),IVORY,Vector3(0,0,PI/4),5)
 	carving_start = groups[5].size()
-	for i in CUTS: part(p,Vector3.ONE*.001,IRON,Vector3.ZERO,5)
+	backing = groups[5].slice(placard_start+2)
+	for i in CUTS+PAIR_SPACE: part(p,Vector3.ONE*.001,IRON,Vector3.ZERO,5)
 
-func show_pickup(rank: int):
-	if placard_start<0: return
-	if rank>=level: rank = -1
-	if pickup==rank: return
-	pickup = rank
-	var batch: MultiMesh = batches[5]
-	if rank<0:
-		batch.visible_instance_count = placard_start
-		return
-	# Reuse the coach reliefs, enlarged to the workshop's sign scale.
-	match branch:
+func cargo(city: int,rank: int,at: Vector3,scale_xy: float):
+	var cuts: Array = groups[0]
+	var start := cuts.size()
+	match city:
 		0: Sign.iron(self,Vector3.ZERO,rank)
 		1: Sign.produce(self,Vector3.ZERO,rank)
 		2: Sign.theatre(self,Vector3.ZERO,rank)
+	assert(cuts.size()-start<=CUTS)
+	var mount := Transform3D(Basis.from_scale(Vector3(scale_xy,scale_xy,3.)),at)
+	for i in range(start,cuts.size()): cuts[i][0] = mount*cuts[i][0]
+
+# A twin plate hangs above an outbound order. When the last order leaves
+# it takes the lower position, retaining both original inbound waybills.
+func route_plates():
+	var center := placard.get_center()
+	var pair := center+(Vector3.UP*.55 if pickup>=0 else Vector3.FORWARD*.025)
+	pair_sign = AABB(pair-Vector3(.68,.228,.075),Vector3(1.36,.456,.16))
+	if pickup>=0:
+		for side in [-1,1]:
+			part(center+Vector3(side*.365,.274,-.05),Vector3(.05,.28,.045),IRON)
+	part(pair,Vector3(1.34,.445,.077),BRASS)
+	for i in 2:
+		var source: int = arrivals[i][0]
+		var p := pair+Vector3(.322*(2*i-1),0,.039)
+		part(p,Vector3(.626,.397,.022),TRIM[source])
+		part(p+Vector3.BACK*.012,Vector3(.568,.339,.015),Sign.INK)
+		cargo(source,arrivals[i][1],p+Vector3.BACK*.025,4.84)
+	for side in [-1,1]:
+		part(pair+Vector3(0,side*.158,.055),Vector3(.066,.066,.018),IVORY,Vector3(0,0,PI/4))
+
+func hit_route(camera: Camera3D,pixel: Vector2) -> bool:
+	if not arrivals: return false
+	var origin := to_local(camera.project_ray_origin(pixel))
+	var ray := global_basis.inverse()*camera.project_ray_normal(pixel)
+	return ray.z<0. and pair_sign.intersects_ray(origin,ray)!=null
+
+func show_pickup(rank: int,inbound := []):
+	if placard_start<0: return
+	if rank>=level: rank = -1
+	if pickup==rank and arrivals==inbound: return
+	pickup = rank
+	arrivals = inbound
+	var batch: MultiMesh = batches[5]
 	var cuts: Array = groups[0]
-	assert(cuts.size()<=CUTS)
-	var mount := Transform3D(Basis.from_scale(Vector3(6.95,6.95,3.)),placard.get_center()+Vector3.BACK*.046)
+	# With no pickup keep only the iron bracket. The route frames and
+	# carvings share the existing shadowless trim MultiMesh.
+	var first := placard_start+(2 if inbound or rank>=0 else 0)
+	if rank>=0:
+		cuts.append_array(backing)
+		cargo(branch,rank,placard.get_center()+Vector3.BACK*.046,6.95)
+	if inbound: route_plates()
+	assert(first+cuts.size()<=batch.instance_count)
 	for i in cuts.size():
 		var cut: Array = cuts[i]
-		batch.set_instance_transform(carving_start+i,mount*cut[0])
-		batch.set_instance_color(carving_start+i,cut[1])
-		batch.set_instance_custom_data(carving_start+i,cut[2])
-	batch.visible_instance_count = carving_start+cuts.size()
+		batch.set_instance_transform(first+i,cut[0])
+		batch.set_instance_color(first+i,cut[1])
+		batch.set_instance_custom_data(first+i,cut[2])
+	batch.visible_instance_count = first+cuts.size()
 	cuts.clear()
 
 func signboard(title: String, p: Vector3, width: float, paint: String):

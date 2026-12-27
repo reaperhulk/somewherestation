@@ -94,6 +94,7 @@ run_suite mesa_line "Mesa line" -- --integration
 run_suite mesa_freight "Mesa freight" -- --integration
 run_suite mesa_survey "Mesa survey" -- --integration
 run_suite landmarks Landmarks -- --integration
+run_suite route_plates "Route plates" -- --integration
 run_suite railway_vane "Railway vane" -- --integration
 run_suite spring_bay "Spring bay" -- --integration
 run_suite breakfast_car "Breakfast car" -- --integration

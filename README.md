@@ -1004,6 +1004,8 @@ Before the first investment, choose **[Compare works](docs/compare-works.jpg)** 
 
 Visit a town from **Council → Works ledger**. The small painted sign beside the workplace shows its oldest waiting shipment. For example, look for [apple crates at the packing shed](docs/sign-1.jpg) or [velvet curtains at the grand theatre](docs/landmark-2-6.jpg). Click either sign or press **Return** to review the order. A missed pickup leaves the sign in place. A delivery changes it to the next shipment or takes it down if the town has no more orders.
 
+After the ninth opening, look for two brass plaques above the pickup sign. They show the actual loads that earned a shared depot at the [forge](docs/route-plates-0.jpg), [packing shed](docs/route-plates-1.jpg) or [opera house](docs/route-plates-2.jpg). In a valley with one large terminal, [two shipments from the same town](docs/route-plates-return.jpg) mark a return coach. If the buyer has no workplace, look at [the supplier](docs/route-plates-supplier.jpg). Click the pair or press **Shift + Return** to see the buyer’s route and reward. Once the last pickup leaves, [the plaques move down](docs/route-plates-only.jpg) and still open the route.
+
 Choose a workplace and [pick its trade partner](docs/order-choice.jpg). Drive the single-stop service to the workplace. Its neighbours will collect the goods on a connecting train. This special trip uses the cab in place of the ice cream challenge. Ordinary station bookings still offer ice cream.
 
 | Town | Job | Controls |
@@ -1059,6 +1061,8 @@ Across the same 384 comparisons, guest crews shortened six closing tours and loc
 #### Freight rendering checks
 
 Run `tests/landmarks.gd` and `tests/work_orders.gd` with `-- --integration --pictures --profile-pickups` at 1280 × 720. In Linux software Vulkan, the first pickup signs at the three fully developed workplaces added 180 visible primitives for tongs, 348 for apples and 264 for gloves. Visible draw calls, shadow calls and shadow primitives stayed constant on Eco, Balanced and Ultra. The signs share the existing trim batch. Highlighting a matching pickup in the freight case changed only the paint and kept all four counters identical on each preset. These counters measure scene complexity and cannot predict Mac frame rates.
+
+To compare the forge with and without the two inbound plaques, run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/route_plates.gd -- --integration --pictures --profile`. On Linux software Vulkan, adding apples and gloves above the tongs added 528 visible primitives on each preset. Visible draws stayed at 40, with 15 shadow draws on Eco and Balanced and 21 on Ultra. Shadow primitives were unchanged.
 
 ### The closing tour
 

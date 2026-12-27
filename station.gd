@@ -1544,6 +1544,14 @@ var sign_press := Vector2.INF
 func order_at_site() -> bool:
 	return visiting>=0 and desk.page=="" and desk.chapter.visible and not moving and not follow and service.council.orders.ready(service.council,visiting)
 
+func at_route_sign() -> bool:
+	return visiting>=0 and desk.page=="" and desk.chapter.visible and not moving and not follow and landmarks[visiting]!=null and not landmarks[visiting].arrivals.is_empty()
+
+func read_route_sign():
+	var buyer: int = landmarks[visiting].route_buyer
+	desk.open("freight_links")
+	desk.sheet.get_node("Link%d"%buyer).grab_focus()
+
 func build_exchange_clock():
 	var p = service.council.plans
 	if p.host<0: return
@@ -1594,6 +1602,21 @@ func build_landmarks():
 	build_exchange_clock()
 	fit_works()
 
+func fit_signs():
+	var c = service.council
+	var inbound := [[],[],[]]
+	var buyers := [0,1,2]
+	for row in c.orders.Links.routes(c):
+		if row.blocked<0 and row.next<0:
+			# A town without a workplace borrows the sender’s bracket.
+			var host: int = row.buyer if row.buyer in c.built else row.slots.front().source
+			buyers[host] = row.buyer
+			for slot in row.slots: inbound[host].append([slot.source,slot.rank])
+	for i in 3:
+		if landmarks[i]:
+			landmarks[i].route_buyer = buyers[i]
+			landmarks[i].show_pickup(c.orders.sent[i].size(),inbound[i])
+
 func fit_works():
 	var c = service.council
 	for i in 3:
@@ -1605,7 +1628,6 @@ func fit_works():
 		var concert: int = c.winter.fiddle_line if i==2 else -1
 		if landmarks[i]:
 			if landmarks[i].seals==seals and landmarks[i].concert_line==concert and landmarks[i].level==count and landmarks[i].winter_crew==crew and landmarks[i].bay_owner==lender:
-				landmarks[i].show_pickup(c.orders.sent[i].size())
 				if i==1 and delivery>=0: landmarks[i].serve(c.winter.breakfast.gifts)
 				continue
 			landmarks[i].free()
@@ -1613,10 +1635,10 @@ func fit_works():
 		if count or delivery>=0:
 			var work := CivicWorks.new()
 			work.build(i,count,crew,lender,concert,seals)
-			work.show_pickup(c.orders.sent[i].size())
 			if i==1 and delivery>=0: work.serve(c.winter.breakfast.gifts)
 			add_child(work)
 			landmarks[i] = work
+	fit_signs()
 
 func build_shop(level: int):
 	# Keep the completed street in one set of batches as the town grows.
@@ -2017,9 +2039,7 @@ func refresh():
 		if service.council.plans.host>=0 and not exchange_clock: build_exchange_clock()
 		fit_apple()
 		if service.council.winter.supplied or service.council.first.seals: fit_works()
-		elif service.council.built:
-			for i in 3:
-				if landmarks[i]: landmarks[i].show_pickup(service.council.orders.sent[i].size())
+		elif service.council.built: fit_signs()
 		fit_cisterns()
 		fit_stage_stop()
 	if mesa_line: mesa_line.decorate(service.council.connections)
@@ -2482,12 +2502,17 @@ func _unhandled_input(event):
 					elif plate>=0 and night_office.plate_at(camera,point)==plate: night_office.inspect(self,plate)
 					else: desk.open("autumn_mail")
 				return
-		if order_at_site():
+		if at_route_sign() or order_at_site():
 			var down_at := sign_press
 			sign_press = Vector2.INF
-			if landmarks[visiting].hit_sign(camera,event.position):
+			var site = landmarks[visiting]
+			if site.hit_route(camera,event.position):
 				if event.pressed: sign_press = event.position
-				elif down_at.distance_to(event.position)<5.: service.council.orders.offer(desk,visiting)
+				elif down_at.distance_to(event.position)<5. and site.hit_route(camera,down_at): read_route_sign()
+				return
+			if order_at_site() and site.hit_sign(camera,event.position):
+				if event.pressed: sign_press = event.position
+				elif down_at.distance_to(event.position)<5. and site.hit_sign(camera,down_at): service.council.orders.offer(desk,visiting)
 				return
 		if desk.page=="" and at_porch() and paper_porch.loads==7:
 			var start := paper_porch.pressed
@@ -3180,6 +3205,9 @@ func _unhandled_input(event):
 			elif at_cabinet(): headgate.cabinet.read_entry(desk,headgate.cabinet.selected)
 			elif at_garden(): service.council.ditch.read_bed(desk,headgate.visitors.focus if at_visitors() else service.council.ditch.hub)
 			else: desk.open("autumn_mail")
+			return
+		if event.keycode in [KEY_ENTER,KEY_KP_ENTER] and event.shift_pressed and not event.alt_pressed and not event.is_command_or_control_pressed() and at_route_sign():
+			read_route_sign()
 			return
 		if event.keycode in [KEY_ENTER,KEY_KP_ENTER] and not event.alt_pressed and not event.shift_pressed and order_at_site():
 			service.council.orders.offer(desk,visiting)
