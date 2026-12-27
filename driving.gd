@@ -79,6 +79,9 @@ var wagon_button: Button
 var crew_call
 var winter_pair := false
 var winter_first := false
+var sister_load := []
+var sister_first := false
+var sister_label := ""
 var winter_crew := false
 var yard_crew := false
 var roadside_crew := false
@@ -435,6 +438,9 @@ func launch():
 	yard_crew = winter_pair and council.yard.crew(council,planned)
 	winter_crew = winter_pair and council.winter_crew(planned)
 	var actual: int = council.LINES.find(game.service.register.entries[0].train)
+	if selected==2 and not automatic:
+		sister_load = game.service.charter.sister_goods(council,actual)
+		if sister_load: sister_label = "+"+council.quantities(sister_load)
 	swing_brakes = not automatic and selected==2 and winter.swing_ready and actual==winter.swing_line
 	if early: supply_town = council.Contract.unit(council.home)
 	if supply_town>=0 and selected==2 and not automatic and actual==council.Contract.line_for(supply_town):
@@ -490,6 +496,10 @@ func launch():
 	if school: school.start(self)
 	if fitting==0: buttons.get_child(2).text = "Space    Brake +15%" if not return_brakes else "Space    Brake +26.5%"
 	elif fitting==1: buttons.get_child(0).text = "↑    Power +15%"
+	if sister_load:
+		var brake: Button = buttons.get_child(2)
+		brake.text += "    ♥ 0/2"
+		brake.tooltip_text = game.service.charter.sister_hint(council,actual)
 	add_key("Q    Seeds",sow)
 	seed_button = buttons.get_child(-1)
 	if flags.calls and not (guided or rehearsal or pennants):
@@ -1275,6 +1285,11 @@ func advance(delta: float) -> float:
 				var goods: Array = game.transfer_car.gold_goods()
 				for i in 3: s.council.stock[i] += goods[i]
 				s.register.entries[0].notes.append(game.transfer_car.source+" delivery    •    Smooth stop    "+game.transfer_car.gold_load())
+			if sister_load:
+				if not second_leg: sister_first = true
+				elif sister_first:
+					for i in 3: s.council.stock[i] += sister_load[i]
+					s.register.entries[0].notes.append("Sister towns    •    Two gold stops    "+sister_label)
 			if first_load: bonus = first_load.deliver(s)
 			charges["Smooth stop"] = charges.get("Smooth stop",0)+tip
 			s.funds += tip
@@ -1300,6 +1315,7 @@ func advance(delta: float) -> float:
 		if precise and game.market_car: game.stop_report += "    •    Market freight +$%d"%game.market_car.reward
 		if precise and game.transfer_car: game.stop_report += "    •    "+game.transfer_car.source+" "+game.transfer_car.gold_load()
 		if precise and game.water_wagon: game.stop_report += "    •    Water +$%d"%game.water_wagon.count
+		if precise and sister_first and second_leg: game.stop_report += "    •    ♥ "+sister_label
 		if school and bonus: game.stop_report = bonus
 		if replied: game.stop_report = "School reply    •    Reverse bookings +$2    /    Read it on the toy train"
 		game.desk.instruction.text = game.stop_report
@@ -1325,6 +1341,11 @@ func unload(result: String):
 	scale_line.hide()
 	label.text = result
 	report.text = "Next stop    /    "+second_town
+	if sister_load:
+		var brake: Button = buttons.get_child(2)
+		brake.text = brake.text.replace("    ♥ 0/2","    ♥ 1/2" if sister_first else "")
+		if sister_first: report.text = "Gold at "+second_town+" for "+sister_label
+		else: brake.tooltip_text = ""
 
 # Keep the lever and bypass callbacks. Either route still works with
 # the keyboard, and returning from the lookout restores both photos.
@@ -1404,6 +1425,8 @@ func instruments():
 	if speed==0. and lever!=Lever.POWER: label.text = "Stopped short    /    Power to roll closer"
 	elif absf(aim)<=TOLERANCE: label.text = "On target    /    Hold the brake" if lever==Lever.BRAKE else "On target    /    Brake now"
 	elif aim<0.: label.text = "Running long    /    Brake now"
+	if sister_load and aim>4. and (not second_leg or sister_first) and (speed>0. or lever==Lever.POWER):
+		label.text = destination+("    /    Gold again for " if second_leg else "    /    Two gold stops for ")+sister_label
 	if swing_brakes:
 		var glide := can_glide()
 		var coast: Button = buttons.get_child(1)

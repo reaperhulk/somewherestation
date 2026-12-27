@@ -62,6 +62,8 @@ func pair_effect(s,other: int,ticket: int) -> String:
 	if next==s.charter.COMPLETE:
 		var result := "Also finishes "+work
 		if stage==1: result += "    •    Qualifies "+s.TOWNS[other]+" as home"
+		if stage==1 and s.stamps[town]==1:
+			result += "\nSister towns    /    "+s.council.NAMES[s.council.orders.corridor(s.council,town,other)]+"    •    Two gold stops earn supplies after founding"
 		if stage==2 and s.council.plans.focus==other and s.council.plans.partner<0:
 			result += "    •    Signs permanent freight contract"
 		return result
@@ -456,6 +458,7 @@ func page(ui):
 		if delivery: title = title.replace(c.NAMES[line],c.NAMES[line]+" + stage")
 		var b: Button = ui.button(trains,title,edit.bind(ui,KEY_1+line),ui.GREEN)
 		if delivery: b.tooltip_text = delivery+"    /    Two works there double the delivery."
+		if not lock: Early.mark_sisters(b,ui.s,c,line)
 		b.custom_minimum_size.x = 211
 		b.disabled = route.size()>=6 or not lock.is_empty()
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL

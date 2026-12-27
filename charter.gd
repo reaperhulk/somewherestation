@@ -77,6 +77,28 @@ func story(s, town: int) -> String:
 		return "Send both bookings together or split this request across trains. Either half can arrive first."
 	return (WAITING if held[town]==PEOPLE else STORED)[town][index]
 
+# A negative date records a project completed across two departures.
+# Two second stamps on one day identify the shared train in old saves too.
+func sister_line(c) -> int:
+	for line in range(3,6):
+		var key: int = c.KEYS[line]
+		var day: int = dates[3*(key/3)+1]
+		if day<0 and dates[3*(key%3)+1]==day: return line
+	return -1
+
+func sister_goods(c,line: int) -> Array:
+	if line<3 or c.home<0 or c.built.size()>=9 or line!=sister_line(c): return []
+	var key: int = c.KEYS[line]
+	var goods := [0,0,0]
+	goods[key/3] = 1+mini(2,c.built.count(key%3))
+	goods[key%3] = 1+mini(2,c.built.count(key/3))
+	return goods
+
+func sister_hint(c,line: int) -> String:
+	var goods := sister_goods(c,line)
+	if not goods: return ""
+	return "Sister towns    /    Two gold stops earn +"+c.quantities(goods)+"\nEach new work increases the other town’s shipment, up to three each."
+
 func deliver(s, p: int, f: int, notes: Array) -> String:
 	var earned := []
 	var letter := ""
@@ -100,6 +122,8 @@ func deliver(s, p: int, f: int, notes: Array) -> String:
 			opened.append(s.TOWNS[town])
 			notes.append(s.TOWNS[town]+"    •    "+story(s,town))
 	if earned.size()==2:
+		if s.stamps[p]==2 and s.stamps[f]==2:
+			notes.append("Sister towns    /    "+s.council.NAMES[sister_line(s.council)]+"    •    After choosing home, stop on gold twice for supplies.")
 		return "Two stamps    •    "+" and ".join(earned)
 	if earned.size()==1:
 		return letter

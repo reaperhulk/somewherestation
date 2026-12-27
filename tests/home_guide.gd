@@ -87,6 +87,7 @@ func split_trip(town: int,other: int):
 	assert(s.save_game(slot,1)==OK and saved.try_restore(slot)==1)
 	assert(saved.stamps==s.stamps and saved.charter.held==s.charter.held)
 	assert(saved.council.plans.partner==(2 if other==2 else -1))
+	assert(saved.charter.sister_line(saved.council)==(3 if other==1-town else -1))
 	if other==1-town: assert(saved.stamps==[2,2,2])
 	game.free()
 	await process_frame

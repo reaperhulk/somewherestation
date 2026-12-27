@@ -59,6 +59,7 @@ func choose(cab,i: int):
 	cab.buttons.show()
 	kind = i
 	cab.label.text = "Next stop    /    "+cab.second_town
+	if cab.sister_first: cab.label.text = "Gold at "+cab.second_town+" for "+cab.sister_label
 	cab.report.text = "Regular service" if i<0 else Letters.REQUESTS[index][i]+" aboard"
 	if i==2: cab.report.text = "Shared coach aboard"
 	if i in [0,2]:

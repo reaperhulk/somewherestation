@@ -59,6 +59,12 @@ static func drive(ui,line: int):
 	var cab = ui.game.driver
 	if cab and cab.junction: cab.choose(1 if line==0 else (3 if line==5 else 2))
 
+static func mark_sisters(b: Button,s,c,line: int):
+	var hint: String = s.charter.sister_hint(c,line)
+	if hint:
+		b.text = b.text.replace(c.NAMES[line],c.NAMES[line]+"  ♥")
+		b.tooltip_text = hint+("\n"+b.tooltip_text if b.tooltip_text else "")
+
 static func board(ui):
 	var s = ui.s
 	var c = s.council
@@ -97,3 +103,4 @@ static func board(ui):
 			if line==next and not lock: b.name = "HomeDeparture"
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			b.tooltip_text = tip
+			if not lock: mark_sisters(b,s,c,line)

@@ -211,6 +211,11 @@ func page(ui):
 				var call := "First call +%d"%(n+2) if town==c.built[0] else "Second call +%d"%(n+1)
 				pick.text = pick.text.replace(c.name_for(town),c.name_for(town)+"    •    "+call)
 			if c.peddler.waiting.max()>=0: pick.tooltip_text += "\nOpening this work ends all unfinished trade circuits."
+			var sister: int = s.charter.sister_line(c)
+			if sister>=3 and c.MASK[sister]&(1<<town) and n<2 and c.built.size()<8:
+				var partner: int = c.MASK.find(c.MASK[sister]^(1<<town))
+				var extra: String = "♥  "+c.NAMES[partner]+" sends +1 "+c.GOODS[partner]+" for two gold stops on the "+c.NAMES[sister]+"."
+				pick.tooltip_text = extra+("\n"+pick.tooltip_text if pick.tooltip_text else "")
 			pick.disabled = not c.bid_pin and c.goal()==town and (c.missing(town).max()>0 or not s.celebrated or c.needs_fair(s))
 		if Early.active(s): Early.board(ui)
 		elif not s.celebrated: ui.copy("Ride the first night train to open construction.")
@@ -424,6 +429,7 @@ func line_button(ui,row,line: int):
 	var transfer: String = c.plans.tip(c,line)
 	if c.yard.collects(c,line): b.tooltip_text += "\nCollect the wagon from "+c.NAMES[c.yard.origin]
 	if transfer: b.tooltip_text += "\n"+transfer
+	Early.mark_sisters(b,ui.s,c,line)
 
 func cargo(s,line: int) -> String:
 	var key: int = s.council.pair_for(s,line)

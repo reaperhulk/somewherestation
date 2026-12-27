@@ -51,6 +51,10 @@ Select a town with fewer than two projects. The upper timetable is for practice.
 
 For example, the Ortegas in Red Bluff are waiting for roofing tin and the school desks have arrived in Cottonwood. Take the tin and Mrs. Reed’s pupils on the same train to finish both buildings. If these are the towns’ second projects, either town can now become home. A delivery that finishes the third project in a town you prioritized can [sign a permanent freight contract](docs/project-contract.jpg). Check the ticket before departing.
 
+**Sister towns.** Finish two towns’ second projects on the same train to link them. The Ortegas and the pupils link Red Bluff and Cottonwood on the Valley Limited. Pair Red Bluff with Silver Bend for the Canyon Mail, or Cottonwood with Silver Bend for the [Orchard Flyer](docs/sister-board.jpg). You can still choose any eligible town as home.
+
+After choosing home, drive the [train marked ♥](docs/sister-train.jpg). [Stop on gold at both platforms](docs/sister-stop.jpg) to earn one extra supply from each town. Each of the first two works you build in either town adds one more supply from its partner. For example, a Cottonwood packing shed raises the Flyer’s reward to one food and two hands. Build Silver Bend’s hiring hall next and you’ll get two of each. The reward lasts until the ninth work opens. The timetable shows guaranteed supplies. Hover over the train for the extra shipment.
+
 Open [a home preview](docs/first-stores.jpg) to see the supplies. **F** switches the first project. **H** suggests trains for the remaining supplies. Confirming a home puts the load into stock once. Keep the full load and make that town home to start with its first railway bonus already in progress. These examples use the ordinary timetable after the night train.
 
 | Teacher and home | First departure | What you can do next |

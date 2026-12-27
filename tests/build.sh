@@ -105,6 +105,7 @@ run_suite school_breakfast "School breakfast" -- --integration
 run_suite reunion_box "Reunion box" -- --integration
 run_suite mule_team "Mule team" --verbose -- --integration
 run_suite home_guide "Home guide" -- --integration
+run_suite sister_towns "Sister towns" -- --integration
 run_suite opening_pair "Opening pair" -- --integration
 run_suite first_wagon "First wagon" -- --integration
 run_suite six_starts "Six starts" -- --integration
