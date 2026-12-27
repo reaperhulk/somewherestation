@@ -33,7 +33,7 @@ func lower_bound(w,at: Array,outside: int) -> int:
 	if outside<0: return (wrong+1)/2
 	return singles+(maxi(0,wrong-2*singles)+3)/4
 
-func find(c,combine := false,save_gold := false):
+func find(c,combine := false,save_gold := false,cancel: Semaphore = null):
 	var w = c.winter
 	w.tariff(c.plans.partner)
 	var stops: int = w.engine_stops(c.built)
@@ -56,6 +56,9 @@ func find(c,combine := false,save_gold := false):
 	seen[available][w.tracks] = 0
 	var index := 0
 	while index<queue.size():
+		if cancel and index%128==0 and cancel.try_wait():
+			cancel.post()
+			return
 		var item: Array = queue[index]
 		index += 1
 		var at: Array = item[0]

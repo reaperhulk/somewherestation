@@ -909,7 +909,7 @@ func close():
 	menu.release_focus()
 	game.refresh()
 
-func open(which: String):
+func open(which: String,trade_preview := {}):
 	game.put_away_box()
 	if game.wagon_visit.car:
 		game.wagon_visit.clear()
@@ -1027,7 +1027,7 @@ func open(which: String):
 		"winter": s.council.winter.page(self)
 		"builder_roster": preload("res://builder_roster.gd").new().begin(self)
 		"express_trials": s.council.winter.trials.page(self)
-		"yard_timetable": preload("res://yard_timetable.gd").new().begin(self)
+		"yard_timetable": preload("res://yard_timetable.gd").new().begin(self,trade_preview)
 		"winter_post": preload("res://winter_post.gd").new().begin(self)
 		"winter_workshop": preload("res://winter_workshop.gd").new().setup_workshop(self)
 		"switch_engine": preload("res://switch_engine.gd").new().show_yard(self)

@@ -3,6 +3,7 @@ extends "res://winter_board.gd"
 const Guide = preload("res://engine_route.gd")
 var worker := Thread.new()
 var offers := []
+var trade := {}
 var choices := []
 var choice := 0
 var cursor := 0
@@ -37,20 +38,25 @@ static func solve(model) -> Array:
 		result.append(safe)
 	return result
 
-func begin(desk):
+func begin(desk,preview := {}):
 	name = "YardTimetable"
 	ui = desk
 	c = ui.s.council
-	yard = c.winter
+	trade = preview
+	yard = trade.yard if trade else c.winter
 	start_tags()
 	at = yard.tracks
 	ui.sheet.add_theme_constant_override("separation",6)
-	ui.heading("All crews    /    "+yard.TARGETS[yard.job])
-	ui.copy("Use the yard before sending trains. Only departures take a day or board passengers. The forecast counts freight only.").custom_minimum_size.x = 856
+	if trade:
+		ui.heading("Trade routes    /    "+yard.TARGETS[yard.job])
+		ui.copy("Try each partner before sending "+c.orders.shipment(yard.job,c.orders.sent[yard.job].size()).to_lower()+". Use the arrows to follow the wagons.").custom_minimum_size.x = 856
+	else:
+		ui.heading("All crews    /    "+yard.TARGETS[yard.job])
+		ui.copy("Use the yard before sending trains. Only departures take a day or board passengers. The forecast counts freight only.").custom_minimum_size.x = 856
 	comparison = ui.label(ui.sheet,"Comparing the sidings…",17,ui.GREEN,true)
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
-	for i in (2 if yard.credit else 1):
+	for i in (2 if trade or yard.credit else 1):
 		var b = ui.button(row,"Checking routes…",choose.bind(KEY_1+i),ui.GREEN)
 		b.disabled = true
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -67,6 +73,10 @@ func begin(desk):
 	commit.size_flags_horizontal = SIZE_EXPAND_FILL
 	for b in [previous,following,commit]: b.disabled = true
 	ui.button(tools,"Esc    Back",choose.bind(KEY_ESCAPE),ui.INK)
+	if trade:
+		ui.copy("This preview leaves the railway untouched. Return to the order to choose a partner. Press A in the winter yard to plan moves.")
+		for partner in trade.partners: offers.append(trade.quotes[partner].guide)
+		return
 	ui.copy("Return applies only the first yard move or queues the first trains. Press A again after they run to update the route.")
 	var model = snapshot()
 	if worker.start(solve.bind(model))!=OK: offers = solve(model)
@@ -82,6 +92,7 @@ func _process(_delta):
 	for i in choices.size():
 		var g = offers[i]
 		var label := "1    Fewest trains" if not i else "2    No gold shunt"
+		if trade: label = str(i+1)+"    "+c.NAMES[trade.partners[i]]
 		var n: int = g.route.size()-g.trains
 		choices[i].text = label+"    /    %d %s    •    %d %s"%[g.trains,"train" if g.trains==1 else "trains",n,"yard move" if n==1 else "yard moves"]
 		choices[i].disabled = false
@@ -96,7 +107,7 @@ func _input(event):
 func choose(code: int):
 	if ui.page!="yard_timetable": return
 	if code==KEY_ESCAPE:
-		ui.open("winter")
+		ui.open("order_offer" if trade else "winter")
 		return
 	if not labels: return
 	if code==KEY_F: follow_tag()
@@ -115,6 +126,7 @@ func replay():
 	orders = [yard.ids]
 	steps = []
 	var g = offers[choice]
+	if trade: yard.trade_stops[yard.job] = trade.base | (1<<trade.partners[choice])
 	var left: int = yard.free_pulls(c)
 	var gold := false
 	var stops: int = yard.engine_stops(c.built)
@@ -184,10 +196,11 @@ func replay():
 				labels.append("Drive "+c.NAMES[line]+"    /    "+("Lead wagon to the rear" if line<3 else "Swap two pairs" if yard.width(line)==2 else "Swap the leads"))
 				steps.append(str(line+1))
 	comparison.text = "Trains with partner shunts    %d    /    With all crews    %d"%[g.ordinary,g.trains]
+	if trade: comparison.text = "Engine alone    %d    /    All crews    %d    •    Engine sidings    %s"%[trade.quotes[trade.partners[choice]].engine,g.trains,yard.engine_names(c)]
 	if yard.credit: comparison.text += "    •    "+("Uses gold" if gold else "No gold spent")
 	for i in choices.size():
 		choices[i].get_theme_stylebox("normal").bg_color = Color(ui.RED if i==choice else ui.GREEN)
-	commit.text = "Return    "+first_action()
+	commit.text = "Return    Review order" if trade else "Return    "+first_action()
 	commit.disabled = false
 	display()
 	commit.grab_focus()
@@ -220,6 +233,11 @@ func highlighted(_column: int,row: int,index: int) -> bool:
 	return prior_rows and prior_rows[i]!=at[i]
 
 func apply_first():
+	if trade:
+		var partner: int = trade.partners[choice]
+		ui.open("order_offer")
+		ui.sheet.get_node("TradeForecast").buttons[partner].grab_focus()
+		return
 	if yard.job<0 or yard.plan or not c.finished() or yard.tracks!=positions.front(): return
 	var moves: Array = offers[choice].route
 	var first: int = moves.front()

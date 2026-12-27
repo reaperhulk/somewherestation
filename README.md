@@ -1014,11 +1014,17 @@ A delivery gives two supplies from the partner immediately. With the local crew 
 
 Once the ninth workplace opens, each new delivery lets the switch engine use the receiving town’s siding for the sending town’s winter job. Send Red Bluff’s tongs to Silver Bend and you can pull a wagon forward there while building Red Bluff’s snow fences. When you move on to Cottonwood’s pantry, Cottonwood’s own trade partners take over.
 
-[Compare both partners](docs/late-choice.jpg) before driving. When the yard is idle, each button shows the freight trains needed if you supply the sending town next. The estimates use the current crews, switch engine and available shunts. Workshop moves can shorten the route further. Look for **Trade sidings** on the [winter delivery](docs/late-winter.jpg), then press **W → H** in the yard for a route. In the example, [pulling wagon 8 at Silver Bend](docs/late-engine.jpg) saves one departure.
+[Compare both partners](docs/late-choice.jpg) before driving. When the yard is idle, each button quotes paid freight trains if you supply the sending town next. **Engine** includes shunts and engine pulls. **All crews** also considers one workshop move with the crews you’ve earned. A star marks the faster partner when the crews make one route shorter. Later changes to your crew roster, delivery order or tour can change the estimate.
+
+For example, [Silver Bend’s work gloves](docs/trade-reversal.jpg) can go to Red Bluff or Cottonwood. With the engine alone, Red Bluff wins by one train. The hiring hall can rotate two rows, making Cottonwood the faster choice. It takes two trains instead of four.
+
+Press **A** on the order to [try both routes](docs/trade-moves.jpg). Switch partners with **1** and **2**, step through the moves with **← →** and follow one wagon with **F**. **Return** focuses the chosen partner back on the order. **Esc** goes back without selecting a partner. No trains leave until you book.
+
+After delivery, look for **Trade sidings** on the [winter board](docs/late-winter.jpg). Press **A** there to plan with all crews, or **W → H** for the engine route. In this [snow fence delivery](docs/late-engine.jpg), pulling wagon 8 at Silver Bend saves one departure.
 
 The engine still lends one pull per delivery. Another order can open a siding during a job, even after you reload. It cannot restore a spent pull. Earlier orders keep their printed tour tickets. Orders after winter still earn the fare bonus.
 
-Run `godot --headless -s tests/late_trade.gd -- --integration` to compare the two partners for every town with a workplace across 192 construction paths. With only the switch engine available, changing partners changed the minimum first-job train count in 192 of 570 comparisons (68 Red Bluff, 66 Cottonwood and 58 Silver Bend).
+Run `godot --headless -s tests/late_trade.gd -- --integration` to compare both partners for every town with a workplace across 192 construction paths. Of 570 first-job comparisons, the first workplace’s crew broke 74 ties, turned 87 leads into ties and reversed the faster partner 9 times. This test isolates the first workshop and engine, without bonus crews from side stories.
 
 #### Invite a loading crew
 

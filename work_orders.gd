@@ -58,28 +58,6 @@ func winter_stops(c,town: int) -> int:
 		mask |= 1<<sent[town][rank]
 	return mask
 
-# Quote the same engine-only routes as W → H. Never spend the player's
-# credit, stamp a manifest or disturb an active yard to compare partners.
-func winter_costs(c,town: int) -> Dictionary:
-	var live = c.winter
-	if c.built.size()!=9 or live.job>=0 or town in live.supplied: return {}
-	var w = live.get_script().new()
-	w.supplied = live.supplied.duplicate()
-	w.job = town
-	w.credit = live.credit or c.plans.school_town()==town
-	w.prepare(c)
-	w.tracks = w.initial(c,town)
-	var model := {"winter":w,"plans":c.plans,"built":c.built}
-	var costs := {}
-	var existing: int = w.trade_stops[town]
-	for partner in 3:
-		if partner==town: continue
-		w.trade_stops[town] = existing | (1<<partner)
-		var guide = w.Guide.new()
-		guide.find(model)
-		costs[partner] = guide.trains
-	return costs
-
 func winter_offer(c,town: int,other: int) -> String:
 	var w = c.winter
 	if town in w.supplied: return ""
@@ -249,10 +227,11 @@ func details(ui):
 	ui.label(ui.sheet,"Drive "+c.NAMES[town]+"    •    "+JOBS[town],19,ui.GREEN,true)
 	ui.copy(BRIEF[town]+" Brake on gold to sign. You can retry missed orders.")
 	ui.copy("Your partner sets the route for these guests and goods on tour." if c.built.size()<9 else "Choose a permanent partner. The tour stays as printed.")
-	var costs := winter_costs(c,town)
+	var choices := {}
+	var compare: bool = c.built.size()==9 and c.winter.job<0 and town not in c.winter.supplied
 	if c.built.size()==9 and town not in c.winter.supplied and not (c.winter.job==town and c.winter.engine_used):
 		ui.copy("For "+c.winter.TARGETS[town]+", you can use your one free engine pull at your partner’s siding.")
-	if costs: ui.copy("Train counts assume you supply "+c.NAMES[town]+" next with today’s crews and no workshop moves.")
+	if compare: ui.copy("Trains if you supply "+c.NAMES[town]+" next. ★ Fewest with all crews. Press A to try both routes.")
 	var pairs := {}
 	for pair in Pairs.notes(c).values():
 		if not pair.has("met") and pair.ready and pair.source==town: pairs[pair.recipient] = pair
@@ -266,11 +245,12 @@ func details(ui):
 		if c.built.size()==9:
 			var access := winter_offer(c,town,other)
 			if access: reward += "\n"+access
-			if costs: reward += "    •    "+("1 train" if costs[other]==1 else "%d trains"%costs[other])
+			if compare: reward += "\nComparing crews…"
 		if other in guests: reward += "\n"+forecast(c,town,other,false)
 		var label: String = "Send to "+c.NAMES[other]+"    /    "+reward
 		if pairs.has(other): label += "\n★ Pair    /    "+pairs[other].reward
-		ui.button(ui.sheet,label,ui.chapter.board.choose.bind(ui,town,other),ui.RED if pairs.has(other) or c.goal()==other else ui.GREEN)
+		var choice = ui.button(ui.sheet,label,ui.chapter.board.choose.bind(ui,town,other),ui.RED if pairs.has(other) or c.goal()==other else ui.GREEN)
+		if compare: choices[other] = choice
 	if guests:
 		ui.label(ui.sheet,"Crew badges    /    Change the return load",18,ui.GREEN,true)
 		ui.copy("A dash means no meeting yet. (+) shows extra trains. Estimates use "+("your saved plan." if c.sites else "a balanced plan."))
@@ -280,6 +260,7 @@ func details(ui):
 			ui.button(ui.sheet,title+"\n"+CUES[other]+"    •    "+forecast(c,town,other,true),ui.chapter.board.choose.bind(ui,town,other,true),ui.INK)
 	var footer := HBoxContainer.new()
 	ui.sheet.add_child(footer)
+	if compare: preload("res://trade_forecast.gd").new().compare(ui,town,choices,footer)
 	if c.built.size()<9 and c.first.seals:
 		ui.button(footer,"W    Compare winter crews",ui.chapter.board.order_crews.begin.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(footer,"Back to orders",ui.open.bind("work_orders"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
