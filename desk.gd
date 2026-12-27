@@ -1112,6 +1112,7 @@ func open(which: String,trade_preview := {}):
 		"delivery_plan": chapter.board.planner.deliveries.page(self)
 		"joint_service": chapter.board.joint.page(self)
 		"return_tickets": s.council.outings.tickets.page(self)
+		"town_special","special_forecast": s.council.outings.Special.page(self,page=="special_forecast")
 		"spring_coaches": s.council.outings.coaches(self,s.council,false)
 		"coach_forecast": chapter.board.planner.coaches(self)
 		"school_forecast": chapter.board.planner.schools.page(self)

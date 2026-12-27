@@ -1,0 +1,132 @@
+extends "res://tests/excursions.gd"
+
+func shot(title: String):
+	await capture(title)
+	if render: assert(root.get_visible_rect().encloses(ui.sheet.get_parent().get_global_rect()))
+
+func boarding_rules():
+	var c := preload("res://valley_council.gd").new()
+	c.home = 1
+	var o = c.outings
+	for city in 4:
+		# One party from each town, with the home party at the end of its row.
+		c.home = 1 if city==2 else 2
+		c.built = [
+			[0,0,2,1,0,2,1,0,2],
+			[0,1,2,1,1,2,0,1,2],
+			[0,2,1,2,2,1,2,0,1],
+			[0,1,2,1,0,2,1,0,2]
+		][city]
+		o.prepare(c,1,o.Special.ID)
+		assert(o.special==city)
+		o.stops.fill(0)
+		for leg in 2:
+			var pos := [leg,4+leg,leg] if city==2 else [leg,leg,4+leg]
+			var expected := city==1 or city==3 or (city==0 and leg==0) or (city==2 and leg==1)
+			assert((o.riders(c,pos,0).size()==3)==expected)
+			assert(o.riders(c,pos,1).is_empty())
+		if city==1:
+			o.stops[6] = 1
+			assert(o.riders(c,[0,0,4],3)==[0,1])
+			o.stops[16] = 1
+			assert(o.riders(c,[0,0,4],3)==[0,1,2])
+
+func survey():
+	boarding_rules()
+	var wins := [0,0,0,0]
+	var totals := [0,0,0,0]
+	var triples := [0,0,0,0]
+	var longer := [0,0,0,0]
+	var positions := 0
+	for home in 3:
+		var c := preload("res://valley_council.gd").new()
+		c.home = home
+		for path in 64:
+			c.built = []
+			for i in 6:
+				c.built.append((home+1+((path>>i)&1))%3)
+				if i%2: c.built.append(home)
+			var o = c.outings
+			for host in 3:
+				o.sponsor = -1
+				o.prepare(c,host)
+				var ordinary: int = o.target
+				o.prepare(c,host,o.Special.ID)
+				var city: int = o.special
+				totals[city] += 1
+				if o.target<ordinary: wins[city] += 1
+				if o.target>ordinary: longer[city] += 1
+				if path in [0,3,21,63] or "--exhaustive" in OS.get_cmdline_user_args():
+					var seen := {}
+					assert(exhaustive(c,o,o.at,seen)==o.target)
+					positions += seen.size()
+				var steps := 0
+				while o.host>=0:
+					var line: int = o.suggest(c)
+					var seats: Array = o.riders(c,o.at,line)
+					assert(seats)
+					for row in seats: assert(c.MASK[line]&(1<<int(o.stops[6*row+o.at[row]])))
+					if seats.size()==3: triples[city] += 1
+					o.arrive(c,line,[])
+					steps += 1
+				assert(steps==o.target)
+	print("Spring specials ",wins," faster, ",longer," slower of ",totals," triples ",triples," verified ",positions," positions")
+	assert(wins.min()>0 and triples.min()>0)
+
+func run():
+	if not render: survey()
+	game = preload("res://station.tscn").instantiate()
+	game.service = opening()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = ui.s
+	s.celebrated = true
+	s.fair.opened = true
+	ui.chapter.enabled = true
+	var c = s.council
+	assert(c.found(s,0))
+	var planner = ui.chapter.board.planner
+	planner.base = 0
+	planner.draft = [1,2,0,2,1,0,1,2,0]
+	planner.preview(ui)
+	case_key(KEY_T)
+	assert(ui.page=="special_forecast")
+	await shot("fair-forecast")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="coach_forecast" and not c.built)
+	ui.close()
+	c.built = [1,1,0,1,1,0,2,1,0]
+	c.tour.prepare(c)
+	while not c.finished(): dispatch(s,c.tour.recommended())
+	game.build_shop(4)
+	game.refresh()
+	var o = c.outings
+	ui.open("excursions")
+	case_key(KEY_C)
+	await shot("special-coaches")
+	case_key(KEY_T)
+	assert(ui.page=="town_special")
+	await shot("orchard-special")
+	case_key(KEY_2)
+	assert(o.host==1 and o.charter==o.Special.ID and o.special==1)
+	case_key(KEY_H)
+	await shot("special-board")
+	assert(o.target==7 and o.riders(c,o.at,5)==[0,1,2])
+	case_key(KEY_P)
+	assert(ui.page=="spring_plan")
+	await shot("special-plan")
+	ui.close()
+	while o.host>=0:
+		dispatch(s,o.suggest(c))
+		var saved = reload_game(s).council.outings
+		assert(saved.host==o.host and saved.charter==o.charter)
+		if o.host>=0: assert(saved.at==o.at and saved.target==o.target)
+		else: assert(saved.records[1]==o.Special.ID and saved.gold[1])
+	DirAccess.remove_absolute(slot)
+	if render:
+		for frame in 12: await RenderingServer.frame_post_draw
+	game.free()
+	await process_frame
+	print("Town special tests passed")
+	quit()

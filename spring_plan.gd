@@ -172,7 +172,7 @@ func page(ui):
 				text = o.names(pos,[j])
 				if o.charter==o.Bay.ID and c.built[index/2]==c.plans.loan_from: text = "★ "+text
 				if o.charter>=o.Reunion.BASE and o.charter&(1<<(index/2)): text = "★ "+text
-				if o.charter==o.Pass.ID: text += " ("+c.NAMES[c.built[index/2]]+")"
+				if o.charter in [o.Pass.ID,o.Special.ID]: text += " ("+c.NAMES[c.built[index/2]]+")"
 				text += "    →    "+c.NAMES[o.stops[index]]
 				text += "    →    "+c.NAMES[o.stops[index+1]] if not pos[j]%2 else "    •    Last stop"
 				if pos[j]<4: text += "    /    Next    "+o.parties[3*j+pos[j]/2+1]

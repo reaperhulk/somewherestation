@@ -1925,6 +1925,21 @@ During **Nine works**, press **C** to [compare spring coaches](docs/charter-plan
 * **Five works** lets either stop take the pair.
 * **Six works** also lets that town's local take [all three groups](docs/charter-three.jpg) on a chartered outing.
 
+**Town specials.** From Nine works, press **C** then **T** to [forecast a special](docs/fair-forecast.jpg). Try moving a fourth work to one of your neighbours. After the closing tour, press **C** then **T** in Spring excursions to [compare gold targets](docs/orchard-special.jpg) and **1**, **2** or **3** to book that train for an outing. Esc returns to [the coach list](docs/special-coaches.jpg).
+
+| Investment | Special | When can everyone board? |
+|---|---|---|
+| Four or more works in Red Bluff | First shift | A Red Bluff party is starting its first leg. |
+| Four or more in Cottonwood | Orchard wagon | A Cottonwood party and another group want the same stop. |
+| Four or more in Silver Bend | Curtain call | A Silver Bend party is on its last leg. |
+| Three in each town | Valley fair | The waiting groups served by the train all come from different towns. |
+
+Check the town beside each group’s name. The special seats up to three groups at the front of the queues who need stops on that train. Ordinary boarding applies when the condition fails. The special takes the coach slot for this outing, so compare it with the other passes before booking.
+
+For example, [the packers and track hands](docs/special-board.jpg) both need Silver Bend. The packers work in Cottonwood, so both groups can ride the Orchard wagon there. Run the Orchard Flyer and the school gardeners can ride with them to Cottonwood. On the [passenger timetable](docs/special-plan.jpg), the Flyer is the only first departure that can earn gold in seven trains.
+
+Run `godot --headless -s tests/town_special.gd -- --integration` to compare all 192 construction orders with each outing as the first trip of spring. Specials reduced the number of trains in 489 of the 576 comparisons with ordinary service and tied the other 87. Add `--exhaustive` to check the shortest timetable from every reachable position.
+
 **Breakfast car** opens with the first gift from the school pantry. Press **C** at the pantry to [compare the outings](docs/breakfast-coaches.jpg). Keyboard focus starts on the breakfast outing that saves the most trains against ordinary service. In Spring excursions, **C** opens the same list. Pick a count on the Breakfast car row or press **4** for Canyon picnic, **5** for Apple blossom day or **6** for Riverside dance.
 
 * Each plate reserves room for one more group going to that town on the train that carried its jam. With Cottonwood first outside Red Bluff and three works in every town, apple pie lets the Orchard Flyer [carry two Cottonwood groups and one Silver Bend group](docs/breakfast-picnic.jpg). With only two works in Cottonwood that extra place moves to the local.

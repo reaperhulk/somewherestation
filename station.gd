@@ -2938,6 +2938,17 @@ func _unhandled_input(event):
 			if desk.page=="excursions" and service.council.outings.host<0 and service.council.outings.terminal(service.council)>=0:
 				desk.open("spring_coaches")
 				return
+		if desk.page in ["spring_coaches","coach_forecast"] and event.keycode==KEY_T and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			desk.open("town_special" if desk.page=="spring_coaches" else "special_forecast")
+			return
+		if desk.page in ["town_special","special_forecast"] and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if event.keycode==KEY_ESCAPE:
+				desk.open("spring_coaches" if desk.page=="town_special" else "coach_forecast")
+				return
+			if desk.page=="town_special" and event.keycode in range(KEY_1,KEY_3+1):
+				var spring = service.council.outings
+				spring.start(desk,event.keycode-KEY_1,spring.Special.ID)
+				return
 		if desk.page=="spring_coaches" and event.keycode in range(KEY_4,KEY_6+1) and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			var council = service.council
 			if council.winter.breakfast.gifts and council.outings.host<0:
