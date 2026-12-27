@@ -13,6 +13,12 @@ func profile(site):
 		print("Freight plates ",tier," ",before," → ",after)
 		assert(before[0]>0 and before[0]==after[0] and before.slice(2)==after.slice(2))
 		assert(after[1]-before[1] in range(1,721))
+		site.show_pickup(0,pair,12,true)
+		var carved := await freight_counters()
+		print("Evening carving ",tier," ",after," → ",carved)
+		assert(carved[0]==after[0] and carved.slice(2)==after.slice(2))
+		assert(carved[1]-after[1] in range(1,385))
+	site.show_pickup(0,pair)
 	game.quality = quality
 	game.configure()
 
@@ -33,6 +39,41 @@ func click_sign(site,town: int):
 		game._unhandled_input(click)
 	assert(ui.page=="freight_links" and ui.sheet.get_node("Link%d"%town).has_focus())
 	ui.close()
+
+func check_carvings(site,town: int):
+	var c = ui.s.council
+	var works = c.coach.works
+	var pair: Array = site.arrivals
+	var job := 12+town*3
+	var target := 15 if town==2 else 14
+	works.record(job,17,target)
+	game.fit_signs()
+	assert(site.evening==job and not site.gilt)
+	works.record(job,target,target)
+	game.fit_signs()
+	assert(site.gilt and not site.crest.intersects(site.pair_sign))
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = game.camera.unproject_position(site.to_global(site.crest.get_center()))
+	assert(site.hit_carving(game.camera,click.position))
+	for down in [true,false]:
+		click.pressed = down
+		game._unhandled_input(click)
+	assert(ui.page=="evening_carving")
+	case_key(KEY_ESCAPE)
+	case_key(KEY_E,true)
+	assert(ui.page=="evening_carving")
+	case_key(KEY_ESCAPE)
+	ui.hide()
+	if render:
+		for i in 3:
+			site.show_pickup(0,pair,job+i,true)
+			await capture("carving-%d"%(job+i))
+	ui.show()
+	works.best.fill(0)
+	works.gold.fill(false)
+	game.fit_signs()
+	assert(not site.hit_carving(game.camera,click.position))
 
 func run():
 	game = preload("res://station.tscn").instantiate()
@@ -73,6 +114,7 @@ func run():
 		if render and town==0 and "--profile" in OS.get_cmdline_user_args(): await profile(site)
 		await capture("route-plates-%d"%town)
 		ui.show()
+		await check_carvings(site,town)
 		c.orders.sent[town] = [a,a,a]
 		game.refresh()
 		assert(site.pickup<0 and site.arrivals and not game.order_at_site())

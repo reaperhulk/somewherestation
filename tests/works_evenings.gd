@@ -176,6 +176,19 @@ func run():
 			var loaded = reload_game(s).council.coach
 			assert(loaded.pack()==w.pack() and loaded.plan.steps==steps and loaded.state==w.state)
 	assert(w.works.gold[1] and not w.best.max())
+	assert("Ripe peach" in str(s.register.entries[0].notes))
+	game.refresh()
+	var forge = game.landmarks[0]
+	assert(forge.gilt and forge.evening==13)
+	ui.chapter.board.visit(ui,0)
+	ui.hide()
+	await capture("peach-crest")
+	ui.show()
+	case_key(KEY_E,true)
+	assert(ui.page=="evening_carving")
+	await shot("peach-memory")
+	case_key(KEY_ESCAPE)
+	game.reset_view()
 	var bill := {}
 	s.pair_quote(0,1,bill)
 	assert(bill["Works evenings"]==4)

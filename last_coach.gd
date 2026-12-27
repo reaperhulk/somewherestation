@@ -296,6 +296,10 @@ func arrive(c,actual: int,notes: Array):
 	if home(state):
 		if job>=works.FIRST:
 			works.record(job,history.size(),par)
+			var buyer := (job-works.FIRST)/3
+			var host: int = buyer if buyer in c.built else c.outings.terminal(c)
+			var carving: String = preload("res://evening_carving.gd").NAMES[job-works.FIRST]
+			notes.append(carving+"    •    Visit "+STOPS[host]+" and press Shift E")
 			var extra := works.premium(job-works.FIRST)
 			notes.append("Season tickets    •    +$%d "%extra+("on the partner line" if job%3 else "on each partner line"))
 		elif job>=6: fair.record(fleet-6,history.size())

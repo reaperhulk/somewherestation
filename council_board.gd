@@ -731,6 +731,7 @@ func sync(ui):
 		ui.instruction.text = c.orders.shipment(site,c.orders.sent[site].size())+"    •    Sign or Return"
 	if ui.game.at_route_sign():
 		ui.instruction.text = "Shift Return    •    Freight pair"+("    /    Return    •    Pickup" if c.orders.ready(c,site) else "")
+		if ui.game.landmarks[site].evening>=0: ui.instruction.text += "    /    Shift E    •    Carving"
 	for i in 2:
 		h.shunts[i].hide()
 		h.trains[i].get_parent().visible = i<captions.size()

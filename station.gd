@@ -1615,7 +1615,10 @@ func fit_signs():
 	for i in 3:
 		if landmarks[i]:
 			landmarks[i].route_buyer = buyers[i]
-			landmarks[i].show_pickup(c.orders.sent[i].size(),inbound[i])
+			var works = c.coach.works
+			var job: int = works.index(c,buyers[i]) if inbound[i] else -1
+			if job>=0 and not works.best[job-works.FIRST]: job = -1
+			landmarks[i].show_pickup(c.orders.sent[i].size(),inbound[i],job,job>=0 and works.gold[job-works.FIRST])
 
 func fit_works():
 	var c = service.council
@@ -2506,6 +2509,10 @@ func _unhandled_input(event):
 			var down_at := sign_press
 			sign_press = Vector2.INF
 			var site = landmarks[visiting]
+			if site.hit_carving(camera,event.position):
+				if event.pressed: sign_press = event.position
+				elif down_at.distance_to(event.position)<5. and site.hit_carving(camera,down_at): desk.open("evening_carving")
+				return
 			if site.hit_route(camera,event.position):
 				if event.pressed: sign_press = event.position
 				elif down_at.distance_to(event.position)<5. and site.hit_route(camera,down_at): read_route_sign()
@@ -2561,6 +2568,12 @@ func _unhandled_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if desk.page=="evening_carving":
+				if event.keycode==KEY_ESCAPE: desk.close()
+				return
+			if event.keycode==KEY_E and event.shift_pressed and at_route_sign() and landmarks[visiting].evening>=0:
+				desk.open("evening_carving")
+				return
 			if desk.page=="evening_preview":
 				desk.chapter.board.evenings.key(desk,event.keycode)
 				return

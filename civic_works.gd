@@ -39,6 +39,10 @@ const CUTS := 24
 const PAIR_SPACE := 2*CUTS+12
 var arrivals := []
 var route_buyer := -1
+const Carving = preload("res://evening_carving.gd")
+var crest := AABB()
+var evening := -1
+var gilt := false
 var pair_sign := AABB()
 var backing := []
 
@@ -126,7 +130,7 @@ func fit_placard():
 			part(p+Vector3(edge*.408,y,.058),Vector3(.044,.044,.016),IVORY,Vector3(0,0,PI/4),5)
 	carving_start = groups[5].size()
 	backing = groups[5].slice(placard_start+2)
-	for i in CUTS+PAIR_SPACE: part(p,Vector3.ONE*.001,IRON,Vector3.ZERO,5)
+	for i in CUTS+PAIR_SPACE+Carving.SPACE: part(p,Vector3.ONE*.001,IRON,Vector3.ZERO,5)
 
 func cargo(city: int,rank: int,at: Vector3,scale_xy: float):
 	var cuts: Array = groups[0]
@@ -164,10 +168,18 @@ func hit_route(camera: Camera3D,pixel: Vector2) -> bool:
 	var ray := global_basis.inverse()*camera.project_ray_normal(pixel)
 	return ray.z<0. and pair_sign.intersects_ray(origin,ray)!=null
 
-func show_pickup(rank: int,inbound := []):
+func hit_carving(camera: Camera3D,pixel: Vector2) -> bool:
+	if evening<0: return false
+	var origin := to_local(camera.project_ray_origin(pixel))
+	var ray := global_basis.inverse()*camera.project_ray_normal(pixel)
+	return ray.z<0. and crest.intersects_ray(origin,ray)!=null
+
+func show_pickup(rank: int,inbound := [],story := -1,gold := false):
 	if placard_start<0: return
 	if rank>=level: rank = -1
-	if pickup==rank and arrivals==inbound: return
+	if pickup==rank and arrivals==inbound and evening==story and gilt==gold: return
+	evening = story
+	gilt = gold
 	pickup = rank
 	arrivals = inbound
 	var batch: MultiMesh = batches[5]
@@ -179,6 +191,7 @@ func show_pickup(rank: int,inbound := []):
 		cuts.append_array(backing)
 		cargo(branch,rank,placard.get_center()+Vector3.BACK*.046,6.95)
 	if inbound: route_plates()
+	if evening>=0: Carving.new().build(self,evening,gilt)
 	assert(first+cuts.size()<=batch.instance_count)
 	for i in cuts.size():
 		var cut: Array = cuts[i]
