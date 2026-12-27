@@ -74,7 +74,7 @@ func eligible(s, town: int) -> bool:
 func found(s,town: int) -> bool:
 	if not eligible(s,town): return false
 	home = town
-	if s.first_load>=0: stock = preload("res://first_load.gd").contents(s.first_load)
+	if s.first_load>=0: preload("res://first_load.gd").unload(self,s.first_load)
 	report = HOMES[home]+" founded"
 	return true
 

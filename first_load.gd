@@ -5,6 +5,7 @@ extends HBoxContainer
 const TRADE := 3
 const DISTANCE := 4.
 const LABELS := ["5 iron","5 food","5 hands","1 iron, 1 food, 1 hand"]
+const START := ["Steel aboard","Fruit aboard","Tour 1 of 3"]
 var town := -1
 var coast := 0.
 var crate: Label
@@ -19,6 +20,12 @@ static func contents(kind: int) -> Array:
 	var stock := [0,0,0]
 	if kind in range(3): stock[kind] = 5
 	return stock
+
+# Applied once at founding. Saved railways restore their current charge.
+static func unload(c,kind: int):
+	c.stock = contents(kind)
+	if kind==c.home and kind in range(3):
+		c.charge = 4 if kind==2 else 1
 
 static func offer(cab):
 	var s = cab.game.service
@@ -57,13 +64,13 @@ func choice() -> int:
 
 func refresh(cab):
 	var s = cab.game.service
-	var use: String = s.council.WORKS[town][0] if choice()!=TRADE else "Any first work"
-	crate.text = s.CabSchool.PEOPLE[town]+"    •    "+LABELS[choice()]+"    /    "+use
+	var use: String = s.TOWNS[town]+" home • "+START[town] if choice()!=TRADE else "Any first work"
+	crate.text = s.CabSchool.PEOPLE[town]+"  •  "+LABELS[choice()]+"  /  "+use
 	meter.value = coast
 	if choice()==TRADE:
 		cue.text = "Traded    •    Brake on gold to keep all three supplies"
 	else:
-		cue.text = "Brake on gold to keep    /    → Coast %.1f yd for one of each"%maxf(.1,DISTANCE-coast)
+		cue.text = "Brake on gold   /   → Coast %.1f yd for 1 each"%maxf(.1,DISTANCE-coast)
 
 func sample(cab,travel: float):
 	if cab.lever!=cab.Lever.COAST or coast>=DISTANCE or travel<=0.: return
@@ -113,7 +120,9 @@ func fill(ui):
 		for target in 3:
 			if base==target: continue
 			plan.target = target
-			ui.label(sheet,c.NAMES[base],16,ui.CREAM)
+			var home: String = c.NAMES[base]
+			if base==town: home += "  ★"
+			ui.label(sheet,home,16,ui.CREAM)
 			ui.label(sheet,c.WORKS[target][0],16,ui.CREAM,true)
 			ui.label(sheet,c.first.PROMISE[target],16,ui.CREAM)
 			var counts := []
@@ -126,9 +135,9 @@ func fill(ui):
 				var left := 0
 				for i in 3: left += trial.stock[i]-bill[i]
 				counts.append(plan.route.size())
-				outcomes.append("%d trains    •    %d left"%[plan.route.size(),left])
+				outcomes.append(("1 train" if plan.route.size()==1 else "%d trains"%plan.route.size())+"    •    %d left"%left)
 			for i in 2:
 				var faster: bool = counts[i]<counts[1-i]
 				ui.label(sheet,outcomes[i],16,ui.HONEY if faster else ui.CREAM,faster)
-	for text in ["After night train","Supply runs only","Gold saves a trip","Left = spare supplies","↑    Depart"]:
+	for text in ["★ Keep here",START[town],"After night train","Gold saves a trip","↑    Depart"]:
 		ui.label(sheet,text,15,ui.HONEY)

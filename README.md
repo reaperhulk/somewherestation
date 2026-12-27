@@ -41,7 +41,15 @@ The [reward](docs/teacher-earned-0.jpg) starts on your next drive carrying passe
 * To [trade for one of each](docs/first-exchange.jpg), build speed and press **→**. The bar counts distance coasting after the last flag. Four yards makes the trade. Power up again if you need to, then brake on gold.
 * Missing gold or handing over to the crew keeps the lesson. Try again on the local curve before choosing a permanent home or celebrating the night train.
 
-Open [a home preview](docs/first-stores.jpg) to see the supplies. **F** switches the first project. **H** suggests trains for the remaining supplies. Confirming a home puts the load into stock once. With a Silver Bend home and no other bonuses, keeping Marta’s iron cuts the switch forge from three trains to two after the night train. With a Red Bluff home, trading that iron cuts the packing shed from three trains to two instead.
+Open [a home preview](docs/first-stores.jpg) to see the supplies. **F** switches the first project. **H** suggests trains for the remaining supplies. Confirming a home puts the load into stock once. A star marks your teacher’s town. Keep the full load and make that town home to start with its first railway bonus already in progress. These examples use the ordinary timetable after the night train.
+
+| Teacher and home | First departure | What you can do next |
+| --- | --- | --- |
+| Marta at Red Bluff | Steel is aboard. Send the Orchard Flyer for at least four food and four hands. | Run the Cottonwood local for the packing shed or Silver Bend for the hiring hall. |
+| [Tomás at Cottonwood](docs/first-fruit.jpg) | Fruit is aboard. The Canyon Mail brings at least five iron and five hands. | With your five food, you can open either the switch forge or the hiring hall after one train. |
+| Mr. Bell at Silver Bend | Silver Bend counts as the first visit. Take the Red Bluff and Cottonwood locals in either order. | The tour pays four of each supply on the second arrival. Choose either neighboring workshop. |
+
+A different home still gets the supplies. For example, with Red Bluff as home and no other bonuses, trading Tomás’s food for one of each cuts the hiring hall from three trains to two. Reloading a founded railway preserves its current progress, including bonuses already spent.
 
 Run `godot --headless -s tests/first_load.gd -- --integration` to drive both returns with every teacher and compare the six starts with each load.
 

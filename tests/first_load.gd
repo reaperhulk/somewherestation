@@ -2,9 +2,9 @@ extends "res://tests/cab_teacher.gd"
 
 func run():
 	if not render: survey_loads()
-	for town in ([0] if render else [0,1,2]):
+	for town in ([1,0] if render else [0,1,2]):
 		for trade in [false,true]:
-			await freight(town,trade)
+			if not render or town==0 or not trade: await freight(town,trade)
 	DirAccess.remove_absolute(slot)
 	print("First load tests passed")
 	quit()
@@ -22,7 +22,7 @@ func freight(town: int,trade: bool):
 	assert(sheet.get_combined_minimum_size().x<=1200)
 	var forecast := []
 	for i in 6: forecast.append(sheet.get_child(5*(i+1)+(4 if trade else 3)).text)
-	if not trade: await capture("first-compare")
+	if not trade: await capture("first-compare" if town==0 else "first-fruit")
 	if render and not trade: assert(root.get_visible_rect().encloses(cab.get_global_rect()))
 	cab.first_load.button.pressed.emit()
 	assert(not cab.first_load.sheet.visible)
@@ -70,9 +70,30 @@ func freight(town: int,trade: bool):
 			var trial = probe.rehearsal(restored)
 			assert(not trial.missing(project).max())
 			var spares: int = trial.stock[0]+trial.stock[1]+trial.stock[2]-9
-			assert(forecast.pop_front()=="%d trains    •    %d left"%[probe.route.size(),spares])
+			var count := "1 train" if probe.route.size()==1 else "%d trains"%probe.route.size()
+			assert(forecast.pop_front()==count+"    •    %d left"%spares)
 		guide.prepare(ui,home)
 		assert(guide.trial(s).stock==stock)
+		var initial := (4 if home==2 else 1) if not trade and home==town else 0
+		assert(guide.trial(s).charge==initial)
+		if home==town:
+			var copy = reload_game(s)
+			while copy.stamps[home]<2:
+				assert(copy.book_pair(home,home) and copy.serve(2) and copy.dispatch()>0)
+			assert(copy.council.found(copy,home))
+			var founded = reload_game(copy)
+			assert(founded.council.charge==initial)
+			var preview = guide.trial(s)
+			for line in [[5],[4],[0,1]][home]:
+				assert(preview.yield_for(line)==founded.council.yield_for(line))
+				preview.arrive(s,preview.LINES[line],[])
+				founded.council.arrive(founded,preview.LINES[line],[])
+			assert(preview.stock==founded.council.stock)
+			assert(reload_game(founded).council.charge==(3 if trade and home==2 else 0))
+			if not trade:
+				assert(preview.stock[0]>=5 if home==1 else preview.stock[1]>=4)
+				if home==1:
+					assert(not preview.missing(0).max() and not preview.missing(2).max())
 	assert(not s.council.stock.max())
 	# Complete ordinary local projects until a permanent home is possible.
 	var home := (town+1)%3

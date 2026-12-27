@@ -126,7 +126,7 @@ func starts_page(ui):
 					break
 		elif trial_run.plans.host>=0: detail = "Clock in "+c.NAMES[trial_run.plans.host]
 		else: detail = "First    •    "+c.NAMES[plan.route.front()]
-		var count := "%d trains"%plan.route.size() if ready else "Partial plan"
+		var count := ("1 train" if plan.route.size()==1 else "%d trains"%plan.route.size()) if ready else "Partial plan"
 		var trip = ui.button(grid,count+"\n"+detail,choose_start.bind(ui,i),color)
 		trip.custom_minimum_size.x = 210
 		trip.add_theme_font_size_override("font_size",15)
@@ -254,7 +254,7 @@ func trial(s,supplier := -1,with_prize := true):
 	var c = s.council.get_script().new()
 	c.home = town
 	var cargo: int = proposed_load if proposed_load>=0 else s.first_load
-	if cargo>=0: c.stock = preload("res://first_load.gd").contents(cargo)
+	if cargo>=0: preload("res://first_load.gd").unload(c,cargo)
 	c.plans.partner = s.council.plans.partner
 	c.plans.loaded = s.council.plans.loaded
 	c.plans.copy_roads(s.council.plans)
@@ -345,6 +345,7 @@ func page(ui):
 	var settled: bool = ui.s.council.home>=0
 	var heading: String = c.NAMES[town]+"    /    "+c.HOMES[town]
 	if not settled and ui.s.first_load>=0: heading += "    + "+("1 each" if ui.s.first_load==3 else preload("res://first_load.gd").LABELS[ui.s.first_load])
+	if not settled and ui.s.first_load==town: heading += "    •    "+preload("res://first_load.gd").START[town]
 	ui.heading(heading)
 	if not settled: ui.copy(SPECIAL[town]+" Your closing tour is “"+c.ENDINGS[town]+".”")
 	ui.copy(Early.RULES[town] if today else c.RULES[town])

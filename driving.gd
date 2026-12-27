@@ -1442,7 +1442,7 @@ func instruments():
 		label.text = Flags.PLACES[call.side]+"    /    "+action+call.load+"    •    "+place+" stamp"
 		pass_button.text = "2    Pass for\n"+(game.service.TOWNS[flags.calls[1].town] if flags.calls.size()>1 else "Depot")
 	elif flags.picked and speed==0. and lever==Lever.BRAKE:
-		label.text = flags.picked+"    /    ↑ to depart"
+		label.text = flags.picked+("    /    ↑ Go" if first_load else "    /    ↑ to depart")
 	report.text = "%s    •    %.1f yd/s    •    %.1f yd left"%[["Power","Coast","Brake"][lever],speed,left]
 	if pennants and aim>5.:
 		if pennants.winner>=0: label.text = game.service.last_report
