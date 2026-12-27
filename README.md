@@ -605,6 +605,10 @@ For example, if Red Bluff is home, putting a third work in Cottonwood leaves too
 
 Choose **1–3** to [review a building order](docs/spring-order.jpg). The planner keeps the selected project next and moves the fewest other sites, starting with the latest. The numbers beside changes match the six switch keys on Nine works. Press **Z** to undo a change, **Esc** to discard the draft or **Save building order** to keep it. Saving can change your planned site and clear its old pinned bill. It spends no supplies and leaves completed works in place.
 
+**Look below the tender lettering.** The fourth work in a town earns [its own enamel plate](docs/tender-plates.jpg). If both neighbours finish with three works, the Valley fair plate appears at work eight because the last site belongs to home. Press **Shift W** twice at the depot to [look along the sill](docs/tender-orchard.jpg). After the closing tour, click the plate while stopped to compare the three destinations or return to your current outing. On the special’s booking page **Shift W** takes you straight to the plate.
+
+Finish a town special to fill one brass ring on each side of the name. Read outward from the plate for Red Bluff, Cottonwood and Silver Bend. You keep the stud even if you miss the gold time.
+
 Run `godot --headless -s tests/spring_sites.gd -- --integration` to compare 5,232 reachable plans with exhaustive alternatives and test both entry points, undo, saving and reloading.
 
 * Press **1** or **2** to [compare the towns](docs/works-crossroads.jpg). Check the new service, supplies left over and what the next project would still need. The second work in a town also shows the High Mesa stop it will open.
@@ -4973,6 +4977,8 @@ At 1280 × 720 on Linux software Vulkan, the same parked survey party before and
 The six picnic paintings and eighteen coach emblems share a single surface and a 960 × 960 texture. Each earned destination or shared ride adds four triangles across the two sides, up to 48 triangles in all. They cast no shadows and disappear beyond 18 units. The platform side crops the scrollwork to leave room for the sliding door. The mesh changes only when the collection changes.
 
 The crew’s sleeves, caps, hands and head cores share the locomotive’s box and cylinder batches. The two sculpted faces use one shadowless draw within eight units. The crew holds still between 16% and 85% of the circuit, so the game skips all 18 joint transforms during that stretch. The rendered test samples the first two seconds at 60 Hz, checking the elbows, head pivots and staggered signals.
+
+Run `godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/tender_sign.gd -- --integration --pictures` on Linux for the plain and decorated sill. On Vulkan llvmpipe both versions used 65 visible draws in this parked view. Shadow draws matched at 35, 52 and 96 on Eco, Balanced and Ultra. The [lettering](docs/sill-lettering.txt) shares the tank shader and adds a texture lookup on the strip. Equal geometry counts do not measure that shading cost or predict Apple Silicon frame rates.
 
 [Compare both tender views](docs/tender-detail.jpg). In close-up, paired rivets hold the iron straps to the timber sill and coal bunker. The worn metal lip catches the afternoon light. These fittings share the truck mesh and disappear with the springs as you zoom out.
 

@@ -194,6 +194,7 @@ run_suite credit_trains "Credit trains" -- --integration
 run_suite yard_run "Yard run" -- --integration
 run_suite excursions Excursion -- --integration
 run_suite town_special "Town special" -- --integration
+run_suite tender_sign "Tender sign" -- --integration
 run_suite spring_plan "Spring plan" -- --integration
 run_suite spring_cards "Spring card" -- --integration
 run_suite spring_album "Spring album" -- --integration

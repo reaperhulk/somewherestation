@@ -144,7 +144,9 @@ var tender_mode := false:
 		if tender_mode and not value and not street_mode and not platform_mode and scenery.cut_open:
 			scenery.cutaway(false)
 		if tender_mode!=value: last_focus = Vector3.INF
-		if not value: underframe_view = false
+		if not value:
+			underframe_view = false
+			if tender_mode: cars[1].bunker.pressed = Vector2.INF
 		tender_mode = value
 # -1 off, 0 full car, 1 leading pair, 2 trailing pair.
 var coach_shot := -1:
@@ -1597,6 +1599,7 @@ func at_night_office() -> bool:
 	return night_office!=null and not moving and not follow and distance<=7. and (focus.is_equal_approx(night_office.to_global(night_office.TARGET)) or night_office.examining(self) or night_office.at_key(self) or night_office.letters.here(self)) and service.council.finished()
 
 func build_landmarks():
+	cars[1].bunker.sign_service(service.council)
 	var order := MesaLine.itinerary(service.council.built)
 	if mesa_line and mesa_line.stops!=order:
 		mesa_line.free()
@@ -2242,6 +2245,7 @@ func refresh():
 	paint_coach()
 	if not moving:
 		cars[1].bunker.decorate(service.relay.inlays())
+		cars[1].bunker.sign_service(service.council)
 		cars[1].bunker.fit_plates(service.council.iron.fitted)
 	var received: int = 9-service.keepsakes.dates.count(0)
 	if received:
@@ -2518,6 +2522,7 @@ func _unhandled_input(event):
 	if desk.logbook and event is InputEventKey and event.pressed:
 		desk.logbook.page_key(event.keycode)
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+		if desk.page=="" and tender_mode and cars[1].bunker.click(self,event): return
 		if desk.page=="" and enamel_hint and enamel.click(self,event): return
 		if desk.page=="" and stage_stop and stage_stop.watching and stage_stop.click(self,event): return
 		if desk.page=="" and post_portrait() and not moving and service.council.clocks.active>=0:
@@ -2609,6 +2614,8 @@ func _unhandled_input(event):
 			if event.pressed: recipe_press = event.position
 			elif start.distance_to(event.position)<5.: turn_recipe()
 			return
+	if event is InputEventMouseMotion and tender_mode and cars[1].bunker.pressed!=Vector2.INF and cars[1].bunker.pressed.distance_to(event.position)>=5.:
+		cars[1].bunker.pressed = Vector2.INF
 	if event is InputEventMouseMotion and enamel_hint and enamel.pressed!=Vector2.INF and enamel.pressed.distance_to(event.position)>=5.:
 		enamel.pressed = Vector2.INF
 	if event is InputEventMouseMotion and paper_hint and scenery.penny_whistle.pressed.distance_to(event.position)>=5.:
@@ -2985,6 +2992,9 @@ func _unhandled_input(event):
 		if desk.page in ["town_special","special_forecast"] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			if event.keycode==KEY_ESCAPE:
 				desk.open("spring_coaches" if desk.page=="town_special" else "coach_forecast")
+				return
+			if desk.page=="town_special" and event.shift_pressed and event.keycode==KEY_W:
+				desk.view(tender_view.bind(true))
 				return
 			if desk.page=="town_special" and event.keycode==KEY_V:
 				enamel_view()

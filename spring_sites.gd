@@ -22,7 +22,7 @@ static func consequence(c,town: int) -> String:
 	var before := possible(c.home,c.built)
 	var after := possible(c.home,c.built+[town])
 	if after.size()==1:
-		return ("Secures " if before.size()>1 else "Already set    /    ")+Special.TITLES[after[0]]
+		return "Earns "+Special.TITLES[after[0]]+" plate" if before.size()>1 else "Already set    /    "+Special.TITLES[after[0]]
 	for city in before:
 		if city not in after: return "Rules out "+Special.TITLES[city]
 	return "Keeps %d routes open"%after.size()

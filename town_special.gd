@@ -88,5 +88,6 @@ static func page(ui,practice: bool):
 		else: ui.button(ui.sheet,str(host+1)+"    "+summary,o.start.bind(ui,host,ID),ui.GREEN if sample.target<normal else ui.INK)
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
+	if not practice: ui.button(row,"Shift W    View plate",ui.view.bind(ui.game.tender_view.bind(true)),ui.GREEN)
 	if not practice and o.panels: ui.button(row,"V    Depot paintings",ui.game.enamel_view,ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(row,"Esc    Back to coaches",ui.open.bind("coach_forecast" if practice else "spring_coaches"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -4,6 +4,8 @@ uniform sampler2D chips : filter_linear_mipmap, repeat_enable;
 uniform sampler2D lining : filter_linear_mipmap, repeat_disable;
 uniform sampler2D steel : filter_linear_mipmap, repeat_enable;
 uniform float hatch;
+uniform sampler2D names : filter_linear_mipmap, repeat_disable;
+instance uniform vec2 service_mark = vec2(-1.,0.);
 instance uniform vec3 works = vec3(0.);
 instance uniform vec3 glint = vec3(0.);
 instance uniform vec3 inlays = vec3(0.);
@@ -80,6 +82,37 @@ void fragment() {
 		ALBEDO = vec3(0.19,0.056,0.022)*(0.18+texture(wood,p*vec2(0.32,0.92)).r);
 		ROUGHNESS = 0.84;
 		METALLIC = 0.;
+		// Fit the brass strip and three event studs between the existing
+		// sill straps. Reverse the lettering on the platform side.
+		if (service_mark.x>=0. && UV.y>.5) {
+			vec2 pos = vec2(p.x*sign(local.z),.665-p.y);
+			float aa = clamp(fwidth(pos.y),.0004,.02);
+			float city = service_mark.x;
+			vec3 lacquer = city<.5 ? vec3(.27,.028,.012) : (city<1.5 ? vec3(.009,.12,.067) : (city<2.5 ? vec3(.024,.055,.23) : vec3(.148,.019,.087)));
+			float gilt;
+			float coverage;
+			if (abs(pos.x)<.5) {
+				vec2 uv = pos/vec2(.94,.147)+.5;
+				uv.y = (uv.y+city)*.25;
+				gilt = texture(names,uv).r;
+				vec2 d = abs(pos)-vec2(.45,.054);
+				float edge = length(max(d,vec2(0.)))+min(max(d.x,d.y),0.);
+				coverage = 1.-smoothstep(.012-aa,.012+aa,edge);
+			} else {
+				float stud = clamp(round((abs(pos.x)-.75)/.116),-1.,1.);
+				float r = length(vec2(abs(pos.x)-.75-stud*.116,pos.y));
+				bool won = (int(service_mark.y) & (1 << int(stud+1.)))!=0;
+				coverage = 1.-smoothstep(.043-aa,.043+aa,r);
+				gilt = smoothstep(.03-aa,.03+aa,r);
+				if (won) gilt = max(gilt,1.-smoothstep(.019-aa,.019+aa,r));
+				else lacquer = vec3(.022,.013,.009);
+			}
+			vec3 gold = vec3(.97,.54,.125)*(.93-3.6*pos.y);
+			ALBEDO = mix(ALBEDO,mix(lacquer,gold,gilt),coverage);
+			EMISSION = gold*(.22*gilt*coverage);
+			METALLIC = coverage*(.22+.32*gilt);
+			ROUGHNESS -= coverage*.46;
+		}
 	} else {
 		// Worn blue-black enamel over rolled steel on the walls and tank.
 		vec4 sheet = texture(steel,plate*vec2(1.7,2.1));

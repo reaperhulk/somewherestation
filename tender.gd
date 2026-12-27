@@ -8,6 +8,39 @@ var trucks := false
 var small := false
 var colors := Vector3.ZERO
 var plates := Vector3.ZERO
+var service_mark := Vector2i(-1,0)
+var pressed := Vector2.INF
+
+func sign_service(c):
+	var city := -1
+	# Fourth work secures a special. The fair is certain as soon as
+	# the sixth neighbouring site opens, even before the last home work.
+	if c.home>=0:
+		for town in 3:
+			if c.built.count(town)>=4: city = town
+		if city<0 and c.built.size()>=8: city = 3
+	var mark := Vector2i(city,c.outings.panels)
+	if mark==service_mark: return
+	service_mark = mark
+	set_instance_shader_parameter("service_mark",Vector2(mark))
+
+func on_sign(camera: Camera3D,point: Vector2) -> bool:
+	var inverse := global_transform.affine_inverse()
+	var eye := inverse*camera.project_ray_origin(point)
+	var ray := inverse.basis*camera.project_ray_normal(point)
+	if absf(eye.z)<=.52 or ray.z*eye.z>=0.: return false
+	var hit := eye+ray*((signf(eye.z)*.52-eye.z)/ray.z)
+	return absf(hit.x)<.48 and absf(hit.y-.665)<.075
+
+func click(game,event: InputEventMouseButton) -> bool:
+	var start := pressed
+	pressed = Vector2.INF
+	var c = game.service.council
+	if game.moving or not c.finished() or not on_sign(game.camera,event.position): return false
+	if event.pressed: pressed = event.position
+	elif start.distance_to(event.position)<5.:
+		game.desk.open("town_special" if c.outings.host<0 else "excursions")
+	return true
 
 func fit_plates(fitted: Array):
 	var scheme := Vector3.ZERO
@@ -37,6 +70,7 @@ func _init():
 		paint.set_shader_parameter("chips",preload("res://art/ballast.png"))
 		paint.set_shader_parameter("steel",preload("res://art/rolled_steel.png"))
 		paint.set_shader_parameter("lining",preload("res://art/tender.png"))
+		paint.set_shader_parameter("names",preload("res://art/sill.svg"))
 		paint.set_shader_parameter("hatch",preload("res://water_crane.gd").HATCH.x)
 		casting = build(9,7,paint)
 		detailed = build(9,7,paint,true)
