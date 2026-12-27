@@ -383,6 +383,11 @@ var partnership := []
 var opening := []
 var morning := []
 var morning_orders := []
+var held_supply := -1
+
+func held_label() -> String:
+	if held_supply<0: return ""
+	return "Gold at "+NAMES[held_supply]+"    /    +1 "+("hand" if held_supply==2 else GOODS[held_supply])
 var focus := -1
 
 func goal() -> int:

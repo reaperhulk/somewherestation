@@ -71,6 +71,7 @@ static func board(ui):
 	var next: int = c.morning.front() if c.morning else -1
 	var caption := "P    Plan supplies and lamps    /    Build after the night train"
 	if next>=0: caption = "P    Edit plan    /    Next   "+c.NAMES[next]+"    •    %d left"%c.morning.size()
+	if c.held_supply>=0: caption = "P    Edit plan    /    Freight held    •    "+c.held_label()+" before the lamps go up"
 	ui.button(ui.sheet,caption,ui.chapter.board.guide.replan.bind(ui),ui.INK)
 	for i in 2:
 		var row := HBoxContainer.new()

@@ -491,6 +491,8 @@ func sync():
 		elif not c.plans.loaded:
 			offer_button.text = "Collect\nShift 5"
 			offer_button.tooltip_text = "Collect "+c.plans.GOODS[partner]+" for the post clock."
+	if c.held_supply>=0 and board.Early.active(s):
+		ui.instruction.text = "Freight held    •    "+c.held_label()+" before the lamps go up    /    Home trains"
 	if c.morning and board.Early.active(s) and not board.Early.blocked(s,c.morning.front()):
 		var line: int = c.morning.front()
 		keys = [board.Early.ticket(s,line),-1]
@@ -502,6 +504,13 @@ func sync():
 			trains[0].text += "\n♥    Two gold stops    /    "+("Trade one pair" if c.morning_orders.front() else "Keep the load")
 		trains[0].tooltip_text = "First of %d planned departures"%c.morning.size()
 		trains[1].text = "2    Review home trains\n%d left for "%c.morning.size()+c.name_for(c.goal())
+		if c.held_supply>=0:
+			var pickup := "Add a stop in "+str(c.NAMES[c.held_supply])
+			for trip in c.morning:
+				if c.MASK[trip]&(1<<c.held_supply):
+					pickup = "Collect on "+c.NAMES[trip]
+					break
+			trains[1].text = "2    Review home trains\n"+pickup
 		trains[1].tooltip_text = "Edit the remaining trips or clear the plan to see town projects."
 		return
 	keys = offers(s)

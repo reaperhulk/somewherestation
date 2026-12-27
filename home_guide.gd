@@ -510,7 +510,9 @@ func page(ui):
 	ui.button(tools,"X    Clear",edit.bind(ui,KEY_X),ui.INK).disabled = not route
 	if settled:
 		ui.button(tools,"Esc    Cancel",back.bind(ui),ui.INK)
-		ui.copy("Use today’s platforms and current freight partner. A different run clears these tickets. Supplies stay in your stores.")
+		if ui.s.council.held_supply>=0:
+			ui.copy("Freight held outside this estimate    •    "+ui.s.council.held_label()+" before the lamps go up.")
+		else: ui.copy("Use today’s platforms and current freight partner. A different run clears these tickets. Supplies stay in your stores.")
 		ui.button(ui.sheet,"Save plan" if route else "Clear saved plan",keep.bind(ui),ui.RED)
 		return
 	if ui.s.level<4: ui.button(tools,"T    After night" if today else "T    Today",edit.bind(ui,KEY_T),ui.INK)

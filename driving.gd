@@ -86,6 +86,7 @@ var sister_pairs := 0
 var sister_button: Button
 var sister_trade
 var sister_first := false
+var planned_bonus := false
 var sister_label := ""
 var winter_crew := false
 var yard_crew := false
@@ -359,7 +360,8 @@ func choose(index: int):
 func launch():
 	# Snapshot the instruction before the switch commits the train.
 	var council = game.service.council
-	if not sister_order and council.morning_orders and council.morning_orders.front()>=0:
+	planned_bonus = not automatic and not sister_order and council.morning_orders and council.morning_orders.front()>=0
+	if planned_bonus:
 		sister_order = [council.morning.front(),council.morning_orders.front()]
 	if selected!=2 or automatic: school = null
 	var mentor: int = game.service.CabSchool.active(game.service)
@@ -447,6 +449,7 @@ func launch():
 	var actual: int = council.LINES.find(game.service.register.entries[0].train)
 	if selected==2 and not automatic:
 		sister_load = game.service.charter.sister_goods(council,actual)
+		planned_bonus = planned_bonus and sister_load and sister_order[0]==actual
 		if sister_load: sister_label = "+"+council.quantities(sister_load)
 	swing_brakes = not automatic and selected==2 and winter.swing_ready and actual==winter.swing_line
 	if early: supply_town = council.Contract.unit(council.home)
@@ -992,6 +995,9 @@ func delegate():
 	else: finish()
 
 func finish():
+	if planned_bonus and sister_load:
+		planned_bonus = false
+		preload("res://sister_schedule.gd").hold(self)
 	if sister_trade: sister_trade.choose(-1)
 	if spring_view: spring_view.leave()
 	if watching_wagon: toggle_wagon()
@@ -1281,7 +1287,14 @@ func advance(delta: float) -> float:
 		var extra := ""
 		var bonus := ""
 		var replied := false
+		var collected := ""
 		if precise:
+			var held: int = s.council.held_supply
+			if held>=0 and destination==s.TOWNS[held]:
+				collected = "Freight collected    •    "+s.council.held_label()
+				s.council.stock[held] += 1
+				s.council.held_supply = -1
+				s.register.entries[0].notes.append(collected)
 			if second_leg and letter_run>=0: replied = s.council.markets.pals.deliver(s,letter_run)
 			if relay_panel:
 				bonus = s.council.midnight.settle(s.council,relay_panel.town,relay_panel.index,true)
@@ -1326,6 +1339,7 @@ func advance(delta: float) -> float:
 			if sister_load:
 				if not second_leg: sister_first = true
 				elif sister_first:
+					planned_bonus = false
 					if s.council.winter.sister_line<0:
 						s.council.winter.sister_line = s.charter.sister_line(s.council)
 						s.register.entries[0].notes.append("Winter crew hired    •    R then X to exchange wagons between sister towns.")
@@ -1341,6 +1355,7 @@ func advance(delta: float) -> float:
 			elif precise: result += "    /    Try 55% in green for "+Cream.STOCK[dairy.town]
 			clear_delivery()
 		if bonus: result = bonus+"    •    +$%d"%tip+("    •    "+extra if extra else "")
+		if collected: result = collected
 		if selected==2 and not second_leg:
 			if express and not precise: express.failure = "First stop missed"
 			unload(result)
@@ -1358,6 +1373,7 @@ func advance(delta: float) -> float:
 		if precise and game.water_wagon: game.stop_report += "    •    Water +$%d"%game.water_wagon.count
 		if precise and sister_first and second_leg: game.stop_report += "    •    ♥ "+sister_label
 		if school and bonus: game.stop_report = bonus
+		if collected: game.stop_report = collected
 		if replied: game.stop_report = "School reply    •    Reverse bookings +$2    /    Read it on the toy train"
 		game.desk.instruction.text = game.stop_report
 		return end
@@ -1656,6 +1672,9 @@ func instruments():
 		label.text = "School letter    /    Brake on gold at "+second_town+" for a reply" if second_leg else "School letter    /    Reply at the second stop"
 	if school: school.display(self,aim)
 	if crew_call: crew_call.display(self,aim)
+	var held: int = game.service.council.held_supply
+	if held>=0 and destination==game.service.TOWNS[held] and aim>4. and not flags.calls:
+		label.text = "Freight held    •    "+game.service.council.held_label()
 	scale_line.show_stop(left,stop)
 
 func survey_signal(aim: float):
