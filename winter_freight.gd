@@ -15,6 +15,8 @@ const LETTERS := [
 var breakfast := preload("res://school_breakfast.gd").new()
 var tin := preload("res://tin_puzzles.gd").new()
 var trials := preload("res://express_trials.gd").new()
+const Snow = preload("res://snow_train.gd")
+var snow := -1
 var supplied := []
 var preferred := []
 var volunteer := -1
@@ -321,7 +323,9 @@ func initial(c,town: int) -> Array:
 	var seed_index: int = town+3*c.home
 	for i in c.built: seed_index = seed_index*3+i
 	for i in supplied: seed_index = seed_index*3+i
-	return starts[seed_index%starts.size()].duplicate()
+	if snow>=0 and not supplied: return Snow.rescue(self,c,town,seed_index)
+	var load: Array = starts[seed_index%starts.size()].duplicate()
+	return Snow.sort_load(self,load,snow) if snow>=0 else load
 
 func preview() -> Array:
 	var at := tracks
@@ -695,6 +699,9 @@ func check_delivery(c,notes: Array):
 		if supplied.size()==3: credit = false
 		c.report = TARGETS[job]+"    •    Delivered in %d trains"%runs
 		notes.append(LETTERS[job])
+		if job==snow:
+			notes.append(Snow.THANKS[job])
+			c.report += "    •    "+Snow.HELP[job]+" on later jobs"
 		job = -1
 		pact_partner = -1
 		tracks = []
@@ -868,6 +875,10 @@ func page(ui):
 		preload("res://winter_board.gd").new().setup(ui)
 		return
 	ui.heading("Winter freight    /    %d of 3 supplied"%supplied.size()+("    •    Free shunt ready" if credit else ""))
+	if snow>=0:
+		var note := "%s    •    +$%d on inbound freight"%[c.NAMES[snow],Snow.premium(c,snow)]
+		if supplied.size()<3: note += "    •    "+Snow.HELP[snow]+" before each job when useful"
+		ui.label(ui.sheet,note,16,ui.GREEN,true)
 	if c.plans.partner>=0 and supplied.size()<3:
 		ui.copy("Your freight partner in "+c.NAMES[c.plans.partner]+" moves local wagons free. Use S to skip the train or drive to take passengers.")
 	if c.plans.host>=0 and supplied.size()<3:
@@ -877,6 +888,8 @@ func page(ui):
 		ui.copy(c.NAMES[express]+" is your permanent express. Its two crews exchange two wagons and earn $%d extra per paid booking together."%trials.premium())
 		if supplied.size()==3: ui.copy("The pass stayed open all winter. Other through bookings pay $5 extra and local freight pays $2 extra.")
 		else: ui.copy("Finish the last delivery to earn $5 extra between the last town and either express stop.")
+	elif supplied:
+		ui.copy("Choose a second town to link with "+c.NAMES[supplied.front()]+". The two stops will carry mail both ways and earn an $8 express. On the last job their crews swap two wagons at a time.")
 	else:
 		ui.copy("Choose who gets a new loading crew first. Sort all three sidings for each delivery. The first two towns will swap two wagons at a time on the last job.")
 		ui.copy("First town lends a spring relief coach and hosts the fire brigade. The first two earn an $8 express and carry mail both ways.")
@@ -909,6 +922,12 @@ func page(ui):
 		if town not in supplied:
 			next = town
 			break
+	var relief
+	if snow>=0 and supplied.size() in [1,2]:
+		relief = get_script().new()
+		relief.supplied = supplied.duplicate()
+		relief.snow = snow
+		relief.prepare(c)
 	for town in 3:
 		if town not in supplied:
 			var extra := ""
@@ -918,6 +937,11 @@ func page(ui):
 			if c.peddler.partners[town]>=0: extra += "    •    Pact with "+c.NAMES[c.peddler.partners[town]]
 			if c.plans.school_town()==town and not credit: extra += "    •    Free shunt"
 			if town not in c.built and supplied.size()<2: extra += "    •    Teamsters for later jobs"
+			if relief:
+				var moves: int = relief.distances[relief.initial(c,town)]
+				var saved := 5+2*supplied.size()-moves
+				extra += "    •    %d move%s"%[moves,"" if moves==1 else "s"]
+				if saved: extra += " (%d saved)"%saved
 			var sidings: int = c.orders.winter_stops(c,town)
 			if c.orders.shared_depot(c,town): extra += "\nShared depot    /    Free engine pull at any siding"
 			elif sidings: extra += "\nTrade sidings    /    "+stop_names(c,sidings)
@@ -925,6 +949,7 @@ func page(ui):
 			ui.button(ui.sheet,c.NAMES[town]+"    /    "+TARGETS[town]+extra,accept.bind(ui,town),ui.RED if town==next else ui.GREEN)
 	var links := HBoxContainer.new()
 	ui.sheet.add_child(links)
+	if not supplied: ui.button(links,"N    Snow rescue",ui.open.bind("snow_train"),ui.RED)
 	var stories = ui.chapter.board.planner.stories
 	if stories.available(c): ui.button(links,"T    Town stories",stories.open.bind(ui),ui.RED)
 	if swing_line>=0: ui.button(links,"G    Porch swing"+("    ★" if swing_ready else ""),porch.bind(ui),ui.RED)

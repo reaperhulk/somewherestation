@@ -1033,6 +1033,7 @@ func open(which: String,trade_preview := {}):
 		"spring_plan": s.council.outings.plan.page(self)
 		"excursions": s.council.outings.page(self)
 		"winter": s.council.winter.page(self)
+		"snow_train": preload("res://snow_train.gd").page(self)
 		"builder_roster": preload("res://builder_roster.gd").new().begin(self)
 		"express_trials": s.council.winter.trials.page(self)
 		"yard_timetable": preload("res://yard_timetable.gd").new().begin(self,trade_preview)

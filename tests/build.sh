@@ -166,6 +166,7 @@ run_suite stage_car "Stage car" -- --integration
 run_suite partner_car "Partner car" -- --integration
 run_suite workshop_car "Workshop car" -- --integration
 run_suite winter Winter -- --integration
+run_suite snow_train "Snow train" -- --integration
 run_suite yard_drag "Yard drag" -- --integration
 run_suite wagon_tags "Wagon tag" -- --integration
 run_suite switch_engine "Switch engine" -- --integration

@@ -108,7 +108,10 @@ func setup(desk):
 	start_tags()
 	yard.tariff(c.plans.partner)
 	ui.sheet.add_theme_constant_override("separation",5)
-	ui.heading("Winter freight    /    "+yard.TARGETS[yard.job])
+	var heading: String = "Winter freight    /    "+yard.TARGETS[yard.job]
+	if yard.snow>=0:
+		heading = "Snow rescue    /    "+yard.TARGETS[yard.job] if not yard.supplied else heading+"    •    "+c.NAMES[yard.snow]+" crew"
+	ui.heading(heading)
 	var rule := "Sidings grow at two and five works."
 	if yard.supplied.size()==2:
 		var express: int = c.orders.corridor(c,yard.supplied[0],yard.supplied[1])

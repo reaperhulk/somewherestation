@@ -59,6 +59,7 @@ func begin(desk):
 	model.plans.partner = c.plans.partner
 	model.peddler.partners = c.peddler.partners.duplicate()
 	yard = model.winter
+	yard.snow = c.winter.snow
 	yard.supplied = c.winter.supplied.duplicate()
 	yard.roster = c.winter.roster.duplicate()
 	yard.fit_store(c)

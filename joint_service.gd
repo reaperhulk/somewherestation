@@ -33,6 +33,7 @@ func begin(ui):
 	forecast.built = c.built.duplicate()
 	forecast.builders = c.builders.duplicate()
 	forecast.shift.shop.owner = c.shift.shop.owner
+	forecast.winter.snow = c.winter.snow
 	forecast.winter.supplied = c.winter.supplied.duplicate()
 	forecast.winter.breakfast.gifts = c.winter.breakfast.gifts
 	forecast.winter.verse = c.winter.verse

@@ -68,6 +68,7 @@ func price(c):
 	model.plans.partner = c.plans.partner
 	model.plans.host = c.plans.host
 	var w = model.winter
+	w.snow = live.snow
 	w.supplied = live.supplied.duplicate()
 	w.prepare(model)
 	for town in 3: w.trade_stops[town] = c.orders.engine_sidings(c,town)

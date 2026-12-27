@@ -18,6 +18,7 @@ static func yard_for(c,town: int) -> Dictionary:
 	if c.built.size()!=9 or live.job>=0 or town in live.supplied: return {}
 	var w = live.get_script().new()
 	w.sister_line = live.sister_line
+	w.snow = live.snow
 	w.supplied = live.supplied.duplicate()
 	w.roster = live.roster.duplicate()
 	w.job = town

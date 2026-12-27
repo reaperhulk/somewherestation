@@ -474,6 +474,10 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 		if council.winter.verse==3 and council.winter.supplied.size()==3 and passenger==2 and freight==council.winter.fiddle_line-4:
 			tickets += 3
 			if receipt!=null: receipt["Fiddle concert"] = 3
+		if freight>=0 and freight==council.winter.snow and freight in council.winter.supplied:
+			var premium: int = council.winter.Snow.premium(council,freight)
+			tickets += premium
+			if receipt!=null: receipt["Snow rescue"] = premium
 		var fee := council.winter.fee(passenger,freight)
 		tickets += fee
 		if fee and receipt!=null: receipt["Winter freight"] = fee
@@ -988,6 +992,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if council.winter.sister_line>=3: data.set_value("station","sister_crew",council.winter.sister_line)
 		if council.winter.job>=0 or council.winter.supplied or council.winter.credit:
 			data.set_value("station","winter_freight",council.winter.pack())
+			if council.winter.snow>=0: data.set_value("station","snow_train",council.winter.snow)
 			var meal = council.winter.breakfast
 			if council.winter.swing_line>=0: data.set_value("station","porch_swing",[council.winter.swing_line,council.winter.swing_ready])
 			if council.winter.fiddle_line>=0: data.set_value("station","spring_fiddle",[council.winter.fiddle_line,council.winter.verse])
@@ -1494,6 +1499,9 @@ func try_restore(path: String) -> int:
 	council.outings.cards.restore(council.outings,data.get_value("station","spring_cards",[]))
 	council.outings.plan.restore(council,data.get_value("station","spring_plan",[]))
 	council.winter.restore(council,winter_data,data.get_value("station","winter_tags",[]))
+	var rescue = data.get_value("station","snow_train",-1)
+	if rescue is int and rescue in range(3) and rescue==(council.winter.supplied.front() if council.winter.supplied else council.winter.job):
+		council.winter.snow = rescue
 	if council.winter.job>=0 and council.winter.loading_stops:
 		council.winter.star_used = data.get_value("station","winter_star_used",false)==true
 	if data.has_section_key("station","tin_railway"):

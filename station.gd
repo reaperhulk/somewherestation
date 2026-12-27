@@ -2855,6 +2855,13 @@ func _unhandled_input(event):
 			if desk.page=="exchange" and event.keycode==KEY_P:
 				service.council.plans.change_target(desk)
 				return
+			if desk.page=="winter" and event.keycode==KEY_N and not event.is_command_or_control_pressed() and preload("res://snow_train.gd").eligible(service.council):
+				desk.open("snow_train")
+				return
+			if desk.page=="snow_train":
+				if event.keycode==KEY_ESCAPE: desk.open("winter")
+				elif event.keycode in [KEY_1,KEY_2,KEY_3]: preload("res://snow_train.gd").choose(desk,event.keycode-KEY_1)
+				return
 			if desk.page in ["exchange","winter"] and event.keycode==KEY_W and service.council.plans.partner>=0 and service.council.winter.job<0 and not service.council.winter.supplied:
 				desk.open("clock_study")
 				return
