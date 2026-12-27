@@ -111,6 +111,7 @@ run_suite home_guide "Home guide" -- --integration
 run_suite sister_towns "Sister towns" -- --integration
 run_suite sister_quote "Sister quote" -- --integration
 run_suite sister_plan "Sister plan" -- --integration
+run_suite sister_flags "Sister flags" -- --integration
 run_suite sister_board "Sister board" -- --integration
 run_suite opening_pair "Opening pair" -- --integration
 run_suite first_wagon "First wagon" -- --integration

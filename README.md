@@ -59,6 +59,14 @@ From day two, open **Town plans** and press **S** to [compare sister towns](docs
 * Follow the [♥ train in Town projects](docs/sister-next.jpg) or [return to Town plans](docs/sister-continue.jpg) and press **S**. The plan survives a save and recalculates after other deliveries. Existing bookings, home departures and pinned stage routes take priority.
 * Pass optional flags to follow the printed dates. A roadside pickup can finish a project early. If the two second projects [open together](docs/sister-opening.jpg), even with a roadside pickup, the towns link. Finishing just one ahead of the other closes that pairing.
 
+**Link towns by road in two trips.** From [Compare roads](docs/flag-fork.jpg) on day two, press **S**. The town that lent its spare bay can link to either neighbor by flag. Pick a line with **1–3** and compare [both timetables](docs/flag-sisters.jpg). **D** keeps the regular dates. **F** pins the flag route and drives the first train. Clear any stage road pin before choosing **F**.
+
+For example, take Marta’s stakes on the first train with Tomás. Choose Canyon Mail on day two and pick up Mr. Bell’s band at the flag. This finishes the corral and opens the bandstand. Press **2** for a crew stop if you need it.
+
+On [day three](docs/flag-tomorrow.jpg), press **1** for the marked train. Pick up roofing tin at the wagon and the Diaz brothers at Stage road. **V** then **Space** calls the crew at each stop. The Ortega home and fountain [open together](docs/flag-open.jpg), linking Red Bluff and Silver Bend. The same trip opens their stage road. Red Bluff can become home, or you can choose Silver Bend. Missed a pickup? Use **Shift R** before the next departure to send the relief handcar.
+
+Run `godot --headless -s tests/sister_flags.gd -- --integration` to check all twelve routes, including save and reload, plus a missed stop on each trip.
+
 After choosing home, drive the [train marked ♥](docs/sister-train.jpg). [Stop on gold at both platforms](docs/sister-stop.jpg) to earn one extra supply from each town. Each of the first two works you build in either town adds one more supply from its partner. For example, a Cottonwood packing shed raises the Flyer’s reward to one food and two hands. Build Silver Bend’s hiring hall next and you’ll get two of each. The reward lasts until the ninth work opens. The timetable shows guaranteed supplies. Hover over the train for the extra shipment.
 
 **Check the freight before leaving.** In **Home trains** or **Council**, press **Shift J** when the ♥ service is available. If its bonus could cover the last supplies for your planned project, the [freight button names the project](docs/sister-supply.jpg). The [first row](docs/sister-quote.jpg) shows what you’ll still need after an ordinary delivery. The other rows include both gold stops. A pinned bill changes the figures. **Ready** means you have the supplies. The night train, fair and construction jobs still apply.

@@ -518,7 +518,7 @@ func sync():
 	var plan = c.plans.sisters
 	var trips := 0
 	if pinned<0 and plan.pinned>=3 and plan.can_drive(s):
-		var path: Array = plan.route(s,plan.pinned)
+		var path: Array = plan.itinerary(s)
 		trips = path.size()
 		if trips:
 			keys.erase(path.front())
@@ -531,6 +531,9 @@ func sync():
 		trains[i].text = "%d    "%(i+1)+caption(s,key)
 		if i==0 and trips:
 			var goal := "Open both projects today" if trips==1 else "%d trips left    •    Pass optional flags"%trips
+			if plan.flags and plan.flag_route(s,plan.pinned):
+				ui.instruction.text = "♥    "+c.NAMES[plan.pinned]+"    /    1    Drive to link the towns today" if trips==1 else "♥    1    Drive the first flag route"
+				goal = "Brake at both flags    •    V then Space for crew" if trips==1 else "Brake at the flag    •    2 trips left"
 			trains[i].text = "1    ♥    Plan for "+c.NAMES[plan.pinned]+"\n"+s.request(0,key/3)+"  +  "+s.request(1,key%3)+"\n"+goal
 		elif pinned==key and crossroads():
 			trains[i].text = "◆    "+trains[i].text
@@ -564,6 +567,11 @@ func choose(i: int):
 		else: board.guide.replan(ui)
 	elif i==1 and bay_button.visible and not crossroads() and keys[i]==Survey.pinned(ui):
 		drive_bay(keys[i])
+	elif i==0 and ui.s.council.plans.sisters.flags and Survey.pinned(ui)<0:
+		var plan = ui.s.council.plans.sisters
+		var path: Array = plan.flag_route(ui.s,plan.pinned)
+		if path and path.front()==keys[i] and plan.can_drive(ui.s): plan.drive_flags(ui,path)
+		else: depart(keys[i])
 	else: depart(keys[i])
 
 func depart(key: int, track := -1, recipient := -1,guest := false):

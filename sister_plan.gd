@@ -4,6 +4,44 @@ extends RefCounted
 # to link this pair. Each town can hold either half of its current order.
 var pinned := -1
 var selected := -1
+var flags := false
+var back := "town_plans"
+const Stops = preload("res://flag_stops.gd")
+
+# Day two can finish both outstanding first projects with one pickup.
+# At the next departure the sponsor must supply the coach, so that
+# the extra bay will be available for the other town at Stage road.
+static func flag_route(s,line: int) -> Array:
+	if not possible(s,line) or s.day<2: return []
+	var a := Stops.sponsor(s)
+	if a<0 or not (s.council.MASK[line]&(1<<a)): return []
+	var key: int = s.council.KEYS[line]
+	var b := key%3 if a==key/3 else key/3
+	if s.stamps[a]!=1 or s.charter.held[a]: return []
+	if s.day==2:
+		if s.level>=2 or s.charter.waiting()!=1 or s.stamps.count(0)!=2: return []
+		var ticket: int = Stops.opening_keys(s)[0]
+		var calls := Stops.offers(s,[ticket/3,ticket%3])
+		if calls.size()!=1: return []
+		return [ticket,3*a+b]
+	if s.stamps[b]!=1 or s.charter.held[b]: return []
+	return [3*a+b]
+
+func itinerary(s) -> Array:
+	var fast := flag_route(s,pinned) if flags else []
+	return fast if fast else route(s,pinned)
+
+func drive_flags(ui,path: Array):
+	if path.size()==1: ui.chapter.drive_bay(path.front())
+	else: ui.chapter.depart(path.front())
+
+static func flag_labels(s,path: Array) -> String:
+	var pair: int = path.back()
+	var last: String = s.CARGO[pair/3][1]+"  →  "+s.PEOPLE[pair%3][1]
+	if path.size()==1: return "Today    "+last
+	var k: int = path.front()
+	var pickup: Dictionary = Stops.offers(s,[k/3,k%3]).front()
+	return "Today    "+pickup.load+"    /    Tomorrow    "+last
 
 static func possible(s,line: int) -> bool:
 	if s.celebrated or s.level>=4 or line not in range(3,6): return false
@@ -47,7 +85,13 @@ static func available(s) -> bool:
 
 func begin(ui):
 	if not available(ui.s): return
+	back = ui.page
 	selected = pinned
+	if back=="spare_bay" and not flag_route(ui.s,selected):
+		for line in range(3,6):
+			if flag_route(ui.s,line):
+				selected = line
+				break
 	if selected<0:
 		for line in range(3,6):
 			if possible(ui.s,line):
@@ -59,18 +103,26 @@ func key(ui,code: int):
 	if ui.page!="sister_plan" or ui.game.moving or ui.game.driver: return
 	var s = ui.s
 	if code==KEY_ESCAPE:
-		ui.open("town_plans")
+		ui.open(back)
 	elif code in [KEY_1,KEY_2,KEY_3] and possible(s,code-KEY_1+3):
 		selected = code-KEY_1+3
 		ui.open("sister_plan")
 	elif code==KEY_P and possible(s,selected):
+		flags = false
 		pinned = -1 if pinned==selected else selected
 		ui.game.store_progress()
 		ui.game.refresh()
 		ui.open("sister_plan")
+	elif code==KEY_F and can_drive(s):
+		var path := flag_route(s,selected)
+		if not path or ui.chapter.Survey.pinned(ui)>=0: return
+		flags = true
+		pinned = selected
+		drive_flags(ui,path)
 	elif code==KEY_D and can_drive(s):
 		var tickets := route(s,selected)
 		if not tickets: return
+		flags = false
 		pinned = selected
 		ui.chapter.depart(tickets.front())
 
@@ -80,8 +132,11 @@ static func can_drive(s) -> bool:
 func page(ui):
 	var s = ui.s
 	var c = s.council
+	ui.sheet.add_theme_constant_override("separation",6)
 	ui.heading("Sister towns")
-	ui.copy("Finish two towns’ second projects on the same day. Choose a line to compare schedules. Pass optional flags to keep these dates.")
+	var first := Stops.sponsor(s)
+	var note: String = " The spare bay lets you link "+s.TOWNS[first]+" faster." if first>=0 and s.stamps[first]==1 else ""
+	ui.copy("Open two towns’ second projects on the same day."+note).custom_minimum_size.x = 802
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
 	var tickets := []
@@ -92,6 +147,10 @@ func page(ui):
 		var b := ticket%3
 		var status := "Already opened" if maxi(s.stamps[a],s.stamps[b])>=2 else "Both need the same car"
 		if path: status = "Today" if path.size()==1 else "%d trips"%path.size()
+		var quick := flag_route(s,line)
+		if quick:
+			status = "%d regular   •   %d via flags"%[path.size(),quick.size()]
+		elif path: status += "    /    Regular"
 		var title: String = "%d    "%(line-2)+c.NAMES[line]+"\n"+c.NAMES[a]+" + "+c.NAMES[b]+"\n"+status
 		var button = ui.button(row,title,key.bind(ui,KEY_1+line-3),ui.RED if line==selected else ui.GREEN)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -103,7 +162,8 @@ func page(ui):
 		goods[pair/3] = 1
 		goods[pair%3] = 1
 		ui.label(ui.sheet,"♥    "+c.NAMES[selected]+"    /    Two gold stops earn +"+c.quantities(goods)+" and a winter crew",17,ui.GREEN,true)
-		ui.copy("After choosing home, drive this line. Each work increases the other town’s shipment up to three. Three works in both towns let the crew exchange six wagons.")
+		ui.copy("Drive this line after choosing home. Building in either town grows its partner’s shipment. Three works in each let the crew exchange six wagons.")
+		ui.label(ui.sheet,"Regular timetable    /    Pass all flags",17,ui.RED,true)
 		var future = s
 		for i in tickets.size():
 			var ticket: int = tickets[i]
@@ -114,13 +174,20 @@ func page(ui):
 			future = future.next_day(ticket)
 		ui.label(ui.sheet,"Open together    /    "+preload("res://booking_preview.gd").WORK[pair/3][1]+" and "+preload("res://booking_preview.gd").WORK[pair%3][1],17,ui.GREEN,true)
 		var ready := can_drive(s)
+		var fast := flag_route(s,selected)
+		if fast:
+			var blocked: bool = ui.chapter.Survey.pinned(ui)>=0
+			var way := "Clear the stage road pin first" if blocked else "Finish the current booking first" if not ready else "F    Drive via flags    /    %d trip%s"%[fast.size(),"s" if fast.size()>1 else ""]
+			var text := way+"    •    Link the towns and open their stage road"
+			ui.button(ui.sheet,text+"\n"+flag_labels(s,fast),key.bind(ui,KEY_F),ui.RED).disabled = blocked or not ready
+			ui.copy("Stop at every flag. Miss one? Use Shift R before the next departure.").custom_minimum_size.x = 760
 		var tools := HBoxContainer.new()
 		ui.sheet.add_child(tools)
-		ui.button(tools,"P    Unpin" if pinned==selected else "P    Pin plan",key.bind(ui,KEY_P),ui.GREEN)
-		var departure := "D    Drive today’s train and keep this plan" if tickets.size()>1 else "D    Drive today’s train and link the towns"
-		var button = ui.button(tools,departure if ready else "Finish your current booking first",key.bind(ui,KEY_D),ui.RED)
+		ui.button(tools,"P    Unpin" if pinned==selected else "P    Pin regular",key.bind(ui,KEY_P),ui.GREEN)
+		var departure := "D    Drive regular timetable    /    Pass flags" if fast else "D    Drive today’s train and keep this plan" if tickets.size()>1 else "D    Drive today’s train and link the towns"
+		var button = ui.button(tools,departure if ready else "Finish your current booking first",key.bind(ui,KEY_D),ui.GREEN if fast else ui.RED)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.disabled = not ready
 	else:
 		ui.copy("This railway can no longer open two second projects together. You can still choose any qualified home and sign a freight partner.")
-	ui.button(ui.sheet,"Esc    Back to town plans",key.bind(ui,KEY_ESCAPE),ui.INK)
+	ui.button(ui.sheet,"Esc    Back to roads" if back=="spare_bay" else "Esc    Back to town plans",key.bind(ui,KEY_ESCAPE),ui.INK)

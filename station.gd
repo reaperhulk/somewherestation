@@ -3245,6 +3245,7 @@ func _unhandled_input(event):
 			return
 		if desk.page=="spare_bay" and not event.alt_pressed and not event.is_command_or_control_pressed():
 			if event.keycode==KEY_ESCAPE: desk.close()
+			elif event.keycode==KEY_S and desk.chapter.crossroads(): service.council.plans.sisters.begin(desk)
 			elif event.keycode==KEY_M and desk.chapter.Flags.loan(service): desk.open("bay_survey")
 			elif event.keycode==KEY_M and desk.chapter.Survey.options(desk): desk.open("road_survey")
 			elif event.keycode in [KEY_1,KEY_2]: desk.chapter.book_bay(event.keycode-KEY_1)

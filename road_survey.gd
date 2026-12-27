@@ -90,6 +90,8 @@ static func pin(ui,i: int):
 static func footer(ui):
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
+	if ui.chapter.crossroads():
+		ui.button(row,"S    Link two towns in 2 trips",ui.s.council.plans.sisters.begin.bind(ui),ui.RED)
 	if options(ui):
 		ui.button(row,"M    Map the stage roads",ui.open.bind("road_survey"),ui.GREEN).size_flags_horizontal = SIZE_EXPAND_FILL
 	ui.button(row,"Esc    Back to town projects",ui.close,ui.INK).size_flags_horizontal = SIZE_EXPAND_FILL

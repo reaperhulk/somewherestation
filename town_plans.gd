@@ -333,7 +333,7 @@ func page(ui):
 		elif sisters.available(s):
 			var label := "S    Sister towns    /    Open two projects together for supplies and a winter crew"
 			if sisters.pinned>=3:
-				var trips: int = sisters.route(s,sisters.pinned).size()
+				var trips: int = sisters.itinerary(s).size()
 				label = "S    ♥    Continue "+c.NAMES[sisters.pinned]+("    /    Open together today" if trips==1 else "    /    %d trips left"%trips)
 			ui.button(ui.sheet,label,sisters.begin.bind(ui),ui.RED if sisters.pinned>=3 else ui.GREEN)
 		elif s.charter.sister_line(c)>=3:
