@@ -5,6 +5,7 @@ extends RefCounted
 const Plans = preload("res://service_plans.gd")
 const SITES := Plans.SITES
 var deliveries := preload("res://delivery_plan.gd").new()
+var invitations := preload("res://invitation_plan.gd").new()
 var stories := preload("res://town_stories.gd").new()
 var wire := preload("res://wire_practice.gd").new()
 var pairs := preload("res://founding_pairs.gd").new()
@@ -237,8 +238,16 @@ func page(ui):
 		var benefit := "3 or 6 wagons" if counts[sender]>=3 else "3 wagons"
 		summary = "%d shared letters    •    Winter bay at %s    /    %s    •    Spring    /    %s"%[shared,c.NAMES[sender],benefit,"2 groups" if counts[sender]>=3 else "1 group" if counts[sender] else "no bay"]
 	if depots and c.plans.loan_from<0:
-		summary = "%d shared letters    •    Save an order from each neighbour until work nine for all sidings and both spring lines."%shared
-	ui.label(ui.sheet,summary,16,ui.RED,true)
+		summary = "%d shared letters    •    Hold one order per neighbour until work nine for both spring lines and all sidings."%shared
+	var forecast_row := HBoxContainer.new()
+	ui.sheet.add_child(forecast_row)
+	ui.label(forecast_row,summary,16,ui.RED,true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var evening = ui.button(forecast_row,"P    Evenings",invitations.open.bind(ui),ui.GREEN)
+	evening.custom_minimum_size.y = 28
+	for style in ["normal","pressed","hover","disabled","focus"]:
+		var box = evening.get_theme_stylebox(style)
+		box.content_margin_top = 2
+		box.content_margin_bottom = 2
 	var actions := HBoxContainer.new()
 	ui.sheet.add_child(actions)
 	ui.button(actions,"F    First two works",pairs.begin.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL

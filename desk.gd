@@ -1101,6 +1101,7 @@ func open(which: String,trade_preview := {}):
 		"yard_practice": preload("res://yard_practice.gd").new().setup(self)
 		"town_stories": chapter.board.planner.stories.page(self)
 		"works_plan": chapter.board.planner.page(self)
+		"invitation_plan": chapter.board.planner.invitations.page(self)
 		"delivery_plan": chapter.board.planner.deliveries.page(self)
 		"joint_service": chapter.board.joint.page(self)
 		"return_tickets": s.council.outings.tickets.page(self)

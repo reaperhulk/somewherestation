@@ -1,5 +1,68 @@
 extends "res://tests/home_guide.gd"
 
+# Enumerate legal completions independently of the service planner.
+# Spend two actual slots per recipient, never reusing a waybill.
+func cheapest(c,p,book,mask: int) -> Dictionary:
+	var result := {}
+	for bits in 64:
+		var sites: Array = p.draft.duplicate()
+		var edits := 0
+		for i in 6:
+			if bits&(1<<i):
+				var slot: int = p.SITES[i]
+				sites[slot] = 3-p.base-sites[slot]
+				edits += 1
+		if sites.slice(0,c.built.size())!=c.built: continue
+		var left := []
+		var supplier := -1
+		for town in 3:
+			if sites.count(town)>3: supplier = town
+			left.append(sites.count(town)-c.orders.sent[town].size())
+		if book.spend: left[book.order] -= 1
+		for target in 3:
+			if not mask&(1<<target): continue
+			if supplier==target:
+				left[target] = -1
+				break
+			for i in 2:
+				left[supplier if supplier>=0 else (target+i+1)%3] -= 1
+		if left.min()>=0: result[supplier] = mini(edits,result.get(supplier,7))
+	return result
+
+func check_invitations(c,p):
+	var book = p.invitations
+	book.order = p.deliveries.order
+	book.spend = p.deliveries.spend
+	for mask in range(1,8):
+		book.guests = mask
+		book.compare(c,p)
+		var prices := cheapest(c,p,book,mask)
+		for row in book.rows:
+			assert(prices.get(row.hub,7)==(row.plan.changed.size() if row.plan else 7))
+			if not row.plan: continue
+			var v = c.get_script().new()
+			v.home = p.base
+			v.built = row.plan.sites.duplicate()
+			assert(v.built.slice(0,c.built.size())==c.built)
+			v.orders.sent = c.orders.sent.duplicate(true)
+			if book.spend: v.orders.sent[book.order].append(p.base)
+			# Consume every spare before the ninth opening. Then deliver
+			# one distinct pair per invitation using actual freight slots.
+			for town in 3:
+				for extra in row.spare[town]: v.orders.sent[town].append((town+1)%3)
+				v.tour.linked[town] = v.orders.sent[town].size()
+			var earned := []
+			for route in v.orders.Links.routes(v):
+				if not mask&(1<<route.buyer): continue
+				for slot in route.slots:
+					assert(v.orders.sent[slot.source].size()<v.built.count(slot.source))
+					v.orders.sent[slot.source].append(route.buyer)
+				var job: int = v.coach.works.index(v,route.buyer)
+				assert(v.coach.works.unlocked(v,job))
+				earned.append(v.coach.TITLES[job])
+			assert(row.titles==earned)
+			for town in 3: assert(v.orders.sent[town].size()==v.built.count(town))
+
 func verify():
 	var p = preload("res://works_plan.gd").new()
 	var d = p.deliveries
@@ -21,6 +84,7 @@ func verify():
 			c.orders.sent[d.order].fill(home)
 			for spent in [false,true]:
 				d.spend = spent
+				check_invitations(c,p)
 				for target in 3:
 					d.buyer = target
 					d.compare(c,p)
@@ -88,6 +152,18 @@ func run():
 	case_key(KEY_B)
 	var original: Array = p.draft.duplicate()
 	await shot("delivery-menu")
+	var book = p.invitations
+	case_key(KEY_P)
+	assert(ui.page=="invitation_plan" and book.guests==7)
+	assert(book.rows[0].spare==[1,1,1] and not book.rows[1].plan)
+	await shot("invitation-three")
+	case_key(KEY_S)
+	assert(book.guests==5 and book.rows[1].need==[0,4,0])
+	await shot("invitation-pair")
+	case_key(KEY_2)
+	assert(ui.page=="works_plan" and p.draft.count(1)==4)
+	case_key(KEY_Z)
+	assert(p.draft==original)
 	case_key(KEY_D)
 	assert(ui.page=="delivery_plan" and d.order==-1 and d.rows.size()==3)
 	await shot("delivery-compare")
@@ -110,6 +186,18 @@ func run():
 	assert(d.buyer==0 and d.order==1 and not d.spend)
 	assert(d.rows[0].plan and d.rows[1].plan and not d.rows[2].plan)
 	await shot("delivery-hold")
+	case_key(KEY_P)
+	assert(book.guests==1 and book.rows[0].plan and book.rows[1].plan)
+	case_key(KEY_D)
+	assert(book.guests==5 and not book.rows[0].plan and not book.rows[1].plan)
+	assert(book.fallback==1)
+	await shot("invitation-short")
+	case_key(KEY_R)
+	assert(book.guests==1 and book.fallback==0 and c.sites==original)
+	case_key(KEY_Q)
+	assert(book.spend and not book.rows[0].plan and not book.rows[1].plan)
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="delivery_plan" and not d.spend and c.sites==original)
 	case_key(KEY_Q)
 	assert(d.spend and not d.rows[0].plan and not d.rows[1].plan)
 	await shot("delivery-spend")

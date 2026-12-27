@@ -136,4 +136,7 @@ func page(ui):
 		strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		strip.build(c,row,text,true)
 	if available: ui.copy("Choose a row to revise the fewest sites. Z undoes edits in Nine works. No orders are sent or reserved.")
-	ui.button(ui.sheet,"Esc    Back to "+("order" if order>=0 else "Nine works"),key.bind(ui,KEY_ESCAPE),ui.INK)
+	var footer := HBoxContainer.new()
+	ui.sheet.add_child(footer)
+	ui.button(footer,"P    Plan several evenings",p.invitations.open.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(footer,"Esc    Back to "+("order" if order>=0 else "Nine works"),key.bind(ui,KEY_ESCAPE),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

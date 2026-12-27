@@ -2580,6 +2580,12 @@ func _unhandled_input(event):
 			if desk.page in ["order_offer","freight_links"] and event.keycode==KEY_P and service.council.built.size()==9:
 				desk.chapter.board.evenings.open(desk)
 				return
+			if desk.page=="invitation_plan":
+				desk.chapter.board.planner.invitations.key(desk,event.keycode)
+				return
+			if desk.page in ["works_plan","delivery_plan"] and event.keycode==KEY_P:
+				desk.chapter.board.planner.invitations.open(desk)
+				return
 			if desk.page=="delivery_plan":
 				desk.chapter.board.planner.deliveries.key(desk,event.keycode)
 				return
