@@ -53,6 +53,7 @@ var parcels := preload("res://parcel_routes.gd").new()
 var contracts := [-1,-1,-1]
 var clerk := -1
 var riders := preload("res://post_riders.gd").new()
+var receipts := preload("res://freight_receipts.gd").new()
 var covers := [-1,-1,-1]
 var networks := [0,0,0]
 var links := 0
@@ -426,7 +427,7 @@ func page(ui):
 			else:
 				ui.copy("Route complete. Drive one train or let the crew run the plan at 3× speed. Esc stops the crew after the current trip." if complete else "Click a station or press its number to add a leg. Click a stop below the chart to undo from there. Only driving moves the bag.")
 		else:
-			ui.heading(JOBS[job]+"    /    %d trains    •    Gold in %d"%[runs,target])
+			ui.heading(JOBS[job]+"    /    %d %s    •    Gold in %d"%[runs,"train" if runs==1 else "trains",target])
 			ui.copy("Follow the arrows. Collect all six stamps, sign in order once per arrival and return the bag to the depot. Repeated names need separate visits.")
 			ui.label(ui.sheet,"Depot to "+NAMES[c.outings.sponsor]+(" and "+NAMES[c.water.served[0]] if c.water.served[0]!=c.outings.sponsor else " only")+"    •    Both ways    "+c.tour.post_names(links|(1<<(c.winter.supplied[0]+c.winter.supplied[1]-1))),16,ui.RED,true)
 		if (networks[job]&112 or stamp_line>=0) and not runs and not plan:
@@ -463,6 +464,9 @@ func page(ui):
 				if edge[0]==DEPOT and wagon(at)>=0:
 					if contracts[wagon(at)]<0: b.tooltip_text = "Drive and press K to pack parcels. Earn +$4 for "+NAMES[at&3]+" riders with "+NAMES[wagon(at)]+" freight."
 					b.text = "%d    Depot    /    %s\nSigns for %s"%[i+1,"K in cab" if contracts[wagon(at)]<0 else "Wagon",NAMES[wagon(at)]]
+				if receipts.offer(c,line):
+					b.text += "    •    I  Receipt"
+					b.tooltip_text = "Drive this train and press I to match the freight stamp. Earn +$%d per smooth stop on this line."%receipts.TIP
 				if line==hint: b.name = "MailHint"
 				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				i += 1

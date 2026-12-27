@@ -23,6 +23,8 @@ var shuttle_strip
 var relay_town := -1
 var spring_view
 var board_meeting := false
+var receipt := []
+var receipt_button: Button
 var clerk_trip := []
 var wagon_trip := []
 var night_trip := []
@@ -360,6 +362,7 @@ func launch():
 	var early: bool = preload("res://early_services.gd").active(game.service) and not council.contract
 	var fittings: int = council.outings.tickets.earned
 	var post = council.mail
+	if not automatic: receipt = post.receipts.offer(council,post.pending)
 	if post.job>=0 and post.pending==(post.state&3) and post.wagon(post.state)>=0:
 		var city: int = post.wagon(post.state)
 		if post.contracts[city]<0: wagon_trip = [city,post.pending,post.job]
@@ -437,6 +440,8 @@ func launch():
 	if supply_town>=0 and selected==2 and not automatic and actual==council.Contract.line_for(supply_town):
 		trade = council.Contract.new()
 		trade.source = supply_town
+	if receipt and actual!=receipt[3]: receipt.clear()
+	tip += post.receipts.bonus(council,actual)
 	if clerk_trip and actual!=clerk_trip[3]: clerk_trip.clear()
 	if wagon_trip and actual!=wagon_trip[1]: wagon_trip.clear()
 	if actual in range(3,6) and fittings&(1<<(actual-3)):
@@ -556,6 +561,9 @@ func launch():
 	add_key("Esc    Crew takes over",delegate,game.desk.INK)
 	night_trip = s.council.markets.mixed.stage_trip
 	if night_trip: add_key("G    Night stage",ride_stage,game.desk.RED)
+	if receipt:
+		add_key("I    Receipt",visit_receipt,game.desk.RED)
+		receipt_button = buttons.get_child(-1)
 	if clerk_trip: add_key("K    Clerk",visit_clerk,game.desk.RED)
 	if wagon_trip: add_key("K    Parcels",visit_clerk,game.desk.RED)
 	if s.council.tour.aboard:
@@ -847,6 +855,7 @@ func handle(event):
 				if first_load: first_load.compare(self)
 				elif crew_call: crew_call.handoff(self)
 			KEY_P: visit_spring()
+			KEY_I: visit_receipt()
 			KEY_K: visit_clerk()
 			KEY_G: ride_stage()
 			KEY_F:
@@ -874,6 +883,12 @@ func ride_stage():
 	if crane and crane.raising: crane.hold(false)
 	spring_view = preload("res://night_stage.gd").new()
 	spring_view.board_stage(self)
+
+func visit_receipt():
+	if not receipt or window_busy(): return
+	if crane and crane.raising: crane.hold(false)
+	spring_view = preload("res://receipt_window.gd").new()
+	spring_view.open_counter(self)
 
 func visit_clerk():
 	if wagon_trip and not window_busy():

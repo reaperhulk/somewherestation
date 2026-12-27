@@ -36,6 +36,10 @@ static func closes(c,source: int,buyer: int) -> int:
 		if row.needed[source]==c.built.count(source)-c.orders.sent[source].size(): return row.buyer
 	return -1
 
+static func receipt_link(c,buyer: int) -> bool:
+	var m = c.mail
+	return m.unlocked(c) and m.job in [-1,buyer] and (m.open_for_stamp(buyer) or not m.receipts.eligible(c,buyer).is_empty())
+
 static func action(ui,row: Dictionary):
 	if row.blocked>=0: return
 	var c = ui.s.council
@@ -44,9 +48,9 @@ static func action(ui,row: Dictionary):
 		ui.sheet.get_node("Buyer%d"%row.buyer).grab_focus()
 	elif c.finished():
 		var book = ui.chapter.board.planner.stories
-		if c.mail.unlocked(c) and c.mail.job<0 and c.orders.post_offer(c,row.buyer):
+		if receipt_link(c,row.buyer):
 			ui.open("autumn_mail")
-			ui.sheet.get_node("Bag%d"%row.buyer).grab_focus()
+			if c.mail.job<0: ui.sheet.get_node("Bag%d"%row.buyer).grab_focus()
 		elif book.available(c) and c.orders.spring_invite(c,row.buyer):
 			book.open(ui)
 		else: ui.open("winter")
@@ -93,6 +97,19 @@ static func page(ui):
 			for slot in row.slots: lines |= 1<<(c.orders.corridor(c,buyer,slot.source)-3)
 			var post: String = c.orders.post_caption(c,buyer,lines)
 			if post: reward = ("Earn    /    " if row.next>=0 else "")+post
+		var complete: bool = row.blocked<0 and row.next<0
+		var receipts = c.mail.receipts
+		var available: Array = receipts.eligible(c,buyer) if complete else []
+		var signed_count := 0
+		var earnings := {}
+		for entry in available:
+			if receipts.signed[entry[0]]&(1<<entry[1]):
+				signed_count += 1
+				earnings[entry[3]] = earnings.get(entry[3],0)+receipts.TIP
+		if earnings:
+			var credits := []
+			for line in earnings: credits.append("+$%d "%earnings[line]+c.tour.ABBR[line])
+			reward = "Smooth stops    •    "+"    /    ".join(credits)
 		if balanced and buyer not in c.winter.supplied and not (c.winter.job==buyer and c.winter.engine_used):
 			reward = "All sidings    •    "+reward
 		var card := HBoxContainer.new()
@@ -110,11 +127,15 @@ static func page(ui):
 			var lost := closes(c,row.next,buyer)
 			if lost>=0: text += "    •    Closes "+c.NAMES[lost]
 		elif c.finished() and ui.chapter.board.planner.stories.available(c) and c.orders.spring_invite(c,buyer): text = "Open    /    Town stories"
-		if row.blocked<0 and row.next<0:
-			var post: String = c.orders.post_offer(c,buyer)
-			if post:
-				if c.mail.unlocked(c) and c.mail.job<0: text = "Open    /    Autumn mail"
-				elif c.winter.supplied.size()<3: text += "    •    "+post
+		if complete:
+			if receipt_link(c,buyer):
+				text = "Open    /    Autumn mail"
+				if c.mail.job==buyer: text = "Resume    /    "+c.mail.JOBS[buyer]
+				elif buyer in c.mail.delivered: text = "Replay    /    "+c.mail.JOBS[buyer]
+				text += "    •    Receipts signed" if available and signed_count==available.size() else "    •    I in cab for receipts"
+			elif c.winter.supplied.size()<3:
+				var post: String = c.orders.post_offer(c,buyer)
+				if post: text += "    •    "+post
 		button.tooltip_text = text
 		button.accessibility_name = title+"    "+text
 		var strip := Manifest.new()
@@ -138,6 +159,7 @@ class Manifest extends Control:
 			var missing: bool = not preview and slot.rank>=c.built.count(town)
 			var name: String = "No orders left" if missing else c.orders.shipment(town,slot.rank)
 			var state := "HOLD" if preview else "CLOSED" if missing else "DELIVERED" if slot.done else "NEXT" if town==row.next and slot.rank==c.orders.sent[town].size() else "WAITING"
+			if state=="DELIVERED" and c.mail.receipts.signed[town]&(1<<slot.rank): state = "SIGNED"
 			cards.append([c.NAMES[town],name,state])
 
 	func _draw():
@@ -147,8 +169,8 @@ class Manifest extends Control:
 		for i in 2:
 			var x := 14.+i*size.x*.315
 			var card: Array = cards[i]
-			var paper := Color("c5d9c5") if card[2]=="DELIVERED" else Color("c6c1b5") if card[2]=="CLOSED" else cream
-			var ink := Color("1c423c") if card[2]=="DELIVERED" else Color("81381f")
+			var paper := Color("c5d9c5") if card[2] in ["SIGNED","DELIVERED"] else Color("c6c1b5") if card[2]=="CLOSED" else cream
+			var ink := Color("1c423c") if card[2] in ["SIGNED","DELIVERED"] else Color("81381f")
 			draw_rect(Rect2(x,12,size.x*.315-24,64),paper)
 			draw_rect(Rect2(x+5,17,size.x*.315-34,54),ink,false,1)
 			draw_string(font,Vector2(x+12,37),card[0],HORIZONTAL_ALIGNMENT_LEFT,-1,15,ink)

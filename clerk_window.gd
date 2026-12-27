@@ -26,8 +26,11 @@ func open_counter(cab):
 	stop = cab.clerk_trip[1]
 	relay = cab.clerk_trip[2]
 	center = -.19
-	var g = cab.game
 	draw_counter()
+	show_counter(cab)
+
+func show_counter(cab):
+	var g = cab.game
 	for i in 3:
 		var b = g.desk.button(controls,"%d    "%(i+1)+g.service.TOWNS[i],postmark.bind(i),g.desk.GREEN)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -36,6 +39,9 @@ func open_counter(cab):
 	back.focus_mode = Control.FOCUS_NONE
 	cab.label.text = CLERKS[origin]+"    /    "+HINTS[stop][relay]
 	cab.report.text = "Choose a town seal"
+	frame_counter(g)
+
+func frame_counter(g):
 	g.coach_view(1)
 	g.distance = .99*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
 	g.camera.near = g.distance-.18
@@ -70,10 +76,10 @@ func draw_counter():
 	part(Vector3(x-.096,1.391,.621),Vector3(.036,.045,.044),"254263",Vector3(0,0,-.48),1)
 	part(Vector3(x-.098,1.4,.634),Vector3(.024,.032,.026),"fff1d6",Vector3.ZERO,1)
 	part(Vector3(x-.083,1.398,.64),Vector3(.034,.035,.031),skin,Vector3.ZERO,2)
+	draw_tiles()
 	var start := []
 	for pieces in groups: start.append(pieces.size())
-	part(Vector3(x-.007,1.396,.638),Vector3(.043,.007,.043),RIBBON[stop],Vector3(PI/2,0,0),1)
-	badge(Vector3(x-.007,1.396,.644),stop)
+	draw_seal()
 	for shape in groups.size():
 		for i in range(start[shape],groups[shape].size()):
 			imprint.append([shape,i,groups[shape][i][0]])
@@ -89,6 +95,13 @@ func draw_counter():
 	for child in get_children(): child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for item in imprint: batches[item[0]].set_instance_transform(item[1],item[2].translated(Vector3(0,0,-.106)))
 	pose_stamp(0.)
+
+func draw_tiles():
+	pass
+
+func draw_seal():
+	part(Vector3(center-.007,1.396,.638),Vector3(.043,.007,.043),RIBBON[stop],Vector3(PI/2,0,0),1)
+	badge(Vector3(center-.007,1.396,.644),stop)
 
 func pose_stamp(t: float):
 	var travel := Vector3(-.074,-.065,-.006)*t
@@ -119,13 +132,16 @@ func wave(delta: float):
 		var g = driver.game
 		g.play_effect(preload("res://audio/punch.wav"))
 		for item in imprint: batches[item[0]].set_instance_transform(item[1],item[2])
-		var mail = g.service.council.mail
-		if mail.covers[relay]<0:
-			mail.covers[relay] = stop
-			g.store_progress()
-		driver.label.text = LETTERS[relay][stop]
-		driver.report.text = "%d of 3 envelopes"%(3-mail.covers.count(-1))
+		record_seal(g)
 	if stroke>=.6: stroke = -1.
+
+func record_seal(g):
+	var mail = g.service.council.mail
+	if mail.covers[relay]<0:
+		mail.covers[relay] = stop
+		g.store_progress()
+	driver.label.text = LETTERS[relay][stop]
+	driver.report.text = "%d of 3 envelopes"%(3-mail.covers.count(-1))
 
 func key(code: int):
 	if code in [KEY_ESCAPE,KEY_K]: leave()
