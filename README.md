@@ -1925,6 +1925,10 @@ During **Nine works**, press **C** to [compare spring coaches](docs/charter-plan
 * **Five works** lets either stop take the pair.
 * **Six works** also lets that town's local take [all three groups](docs/charter-three.jpg) on a chartered outing.
 
+**Build toward a special.** Press **N** on Nine works to [compare up to nine drafts](docs/special-choices.jpg). Each shows how many trains earn gold for the picnic, blossom day and dance, in that order. Each number assumes that outing goes first. A sponsor from an earlier outing can change later targets.
+
+Choose **1–9** to [try a draft](docs/special-draft.jpg). The planner moves the fewest sites it can, preferring later changes on ties. **Z** undoes the change. The building order only changes permanently when you save. Once works open, [some choices become unavailable](docs/special-locked.jpg).
+
 **Town specials.** From Nine works, press **C** then **T** to [forecast a special](docs/fair-forecast.jpg). Try moving a fourth work to one of your neighbours. After the closing tour, press **C** then **T** in Spring excursions to [compare gold targets](docs/orchard-special.jpg) and **1**, **2** or **3** to book that train for an outing. Esc returns to [the coach list](docs/special-coaches.jpg).
 
 | Investment | Special | When can everyone board? |

@@ -268,6 +268,7 @@ func page(ui):
 	var actions := HBoxContainer.new()
 	ui.sheet.add_child(actions)
 	ui.button(actions,"F    First two works",pairs.begin.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(actions,"N    "+v.outings.Special.TITLES[v.outings.Special.kind(v)],ui.open.bind("special_plans"),ui.GREEN).tooltip_text = "Compare town specials and their gold targets before you build."
 	ui.button(actions,"C    Spring coaches",preview.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(actions,"T    Town stories"+("    ◆" if winter_order else ""),stories.open.bind(ui),ui.GREEN)
 	ui.button(actions,"Esc    Discard changes",close.bind(ui,false),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

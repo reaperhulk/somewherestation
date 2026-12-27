@@ -34,7 +34,7 @@ func compare(base: int,draft: Array,locked: int):
 			choices[index] = {"sites":sites,"changed":changed}
 
 func apply(ui,index: int):
-	if ui.page not in ["service_plans","tour_plans"]: return
+	if ui.page not in ["service_plans","special_plans","tour_plans"]: return
 	var planner = ui.chapter.board.planner
 	if index>=0:
 		if not choices.has(index): return
@@ -119,3 +119,43 @@ func page(ui):
 	ui.sheet.add_child(tools)
 	ui.button(tools,"T    Spring coaches" if tours else "T    Compare tours and winter crews",ui.open.bind("service_plans" if tours else "tour_plans"),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(tools,"Esc    Keep current draft",apply.bind(ui,-1),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+# Show the same nearest drafts as Plan by service. Each event is a
+# separate first outing, before a sponsor provides a permanent coach.
+func specials(ui):
+	var planner = ui.chapter.board.planner
+	var base: int = planner.base
+	var c = ui.s.council
+	var special = c.outings.Special
+	compare(base,planner.draft,c.built.size())
+	ui.sheet.add_theme_constant_override("separation",5)
+	ui.heading("Spring specials    /    "+c.NAMES[base]+" railway")
+	ui.copy("Choose a draft to try. Each changes the fewest sites for that service. Open works stay put.")
+	ui.copy("Compare trains needed for gold. Each count assumes you run that outing first.")
+	for row in 3:
+		var town: int = (base+row)%3
+		var city: int = town if row else special.FAIR
+		ui.label(ui.sheet,special.TITLES[city]+"    /    "+special.RULES[city],17,ui.GREEN,true)
+		var strip := HBoxContainer.new()
+		ui.sheet.add_child(strip)
+		for col in 3:
+			var index := row*3+col
+			var name: String = c.NAMES[town]+" ×"+str(4+col) if row else "Stage to "+c.NAMES[col]
+			var detail := "Open works rule this out"
+			var current := false
+			if choices.has(index):
+				var pick: Dictionary = choices[index]
+				var v = planner.forecast(c,pick.sites)
+				var counts := []
+				for host in 3:
+					v.outings.prepare(v,host,special.ID)
+					counts.append(v.outings.target)
+				current = pick.changed.is_empty()
+				var edits := "Change site " if pick.changed.size()==1 else "Change sites "
+				detail = "Picnic %d    Blossom %d    Dance %d\n"%counts+("Current draft" if current else edits+", ".join(pick.changed))
+			var b = ui.button(strip,"%d    %s\n%s"%[index+1,name,detail],apply.bind(ui,index),ui.RED if current else ui.GREEN)
+			b.custom_minimum_size.x = 282
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.disabled = not choices.has(index)
+	ui.copy("Three works each open the fair. Four in one town fund its special. Full coaches can earn winter shunts.")
+	ui.button(ui.sheet,"Esc    Keep current draft",apply.bind(ui,-1),ui.INK)

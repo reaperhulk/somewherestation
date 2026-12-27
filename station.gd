@@ -2922,13 +2922,16 @@ func _unhandled_input(event):
 			if desk.page=="market_forecast" and (event.keycode==KEY_ESCAPE or event.keycode in range(KEY_1,KEY_7+1)):
 				desk.chapter.board.planner.freight.apply(desk,-1 if event.keycode==KEY_ESCAPE else event.keycode-KEY_1)
 				return
+			if desk.page=="works_plan" and event.keycode==KEY_N:
+				desk.open("special_plans")
+				return
 			if desk.page=="works_plan" and event.keycode==KEY_S:
 				desk.open("service_plans")
 				return
 			if desk.page in ["service_plans","tour_plans"] and event.keycode==KEY_T:
 				desk.open("tour_plans" if desk.page=="service_plans" else "service_plans")
 				return
-			if desk.page in ["service_plans","tour_plans"] and (event.keycode==KEY_ESCAPE or event.keycode in range(KEY_1,KEY_9+1)):
+			if desk.page in ["service_plans","special_plans","tour_plans"] and (event.keycode==KEY_ESCAPE or event.keycode in range(KEY_1,KEY_9+1)):
 				desk.chapter.board.planner.services.apply(desk,-1 if event.keycode==KEY_ESCAPE else event.keycode-KEY_1)
 				return
 		if event.keycode==KEY_C and not event.is_command_or_control_pressed() and not event.alt_pressed:
