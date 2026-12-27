@@ -200,7 +200,12 @@ func page(ui):
 		var hint := "P    Mesa connections    /    Shift %d"%c.connections.number if accessible else "Passenger shifts need the closing tour and one freight job"
 		ui.button(ui.sheet,hint,ui.open.bind("mesa_connections"),ui.GREEN).disabled = not accessible
 		if f.job>=0: ui.button(ui.sheet,"X    Discard unfinished load",release_job.bind(ui),ui.INK)
-	ui.button(ui.sheet,"Esc    "+("Railway map" if back=="atlas" else "Peddler trains" if back=="peddler" else "Works ledger"),ui.open.bind(back),ui.INK)
+	var title := "Railway map" if back=="atlas" else "Peddler trains" if back=="peddler" else "Works ledger" if back else "Back to the railway"
+	ui.button(ui.sheet,"Esc    "+title,leave.bind(ui),ui.INK)
+
+func leave(ui):
+	if back: ui.open(back)
+	else: ui.close()
 
 func freight(ui,i: int):
 	var c = ui.s.council

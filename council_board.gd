@@ -29,9 +29,9 @@ func project(ui,town: int,source := -1,units := 0):
 		ui.open("works_job")
 	else: complete(ui,source,units)
 
-func complete(ui,source := -1,units := 0):
+func complete(ui,source := -1,units := 0,town := -1):
 	var c = ui.s.council
-	var town: int = c.goal()
+	if town<0: town = c.goal()
 	if town<0 or not c.invest(ui.s,town,job,source,units): return
 	ui.game.play_effect(preload("res://audio/bell.wav"))
 	ui.game.build_shop(4)
@@ -627,6 +627,15 @@ func sync(ui):
 					if pinned and line==pinned.front():
 						tip = "★ Clock in "+c.NAMES[c.plans.target]+"    •    %d left"%pinned.size()
 				captions.append("Drive "+c.NAMES[line]+"    /    "+gain+"\n"+cargo(s,line)+"\n"+tip)
+			var mesa = ui.game.mesa_line
+			var site: int = ui.game.visiting
+			if mesa and site in mesa.stops and c.built.size() in range(2,9) and c.built.back()==site and c.built.count(site)==2 and not c.peddler.collected:
+				h.mesa.text = "New stop    /    "+mesa.NAMES[site]+"\nShift M    High Mesa"
+				h.mesa.show()
+			var available := preload("res://works_choice.gd").funded(s)
+			if available and c.options().size()==2:
+				h.review.text = ("Both sites ready" if available.size()==2 else c.name_for(available.front())+" ready")+"\nShift B    Build options"
+				h.review.show()
 			# Keep a train available, but offer the funded work before another haul.
 			if not c.bid_pin and ready(c,s) and not c.market.plan and not c.troupe.road.plan:
 				var town: int = c.goal()

@@ -1116,6 +1116,7 @@ func open(which: String,trade_preview := {}):
 		"council": chapter.board.page(self)
 		"company_store": preload("res://store_counter.gd").new().build(self,previous)
 		"works_ledger": chapter.board.ledger(self)
+		"works_choice": preload("res://works_choice.gd").new().page(self)
 		"works_job": chapter.board.job.page(self)
 		"siding":
 			heading("Freight office    /    Ready track")

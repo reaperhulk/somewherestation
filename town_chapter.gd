@@ -21,6 +21,8 @@ var relief_button: Button
 var plate_button: Button
 var platform_button: Button
 var toggle: Button
+var mesa: Button
+var review: Button
 var build_now: Button
 var band: Button
 var orders: Button
@@ -56,10 +58,18 @@ func build(desk, header, message):
 		trains.append(b)
 		shunts.append(ui.button(row,"Shunt\n+ bonus",yard.bind(i),ui.INK))
 
+	mesa = ui.button(self,"",ride_mesa,ui.GREEN)
+	mesa.hide()
+	review = ui.button(self,"",ui.open.bind("works_choice"),ui.RED)
+	review.hide()
 	offer_button = ui.button(self,"Free partner\nShift 5",offer.open.bind(ui),ui.RED)
 	offer_button.hide()
 	plate_button = ui.button(self,"B    Route sign",read_plate,ui.INK)
 	plate_button.hide()
+
+func ride_mesa():
+	if ui.page=="" and mesa.is_visible_in_tree() and ui.game.mesa_line:
+		ui.game.mesa_line.open(ui)
 
 func read_plate():
 	if ui.game.stage_stop and ui.game.stage_stop.watching:
@@ -374,6 +384,8 @@ func drive_bay(key: int):
 	if ui.s.manifest==[key/3,key%3]: ui.game.drive(false,false,ui.game.Driving.Lesson.SPARE)
 
 func sync():
+	review.hide()
+	mesa.hide()
 	offer_button.hide()
 	plate_button.hide()
 	var s = ui.s

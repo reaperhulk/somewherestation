@@ -169,13 +169,15 @@ func accept(ui):
 	ui.chapter.board.project(ui,c.goal(),source,units)
 
 # Mirror invest's next site and leftover stock without paying or touching the tour.
-static func next_work(c,cost: Array) -> String:
+static func next_work(c,cost: Array,site := -1) -> String:
 	if c.built.size()>=8 or need(c,cost).max(): return ""
 	var future = c.get_script().new()
 	future.home = c.home
 	future.built = c.built.duplicate()
-	future.built.append(c.goal())
+	if site<0: site = c.goal()
+	future.built.append(site)
 	if c.sites: future.focus = c.sites[future.built.size()]
+	elif c.partnership and not c.built and site==c.partnership[0]: future.focus = c.partnership[1]
 	for i in 3: future.stock[i] = c.stock[i]-cost[i]
 	var town: int = future.goal()
 	return future.name_for(town)+"    •    "+future.quantities(future.missing(town))

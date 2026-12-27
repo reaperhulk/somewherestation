@@ -575,6 +575,14 @@ Only **Confirm permanent home** settles the railway. Your [first departure card]
 
 After settling, choose **Plan nine works** or **Edit nine works** in the council. [Completed sites stay fixed](docs/plan-progress.jpg). **Save building order** aims the depot’s suggestions at the next planned work and advances them after each opening. A different choice in Orders or Council replaces just the current site. You can change any future site for free.
 
+### Choosing where to build on arrival
+
+When there are two possible sites and your stores cover at least one bill, the [depot](docs/works-arrival.jpg) shows **Shift B · Build options**. Both train shortcuts remain available. The comparison includes a pinned bill for the planned site and the standard price for the other one.
+
+* Press **1** or **2** to [compare the towns](docs/works-crossroads.jpg). Check the new service, supplies left over and what the next project would still need. The second work in a town also shows the High Mesa stop it will open.
+* **B** starts the selected job or pays immediately if no job is required. **Esc** leaves the plan alone. You can [start a different town’s job](docs/works-switch.jpg) and choose **Later** without changing your plan or spending anything.
+* Building in the other town replaces this site in your schedule and clears the current bill. Later sites stay put. At a [new cable stop opening](docs/works-new-stop.jpg), press **Shift M** to choose a [first ride](docs/works-first-car.jpg). Only the first ride after each opening brings supplies.
+
 ### Choosing an express
 
 Press **E** in [Nine works](docs/express-plan.jpg) to [compare the three winter expresses](docs/express-draft.jpg) for your proposed railway. The first two towns you supply in winter get a permanent two-way mail service, a seat in each direction on Last Coach, a double wagon exchange on the last winter job and $8 extra on paid trips between them.

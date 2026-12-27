@@ -2793,6 +2793,15 @@ func _unhandled_input(event):
 			if desk.page=="council" and event.keycode==KEY_J and event.shift_pressed:
 				if preload("res://sister_quote.gd").route(service)>=0: desk.open("sister_quote")
 				return
+			if desk.page=="" and event.keycode==KEY_M and event.shift_pressed and desk.chapter.mesa.is_visible_in_tree():
+				desk.chapter.ride_mesa()
+				return
+			if desk.page=="" and event.keycode==KEY_B and event.shift_pressed and desk.chapter.review.is_visible_in_tree():
+				desk.open("works_choice")
+				return
+			if desk.page=="works_choice":
+				if not event.shift_pressed: desk.sheet.get_node("WorksChoice").key(event.keycode)
+				return
 			if desk.page=="sister_quote":
 				if desk.sheet.has_node("SisterQuote"): desk.sheet.get_node("SisterQuote").key(event.keycode)
 				return
@@ -3104,7 +3113,7 @@ func _unhandled_input(event):
 			mesa_line.open(desk)
 			return
 		if desk.page=="mesa_line" and mesa_line:
-			if event.keycode==KEY_ESCAPE: desk.open(mesa_line.back)
+			if event.keycode==KEY_ESCAPE: mesa_line.leave(desk)
 			elif not event.alt_pressed and event.keycode in [KEY_F,KEY_G,KEY_T]: mesa_line.freight(desk,[KEY_F,KEY_G,KEY_T].find(event.keycode))
 			elif not event.alt_pressed and event.keycode==KEY_P and service.council.connections.ready(service.council): desk.open("mesa_connections")
 			elif not event.alt_pressed and event.keycode==KEY_X: mesa_line.release_job(desk)

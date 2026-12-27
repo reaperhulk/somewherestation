@@ -130,7 +130,7 @@ func page(ui):
 	undo = ui.button(row,"Undo",back)
 	ui.button(row,"Hint",show_hint)
 	ui.button(row,"Later",ui.open.bind("council"),ui.INK)
-	accept = ui.button(row,"Build "+c.name_for(town),ui.chapter.board.complete.bind(ui,supplier,trades),ui.RED)
+	accept = ui.button(row,"Build "+c.name_for(town),ui.chapter.board.complete.bind(ui,supplier,trades,town),ui.RED)
 	accept.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	refresh()
 
