@@ -17,6 +17,13 @@ func project_routes():
 				assert(ticket in range(9))
 				var after = s.next_day(ticket)
 				assert(after.stamps[town]==completed+1 and s.stamps[town]==completed)
+				for other in 3:
+					var alt: int = guide.paired_ticket(s,other)
+					if not s.charter.held[town]:
+						assert(alt<0)
+						continue
+					assert(alt in range(9) and guide.pair_effect(s,other,alt)!="")
+					assert(s.next_day(alt).stamps[town]==completed+1)
 				routes += 1
 		s.stamps[town] = 2
 		assert(guide.project_ticket(s)<0)
@@ -32,11 +39,66 @@ func project_routes():
 	assert(s.select(0,0) and guide.project_ticket(s)<0)
 	print("Project train previews ",routes)
 
+func split_trip(town: int,other: int):
+	game = preload("res://station.tscn").instantiate()
+	var s := Service.new()
+	var final_ticket := (2 if town==0 else 7) if other==2 else 1
+	for key in [0,4,8,8,final_ticket]:
+		assert(s.book_pair(key/3,key%3) and s.serve(2) and s.dispatch()>0)
+	assert(s.stamps==[1,1,2] and s.charter.held[town]==town+1)
+	if other==2: s.council.plans.focus = 2
+	game.service = s
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	ui.chapter.enabled = true
+	game.refresh()
+	var guide = ui.chapter.board.guide
+	ui.chapter.council_button.pressed.emit()
+	press(s.TOWNS[town])
+	case_key(KEY_H)
+	var plan: Array = guide.route.duplicate()
+	case_key(KEY_D)
+	assert(ui.page=="project_pair" and not s.done)
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="home_preview" and guide.route==plan and not s.done)
+	press("D    ")
+	assert(ui.page=="project_pair")
+	if other==1-town:
+		await capture("project-pair-%d"%town)
+		fits()
+	var key: int = guide.paired_ticket(s,other)
+	if other==2:
+		assert("permanent freight contract" in guide.pair_effect(s,other,key))
+		if town==0: await capture("project-contract")
+		fits()
+	var preview = s.next_day(key)
+	if town==0: case_key(KEY_1+other)
+	else: press("%d    "%(other+1))
+	assert(game.driver and not ui.page)
+	case_key(KEY_ESCAPE)
+	for step in 1200:
+		if not game.moving and not game.driver: break
+		game._process(.08)
+	assert(not game.moving and not game.driver)
+	assert(s.stamps==preview.stamps and s.charter.held==preview.charter.held)
+	assert(s.stamps[town]==2 and s.council.home<0)
+	var saved := Service.new()
+	assert(s.save_game(slot,1)==OK and saved.try_restore(slot)==1)
+	assert(saved.stamps==s.stamps and saved.charter.held==s.charter.held)
+	assert(saved.council.plans.partner==(2 if other==2 else -1))
+	if other==1-town: assert(saved.stamps==[2,2,2])
+	game.free()
+	await process_frame
+
 func run():
 	if "--integration" not in OS.get_cmdline_user_args():
 		quit(1)
 		return
 	project_routes()
+	for town in 2:
+		for other in 3:
+			if not render or other==1-town or (town==0 and other==2): await split_trip(town,other)
 	game = preload("res://station.tscn").instantiate()
 	game.service = opening()
 	root.add_child(game)

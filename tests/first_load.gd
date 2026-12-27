@@ -160,6 +160,7 @@ func freight(town: int,trade: bool):
 		assert(ui.sheet.get_parent().size.y<=720 and ui.sheet.get_parent().size.x<=1280)
 		if trade: ui.sheet.get_node("ProjectTrain").pressed.emit()
 		else: case_key(KEY_D)
+		if ui.page=="project_pair": case_key(KEY_1+home)
 		assert(game.driver and not ui.page)
 		case_key(KEY_ESCAPE)
 		for step in 1200:

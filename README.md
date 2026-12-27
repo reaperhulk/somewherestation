@@ -47,6 +47,10 @@ After delivery, open [**Home plans**](docs/shipment-homes.jpg) in Town projects.
 
 Select a town with fewer than two projects. The upper timetable is for practice. On an unbooked day, press **D** or click the [project train](docs/shipment-project.jpg) at the bottom to spend one day driving the passengers and goods that town needs. The train uses any half of a delivery already waiting there. For example, take Mrs. Reed’s pupils and their desks to finish the schoolhouse and qualify Cottonwood. The shipment stays in storage and you can still choose another home. Existing bookings and penciled departures take priority.
 
+**Choose the second car.** If one half of the project is already waiting, **D** opens a choice of three trains. A town with passengers waiting needs freight, so you can [choose who rides the coach](docs/project-pair-0.jpg). If the freight arrived first, you can [choose the cargo](docs/project-pair-1.jpg). The star marks the dispatcher’s suggestion. Press **1**, **2** or **3** to drive, or **Esc** to keep practicing without spending a day.
+
+For example, the Ortegas in Red Bluff are waiting for roofing tin and the school desks have arrived in Cottonwood. Take the tin and Mrs. Reed’s pupils on the same train to finish both buildings. If these are the towns’ second projects, either town can now become home. A delivery that finishes the third project in a town you prioritized can [sign a permanent freight contract](docs/project-contract.jpg). Check the ticket before departing.
+
 Open [a home preview](docs/first-stores.jpg) to see the supplies. **F** switches the first project. **H** suggests trains for the remaining supplies. Confirming a home puts the load into stock once. Keep the full load and make that town home to start with its first railway bonus already in progress. These examples use the ordinary timetable after the night train.
 
 | Teacher and home | First departure | What you can do next |

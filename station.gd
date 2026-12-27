@@ -3117,6 +3117,9 @@ func _unhandled_input(event):
 		if desk.page=="council" and service.council.home<0 and event.keycode==KEY_C and not event.alt_pressed:
 			desk.chapter.board.guide.compare_starts(desk)
 			return
+		if desk.page=="project_pair" and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if not event.shift_pressed: desk.chapter.board.guide.pair_key(desk,event.keycode)
+			return
 		if desk.page=="six_starts" and not event.alt_pressed:
 			desk.chapter.board.guide.start_key(desk,event.keycode)
 			return

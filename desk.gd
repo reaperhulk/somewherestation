@@ -1090,6 +1090,7 @@ func open(which: String,trade_preview := {}):
 		"four_trains": chapter.board.guide.contest.page(self)
 		"six_starts": chapter.board.guide.starts_page(self)
 		"opening_pair": chapter.board.guide.pair.page(self)
+		"project_pair": chapter.board.guide.project_pair(self)
 		"home_preview": chapter.board.guide.page(self)
 		"works_bids": chapter.board.bids.page(self)
 		"market_forecast": chapter.board.planner.freight.page(self)

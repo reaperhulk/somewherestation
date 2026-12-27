@@ -42,7 +42,67 @@ func project_ticket(s) -> int:
 func drive_project(ui):
 	if ui.page!="home_preview" or ui.game.moving or ui.game.driver: return
 	var ticket := project_ticket(ui.s)
+	if ticket<0: return
+	if ui.s.charter.held[town]: ui.open("project_pair")
+	else: ui.chapter.depart(ticket)
+
+func paired_ticket(s,other: int) -> int:
+	if other not in range(3) or project_ticket(s)<0: return -1
+	match s.charter.held[town]:
+		s.charter.PEOPLE: return other*3+town
+		s.charter.GOODS: return town*3+other
+	return -1
+
+func pair_effect(s,other: int,ticket: int) -> String:
+	if other==town: return "Local service    •    Both cars stay here"
+	var stage: int = s.stamps[other]
+	if stage==3: return "Regular service    •    All projects open"
+	var next: int = s.charter.after(s,other,ticket/3,ticket%3)
+	var work: String = Projects.WORK[other][stage]
+	if next==s.charter.COMPLETE:
+		var result := "Also finishes "+work
+		if stage==1: result += "    •    Qualifies "+s.TOWNS[other]+" as home"
+		if stage==2 and s.council.plans.focus==other and s.council.plans.partner<0:
+			result += "    •    Signs permanent freight contract"
+		return result
+	var need: String = s.CARGO[other][stage] if next==s.charter.PEOPLE else s.PEOPLE[other][stage]
+	return ("Still waiting" if next==s.charter.held[other] else "Starts "+work)+"    •    Next    "+need
+
+func pair_key(ui,key: int):
+	if ui.page!="project_pair" or ui.game.moving or ui.game.driver: return
+	if key==KEY_ESCAPE:
+		ui.open("home_preview")
+		return
+	var ticket := paired_ticket(ui.s,key-KEY_1)
 	if ticket>=0: ui.chapter.depart(ticket)
+
+func project_pair(ui):
+	var s = ui.s
+	var freight: bool = s.charter.held[town]==s.charter.GOODS
+	var fixed: String = s.request(0 if freight else 1,town)
+	var work: String = Projects.WORK[town][s.stamps[town]]
+	var recommended := project_ticket(s)
+	ui.heading("Who gets the "+("freight car?" if freight else "coach?"))
+	ui.copy(s.charter.story(s,town))
+	ui.label(ui.sheet,s.TOWNS[town]+"    /    "+fixed+"    •    Finish "+work+(" to qualify this town as home" if s.stamps[town] else ""),17,ui.GREEN,true)
+	ui.copy("Choose a train to drive today. Each takes one day. ★ marks the dispatcher’s pick.")
+	for other in 3:
+		var ticket := paired_ticket(s,other)
+		var pick := ticket==recommended
+		var title: String = "%d    "%(other+1)+s.TOWNS[other]+"    /    "+s.request(1 if freight else 0,other)
+		title += "    •    $%d fare"%s.pair_quote(ticket/3,ticket%3)+("    ★" if pick else "")
+		var b = ui.button(ui.sheet,title+"\n"+pair_effect(s,other,ticket),pair_key.bind(ui,KEY_1+other),ui.RED if pick else ui.GREEN)
+		portrait(b,other,146)
+	ui.button(ui.sheet,"Esc    Back to practice",pair_key.bind(ui,KEY_ESCAPE),ui.INK)
+
+func portrait(b: Button,place: int,width: int):
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.add_theme_constant_override("icon_max_width",width)
+	b.add_theme_constant_override("h_separation",18)
+	var photo := AtlasTexture.new()
+	photo.atlas = load("res://art/home_"+PHOTOS[place]+".jpg")
+	photo.region = CROPS[place]
+	b.icon = photo
 
 func compare(ui):
 	contest.reviewing = false
@@ -59,13 +119,7 @@ func compare(ui):
 		if c.plans.pinned_home()==i: status = "◆    "+status
 		if ui.s.level<4: status += "    •    "+ui.chapter.board.Early.INVITE[i]
 		var b: Button = ui.button(ui.sheet,c.NAMES[i]+"    /    "+c.HOMES[i]+"\n"+INVITATIONS[i]+"\n"+status,open.bind(ui,i),ui.GREEN if c.eligible(ui.s,i) else ui.INK)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.add_theme_constant_override("h_separation",18)
-		b.add_theme_constant_override("icon_max_width",202)
-		var photo := AtlasTexture.new()
-		photo.atlas = load("res://art/home_"+PHOTOS[i]+".jpg")
-		photo.region = CROPS[i]
-		b.icon = photo
+		portrait(b,i,202)
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
 	ui.button(row,"C    Compare six starts",compare_starts.bind(ui),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -438,5 +492,8 @@ func page(ui):
 		var effect := "Qualifies this town" if completed else "One project left afterward"
 		ui.copy("Next departure    •    Project %d of 2 in "%(completed+1)+c.NAMES[town]+". This takes one day and leaves your home undecided.")
 		var waybill: String = ui.s.request(0,ticket/3)+"  +  "+ui.s.request(1,ticket%3)
-		var b = ui.button(ui.sheet,"D    Drive for "+project+"    /    "+waybill+"    •    "+effect,drive_project.bind(ui),ui.RED)
+		var title := "D    Drive for "+project+"    /    "+waybill
+		if ui.s.charter.held[town]:
+			title = "D    "+project+"    /    Choose "+("freight" if ui.s.charter.held[town]==ui.s.charter.GOODS else "passengers")
+		var b = ui.button(ui.sheet,title+"    •    "+effect,drive_project.bind(ui),ui.RED)
 		b.name = "ProjectTrain"
