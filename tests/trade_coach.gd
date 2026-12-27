@@ -1,5 +1,43 @@
 extends "res://tests/tour_loans.gd"
 
+class Rosettes extends "res://spring_windows.gd":
+	func lapel(pin: Vector3,city: int):
+		for side in [-1,1]:
+			part(pin+Vector3(side*.009,-.025,0),Vector3(.014,.053,.005),RIBBON[city],Vector3(0,0,side*.27))
+		for k in 6:
+			part(pin+Vector3(.013,0,.003).rotated(Vector3.BACK,k*TAU/6),Vector3(.019,.019,.009),RIBBON[city],Vector3.ZERO,2)
+		part(pin+Vector3(0,0,.009),Vector3(.017,.017,.007),BRASS,Vector3.ZERO,2)
+
+func profile_pins(view):
+	var old := Rosettes.new()
+	old.relief_base = view.relief_base
+	old.destinations = view.destinations
+	old.exchange = view.exchange
+	old.trade_rank = view.trade_rank
+	old.build(view.seats)
+	view.get_parent().add_child(old)
+	var prior: int = game.quality
+	for tier in 3:
+		game.quality = tier
+		game.configure()
+		game.update_view()
+		view.hide()
+		old.hide()
+		var empty := await freight_counters()
+		old.show()
+		var before := await freight_counters()
+		old.hide()
+		view.show()
+		var after := await freight_counters()
+		print("Ribbon tier ",tier," empty ",empty," rosettes ",before," pins ",after)
+		assert(after[0]==before[0] and after[0]==empty[0]+4)
+		assert(after[1]<before[1] and after.slice(2)==before.slice(2))
+		await capture("ribbons-%d"%tier)
+	old.free()
+	game.quality = prior
+	game.configure()
+	game.update_view()
+
 func survey_trade():
 	var book = preload("res://town_stories.gd").new()
 	var checked := 0
@@ -113,6 +151,22 @@ func run():
 	assert(view and view.trade_rank==0 and view.trade_stop==0)
 	assert("Apple crates" in cab.label.text)
 	await shot("trade-apples")
+	if render and "--profile" in OS.get_cmdline_user_args(): await profile_pins(view)
+	var event := InputEventMouseButton.new()
+	event.pressed = true
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = game.camera.unproject_position(view.to_global(view.pin_position(0)))
+	view.click_window(event)
+	assert(view.reading_pin and view.chosen==0 and "Apple crates → Red Bluff" in cab.report.text)
+	await shot("ribbon-trade")
+	case_key(KEY_RIGHT)
+	assert(view.reading_pin and view.chosen==1 and "Seedlings waiting" in cab.report.text)
+	case_key(KEY_R)
+	assert(not view.reading_pin and cab.label.text==view.TRADE_TALK[1][0][1])
+	case_key(KEY_R)
+	case_key(KEY_LEFT)
+	assert(view.reading_pin and view.chosen==0)
+	case_key(KEY_R)
 	for i in 3:
 		case_key(KEY_1+i)
 		assert(cab.label.text==view.TRADE_TALK[1][0][i])

@@ -182,6 +182,9 @@ var compare_button: Button
 var forecast
 var loan_button: Button
 var chosen := -1
+var ribbon_button: Button
+var reading_pin := false
+var pin_conversation := false
 var center := 0.
 
 func build(roster: Array):
@@ -273,15 +276,21 @@ func build(roster: Array):
 			part(Vector3(x-.043,1.45,.617),Vector3(.049,.032,.006),RIBBON[city])
 			badge(Vector3(x-.043,1.45,.622),city)
 			continue
-		var pin := Vector3(x-.042,1.452,.606)
-		for side in [-1,1]:
-			part(pin+Vector3(side*.009,-.025,0),Vector3(.014,.053,.005),RIBBON[city],Vector3(0,0,side*.27))
-		for k in 6:
-			part(pin+Vector3(.013,0,.003).rotated(Vector3.BACK,k*TAU/6),Vector3(.019,.019,.009),RIBBON[city],Vector3.ZERO,2)
-		part(pin+Vector3(0,0,.009),Vector3(.017,.017,.007),BRASS,Vector3.ZERO,2)
+		lapel(pin_position(i),city)
 	finish(true)
 	for child in get_children(): child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if not carvings: wave(0.)
+
+static func pin_position(i: int) -> Vector3:
+	return Vector3(-.612+.38*i,1.452,.606)
+
+func lapel(pin: Vector3,city: int):
+	for side in [-1,1]:
+		part(pin+Vector3(side*.009,-.025,0),Vector3(.014,.053,.005),RIBBON[city],Vector3(0,0,side*.27))
+	var turn := Vector3(0,0,PI/4)
+	part(pin+Vector3.BACK*.004,Vector3(.043,.043,.005),BRASS,turn)
+	part(pin+Vector3.BACK*.008,Vector3(.036,.036,.004),["922d1b","12483a","253861"][city],turn)
+	town_badge(pin+Vector3.BACK*.012,city,.92)
 
 # A pinned card just above the sill clears the pass and ruby plates.
 func paper(x: float):
@@ -592,6 +601,10 @@ func visit(owner_cab,roster: Array):
 		stage_button = g.desk.button(controls,"S    Ride stage",toggle_stage,g.desk.GREEN)
 		stage_button.focus_mode = Control.FOCUS_NONE
 		stage_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if not garden and controls.get_child_count()<=4:
+		ribbon_button = g.desk.button(controls,"R    Badge",inspect_pin,g.desk.GREEN)
+		ribbon_button.focus_mode = Control.FOCUS_NONE
+		ribbon_button.tooltip_text = "See this passenger’s workplace and cargo"
 	var back = g.desk.button(controls,"P    Back to driving",leave,g.desk.RED)
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	back.focus_mode = Control.FOCUS_NONE
@@ -611,6 +624,7 @@ func compare_stamps():
 		forecast.prepare(c,c.outings.pass_host)
 	if not forecast.visible and chosen not in pair: look(pair[0])
 	forecast.toggle(self)
+	if ribbon_button: ribbon_button.visible = not forecast.visible
 
 func choose_pass_stamp():
 	if not seal_button or letter: return
@@ -700,6 +714,7 @@ func read_card():
 	g.desk.add_child(letter)
 	letter.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	letter.size = letter.custom_minimum_size
+	if ribbon_button: ribbon_button.hide()
 	card_button.text = "M    Windows"
 	driver.label.text = letter.caption+"    /    "+letter.route
 	driver.report.text = "+$1 per booking    •    "+letter.town
@@ -722,6 +737,7 @@ func fold_card():
 	letter.hide()
 	letter.queue_free()
 	letter = null
+	if ribbon_button: ribbon_button.show()
 	card_button.text = "M    Read card"
 
 func talk_title() -> String:
@@ -729,9 +745,9 @@ func talk_title() -> String:
 	if loader>=0: return "3    Loading crew"
 	return "3    Engine loan" if relay_stop>=0 else "3    Feeder" if feeder_stop>=0 else "3    Pact"
 
-func talk():
+func talk(next := -1):
 	if not pact_button: return
-	var next := 1 if speaker==0 else 0
+	if next<0: next = 1 if speaker==0 else 0
 	start_angles.assign(angles)
 	start_heights.assign(heights)
 	look(next,true)
@@ -808,8 +824,28 @@ func toggle_stage():
 	g.engine_view()
 	g.follow = false
 	g.camera.near = saved.near
+	if ribbon_button: ribbon_button.hide()
 	stage_button.text = "S    Back to coach"
 	seat_view(-1)
+
+func inspect_pin(index := -1):
+	if garden or letter or road or chosen==-2 or (forecast and forecast.visible): return
+	if index<0: index = maxi(0,chosen)
+	if reading_pin and index==chosen:
+		if pin_conversation: talk(index)
+		else: look(index)
+		return
+	if not reading_pin: pin_conversation = pact_button!=null and speaker>=0
+	look(index,false,true)
+	if ribbon_button: ribbon_button.text = "R    Story"
+	var c = driver.game.service.council
+	var town: int = seats[index][0]
+	var rank: int = seats[index][1]
+	var cargo: String = c.orders.shipment(town,rank)
+	var row: Array = c.orders.sent[town]
+	var note: String = cargo+" → "+c.NAMES[row[rank]] if rank<row.size() else cargo+(" ready" if rank==row.size() else " waiting")
+	driver.label.text = c.STORY[town][rank]
+	driver.report.text = c.WORKS[town][rank]+"    •    "+note
 
 func click_window(event: InputEventMouseButton):
 	if not event.pressed or event.button_index!=MOUSE_BUTTON_LEFT: return
@@ -823,7 +859,10 @@ func click_window(event: InputEventMouseButton):
 		if absf(hit.y-1.48)>.222: return
 		for i in seats.size():
 			if absf(hit.x-(-.57+.38*i))<.14:
-				look(-1 if i==chosen and not tour else i)
+				var pin := pin_position(i)
+				if not garden and absf(hit.x-pin.x)<.033 and hit.y>=pin.y-.053 and hit.y<=pin.y+.033:
+					inspect_pin(i)
+				else: look(-1 if i==chosen and not tour else i)
 				return
 		return
 	var start: Vector3 = road.carriage.to_local(camera.project_ray_origin(event.position))
@@ -875,6 +914,8 @@ func view_loan():
 		return
 	var g = driver.game
 	var town: int = g.cars[2].lender
+	reading_pin = false
+	if ribbon_button: ribbon_button.hide()
 	chosen = -2
 	center = 0.
 	for i in seats.size(): controls.get_child(i).add_theme_color_override("font_color",Color(driver.game.desk.CREAM))
@@ -888,7 +929,11 @@ func view_loan():
 	g.yaw = -.26
 	g.update_view()
 
-func look(index: int,dialogue := false):
+func look(index: int,dialogue := false,inspecting := false):
+	reading_pin = inspecting
+	if ribbon_button:
+		ribbon_button.text = "R    Badge"
+		ribbon_button.visible = not forecast or not forecast.visible
 	fold_card()
 	if not tour and voices:
 		speaker = voices.find(index)
@@ -984,11 +1029,11 @@ func look(index: int,dialogue := false):
 	if card_button and index==writer: driver.report.text = "M    Read my postcard"
 	g.coach_view(1)
 	g.distance = (1.19+.16*(seats.size()-1) if whole else 1.16)*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
-	if dialogue and exchange:
+	if dialogue and exchange and not inspecting:
 		# Keep both listeners in frame when changing speakers.
 		center = -.19
 		g.distance = 1.47*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
-	if dialogue and not tour and voices.size()==2:
+	if dialogue and not tour and voices.size()==2 and not inspecting:
 		center = -.57+.19*(voices[0]+voices[1])
 		g.distance = (1.29 if voices[1]-voices[0]==1 else 1.51)*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
 		if bay_seats:
@@ -997,6 +1042,12 @@ func look(index: int,dialogue := false):
 	g.update_view()
 
 func key(code: int):
+	if code==KEY_R:
+		inspect_pin()
+		return
+	if reading_pin and not letter and not road and code in [KEY_LEFT,KEY_RIGHT]:
+		if seats.size()>1: inspect_pin(posmod(chosen+(1 if code==KEY_RIGHT else -1),seats.size()))
+		return
 	if code==KEY_B or (code==KEY_ESCAPE and forecast and forecast.visible):
 		compare_stamps()
 		return

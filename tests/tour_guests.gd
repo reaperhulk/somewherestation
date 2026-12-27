@@ -87,6 +87,14 @@ func run():
 				var title: String = (t.GUESTS if not seat[2] else t.FREIGHT)[seat[0]][seat[1]]
 				assert(title in loadout and title in view.controls.get_child(i).text)
 				assert(view.chosen==i and cab.label.text not in seen[seat[2]])
+				var story: String = cab.label.text
+				case_key(KEY_R)
+				assert(view.reading_pin and cab.label.text==c.STORY[seat[0]][seat[1]] and c.WORKS[seat[0]][seat[1]] in cab.report.text)
+				if t.aboard.size()==1:
+					case_key(KEY_RIGHT)
+					assert(view.reading_pin)
+				case_key(KEY_R)
+				assert(not view.reading_pin and cab.label.text==story)
 				seen[seat[2]].append(cab.label.text)
 				for tick in 6: game._process(.04)
 				assert(cab.metres==pos)
@@ -107,6 +115,10 @@ func run():
 					assert(cab.metres==pos and view.speaker==i)
 					assert(cab.label.text==view.Stories.REUNION[guest[0]][guest[1]][i])
 					assert("Spring seat reserved" in cab.report.text)
+					case_key(KEY_R)
+					assert(view.reading_pin)
+					case_key(KEY_R)
+					assert(view.speaker==i and cab.label.text==view.Stories.REUNION[guest[0]][guest[1]][i])
 					if meetings==1: await capture("tour-reunion-%d"%i)
 					if meetings==1 and not i and render and "--profile" in OS.get_cmdline_user_args(): await profile_view(view)
 					assert(view.controls.get_parent().get_global_rect().end.x<=1280)
