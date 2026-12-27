@@ -794,6 +794,16 @@ From Council, press **J** for [Peddler trains](docs/mesa-offer.jpg), then **M** 
 
 The first stop sends one unit, the second sends two and the third sends three. Opening Cottonwood’s ice house early can keep the next few projects supplied with food. Save it until both other stations open and one trip brings three food, with fewer chances to use the line. You can collect **once per building interval** without consuming a day or a peddler run. The car stays open for sightseeing after collection and after the ninth work.
 
+#### Trade on the return local
+
+Once two stops open, press **R** on [High Mesa](docs/mesa-local.jpg) to collect a full load at the end of the line. Each intermediate stop offers to exchange one of those lots for local supplies. Build a third work in that stop’s town and the porter offers two units for one. The local and the numbered direct rides share the same collection.
+
+For example, open Iron Gap, Apple Ridge and Players’ Rest in that order. The car leaves Players’ Rest with three crew tickets. With a third Cottonwood work, [Apple Ridge](docs/mesa-apples.jpg) will [load two food](docs/mesa-loading.jpg) for one ticket. Trade another ticket at [Iron Gap](docs/mesa-iron.jpg) and bring home one iron, two food and one hand. Open Players’ Rest first instead and the crew can only join through a trade on the local or a direct ride.
+
+At each stop compare the remaining bill for the planned work. Press **1** to keep the load or **2** to trade. **Space** skips ahead to the next decision. **Esc** brings the current load straight home, keeping accepted trades. The [delivery receipt](docs/mesa-delivery.jpg) shows the supplies added to your stores.
+
+Run `godot --headless -s tests/mesa_local.gd -- --integration` to check offer combinations, fast travel and delivery across save and reload.
+
 Run `godot --headless -s tests/mesa_line.gd -- --integration` to check the 192 building orders, ride each extension, reload after collection and revisit the line after construction.
 
 #### Survey High Mesa from the valley map

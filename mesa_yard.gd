@@ -34,15 +34,23 @@ func platform(i: int,n: int) -> Vector3:
 	return Vector3(i*m.STEP+.224,.19+.301*n,-.866)
 
 func crate(town: int):
-	var model := preload("res://model.gd").new()
+	var model := parcel(town)
 	m.add_child(model)
-	model.part(Vector3.UP*.145,Vector3(.421,.29,.422),COLORS[town],Vector3.ZERO,0,model.DECKING,4)
-	for sign_x in [-1,1]:
-		model.part(Vector3(.16*sign_x,.15,0),Vector3(.036,.302,.441),model.BRASS)
-	for j in town+1:
-		model.part(Vector3(.083*(j-.5*town),.148,.219),Vector3(.051,.051,.014),"fff1c9",Vector3(0,0,PI/4))
+	return model
+
+static func parcel(town: int,count := 1) -> Node3D:
+	var model := preload("res://model.gd").new()
+	for i in count: add_box(model,town,i)
 	model.finish()
 	return model
+
+static func add_box(model,town: int,index: int):
+	var base := Vector3.UP*.302*index
+	model.part(base+Vector3.UP*.145,Vector3(.421,.29,.422),COLORS[town],Vector3.ZERO,0,model.DECKING,4)
+	for sign_x in [-1,1]:
+		model.part(base+Vector3(.16*sign_x,.15,0),Vector3(.036,.302,.441),model.BRASS)
+	for j in town+1:
+		model.part(base+Vector3(.083*(j-.5*town),.148,.219),Vector3(.051,.051,.014),"fff1c9",Vector3(0,0,PI/4))
 
 func clear():
 	for pile in stacks:

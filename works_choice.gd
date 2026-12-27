@@ -62,6 +62,10 @@ func page(ui):
 			var gain := [0,0,0]
 			gain[town] = mesa.itinerary(c.built).size()+1
 			ui.label(col,"New stop    •    "+mesa.NAMES[town]+"    /    +"+c.quantities(gain),16,ui.HONEY)
+		elif c.built.count(town)==2 and c.built.size()<8:
+			var route := preload("res://mesa_line.gd").itinerary(c.built)
+			if route.back()!=town:
+				ui.label(col,"Return local    •    Double trade at "+preload("res://mesa_line.gd").NAMES[town],16,ui.HONEY)
 		var benefit = ui.label(col,reward(c,town),16)
 		benefit.custom_minimum_size.x = 398
 		benefit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

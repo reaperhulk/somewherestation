@@ -11,6 +11,7 @@ const Car = preload("res://transfer_car.gd")
 var stops := []
 var cart := Car.new()
 var cargo
+var local_run
 var yard
 var trip := -1
 var clock := 0.
@@ -176,7 +177,13 @@ func page(ui):
 	if c.built.size()<9: ui.copy("A town’s second work adds a stop at the end of this line. Collect one supply at the first stop, two at the second or three at the third. Choose one run between openings.").custom_minimum_size.x = 655
 	var free: bool = c.built.size()<9 and not c.peddler.collected
 	if free: ui.label(ui.sheet,c.name_for(c.goal())+" needs    /    "+c.quantities(c.missing(c.goal())),17,ui.INK,true)
-	else: ui.copy("Ride for free or work a freight job below." if c.built.size()==9 else "Load delivered. Sightseeing is free until the next work opens.")
+	elif c.built.size()==9: ui.copy("Ride for free or work a freight job below.")
+	else:
+		if c.report.begins_with("Return local    •"):
+			var missing: Array = c.missing(c.goal())
+			ui.label(ui.sheet,c.report,17,ui.GREEN,true)
+			ui.copy(c.name_for(c.goal())+(" still needs "+c.quantities(missing) if missing.max() else " has all its supplies")+". Sightseeing is free.")
+		else: ui.copy("Load delivered. Sightseeing is free until the next work opens.")
 	for i in stops.size():
 		var town: int = stops[i]
 		var gain := [0,0,0]
@@ -185,6 +192,12 @@ func page(ui):
 		if c.connections.fee(town):
 			title += "    •    Passengers +$%d"%c.connections.fee(town)
 		ui.button(ui.sheet,title,take_car.bind(ui,i),ui.GREEN).name = "MesaStop%d"%i
+	if free and stops.size()>1:
+		var terms := []
+		for i in range(stops.size()-2,-1,-1):
+			terms.append(NAMES[stops[i]]+" ×"+str(2 if c.built.count(stops[i])>=3 else 1))
+		ui.button(ui.sheet,"R    Return local    /    Load at "+NAMES[stops.back()]+"\nTrade on the way back    •    "+"    →    ".join(terms),local_train.bind(ui),ui.RED)
+		ui.copy("At each stop you can swap one lot for local supplies. A town’s third work doubles its offer. This ride uses your one collection.")
 	if c.built.size()==9:
 		var f = c.cable
 		ui.copy("Cable freight    /    Every gap crossed with a crate costs one span. Empty trips are free. Four works add a third space. Earn +$1 on the sponsor’s freight, plus $1 for gold.").custom_minimum_size.x = 655
@@ -225,7 +238,12 @@ func open(ui):
 	back = ui.page
 	ui.open("mesa_line")
 
-func take_car(ui,i: int):
+func local_train(ui):
+	var c = ui.s.council
+	if stops.size()<2 or c.built.size()>=9 or c.peddler.collected or yard: return
+	take_car(ui,stops.size()-1,true)
+
+func take_car(ui,i: int,local := false):
 	if trip>=0 or i not in range(stops.size()) or ui.page!="mesa_line": return
 	var g = ui.game
 	var town: int = stops[i]
@@ -239,6 +257,11 @@ func take_car(ui,i: int):
 	duration = 2.+1.36*(trip+1)
 	overlay = CanvasLayer.new()
 	g.add_child(overlay)
+	if local:
+		local_run = preload("res://mesa_local.gd").new()
+		add_child(local_run)
+		local_run.start(g,self)
+		return
 	caption = ui.button(overlay,"",arrive.bind(g),ui.INK)
 	caption.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	caption.offset_left = -285
@@ -264,6 +287,9 @@ func take_car(ui,i: int):
 	advance(g,0.)
 
 func advance(g,delta: float):
+	if local_run:
+		local_run.advance(delta)
+		return
 	if not paused: clock += delta
 	if clock>=duration*2.+dwell:
 		arrive(g)
@@ -298,10 +324,11 @@ func arrive(g):
 	var c = g.service.council
 	if c.built.size()<9 and not c.peddler.collected:
 		c.peddler.collected = true
-		c.stock[stops[trip]] += trip+1
 		var gain := [0,0,0]
-		gain[stops[trip]] = trip+1
-		c.report = NAMES[stops[trip]]+"    •    +"+c.quantities(gain)
+		if local_run: gain = local_run.gain
+		else: gain[stops[trip]] = trip+1
+		for i in 3: c.stock[i] += gain[i]
+		c.report = ("Return local" if local_run else NAMES[stops[trip]])+"    •    +"+c.quantities(gain)
 		g.store_progress()
 	g.focus = view[0]
 	g.distance = view[1]
@@ -314,7 +341,11 @@ func arrive(g):
 	trip = -1
 	loaded = false
 	cart.position.x = 0.
-	cargo.queue_free()
+	if local_run:
+		local_run.hide()
+		local_run.queue_free()
+		local_run = null
+	else: cargo.queue_free()
 	overlay.hide()
 	overlay.queue_free()
 	g.desk.show()

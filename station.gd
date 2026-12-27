@@ -2435,6 +2435,7 @@ func _unhandled_input(event):
 	if mesa_line and mesa_line.trip>=0:
 		if event is InputEventKey and event.pressed and not event.echo and not event.alt_pressed:
 			if event.keycode==KEY_ESCAPE: mesa_line.arrive(self)
+			elif mesa_line.local_run and not event.is_command_or_control_pressed() and not event.shift_pressed: mesa_line.local_run.key(event.keycode)
 			elif event.keycode==KEY_SPACE and mesa_line.passenger: mesa_line.paused = not mesa_line.paused
 		return
 	if site_work:
@@ -3114,6 +3115,7 @@ func _unhandled_input(event):
 			return
 		if desk.page=="mesa_line" and mesa_line:
 			if event.keycode==KEY_ESCAPE: mesa_line.leave(desk)
+			elif event.keycode==KEY_R and not event.is_command_or_control_pressed() and not event.alt_pressed: mesa_line.local_train(desk)
 			elif not event.alt_pressed and event.keycode in [KEY_F,KEY_G,KEY_T]: mesa_line.freight(desk,[KEY_F,KEY_G,KEY_T].find(event.keycode))
 			elif not event.alt_pressed and event.keycode==KEY_P and service.council.connections.ready(service.council): desk.open("mesa_connections")
 			elif not event.alt_pressed and event.keycode==KEY_X: mesa_line.release_job(desk)
