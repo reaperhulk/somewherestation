@@ -215,6 +215,7 @@ run_suite overland_coach "Overland coach" -- --integration
 run_suite pioneer "Pioneer" -- --integration
 run_suite pioneer_supplies "Pioneer supplies" -- --integration
 run_suite window_visits "Window visits" -- --integration
+run_suite spring_enamel "Spring enamel" -- --integration
 run_suite night_office "Night office" -- --integration
 run_suite post_plates "Post plates" -- --integration
 run_suite post_keys "Post keys" -- --integration

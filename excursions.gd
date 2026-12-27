@@ -26,6 +26,7 @@ var feeder_stops := []
 var feeder_base := -1
 const Special := preload("res://town_special.gd")
 var special := -1
+var special_ride := -1
 const PIONEER := 13
 var pioneer_stops := []
 var invitation := {}
@@ -655,6 +656,7 @@ func breakfast_seat(pos: Array,line: int,seats: Array) -> int:
 	return -1
 
 func clear_coach():
+	special_ride = -1
 	breakfast_guest = -1
 	breakfast_stop = -1
 	invitation = {}
@@ -761,7 +763,9 @@ func arrive(c,line: int,notes: Array):
 			pass_host = host
 			var partners := [seats[pass_pair[0]],seats[pass_pair[1]]]
 			notes.append(Pass.title(c)+"    •    "+names(at,partners)+" share a seat.")
-	if charter==Special.ID and seats.size()==3: notes.append(Special.TITLES[special]+"    •    All three groups on "+c.NAMES[line])
+	if charter==Special.ID and seats.size()==3:
+		special_ride = special
+		notes.append(Special.TITLES[special]+"    •    All three groups on "+c.NAMES[line])
 	if pioneer_stops.size()==3: notes.append("Pioneer coach    •    All three groups on "+c.NAMES[line])
 	var guests := names(at,seats)
 	notes.append(EVENTS[host]+"    /    "+guests)
@@ -1025,6 +1029,7 @@ func page(ui):
 				text = c.NAMES[line]+"    ·    "+str(line+1)+"    •    Breakfast car\n"+("All three groups" if seats.size()==3 else names(at,seats))
 			var b: Button = ui.button(row,text,drive.bind(ui,line),ui.RED if hint==line else ui.GREEN if seats.size()>=2 else ui.INK)
 			if seats.size()==3 or (seats and charter==Pass.ID): b.tooltip_text = names(at,seats)
+			if charter==Special.ID and seats.size()==3: b.tooltip_text += "\nPress P aboard for the three paintings and a story."
 			if reward: b.tooltip_text = names(at,seats)+"\n"+reward
 			if connection:
 				b.tooltip_text = names(at,seats)

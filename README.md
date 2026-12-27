@@ -1938,6 +1938,15 @@ Check the town beside each group’s name. The special seats up to three groups 
 
 For example, [the packers and track hands](docs/special-board.jpg) both need Silver Bend. The packers work in Cottonwood, so both groups can ride the Orchard wagon there. Run the Orchard Flyer and the school gardeners can ride with them to Cottonwood. On the [passenger timetable](docs/special-plan.jpg), the Flyer is the only first departure that can earn gold in seven trains.
 
+**The three painted windows.** Fill all three seats on a town special. Press **P** aboard, then **1**, **2** and **3** to follow the [conversation](docs/orchard-reply.jpg) across the coach. Click a painting or press **F** to see it up close. Use **←** and **→** to page through the pictures. **F** returns to the passengers and **P** resumes the train. **R** still inspects the workplace badge.
+
+* [First shift](docs/special-sequence-0.jpg) follows a sunrise over the cut, the new truss bridge and the engine crossing it.
+* The Orchard wagon tells the story of [a blossom](docs/orchard-art-0.jpg), [an apple](docs/orchard-art-1.jpg) and [a basket for the fair](docs/orchard-art-2.jpg).
+* [Curtain call](docs/special-sequence-2.jpg) follows a theatre moon through the last song.
+* [Valley fair](docs/special-sequence-3.jpg) hangs the three towns’ pictures in the order the groups boarded.
+
+The paintings share the window trim batch. Run `godot --audio-driver Dummy --resolution 1280x720 -s tests/spring_enamel.gd -- --integration --pictures` to compare the same three passengers with and without the framed panels. Linux Vulkan software rendering showed 21 visible draw calls in both views on [Eco](docs/special-ride-0.jpg), [Balanced](docs/special-ride-1.jpg) and [Ultra](docs/special-ride-2.jpg). The plates added 60 visible triangles total and left shadow draws and triangles unchanged. These counters measure scene complexity. They do not predict frame rates on a Mac.
+
 Run `godot --headless -s tests/town_special.gd -- --integration` to compare all 192 construction orders with each outing as the first trip of spring. Specials reduced the number of trains in 489 of the 576 comparisons with ordinary service and tied the other 87. Add `--exhaustive` to check the shortest timetable from every reachable position.
 
 **Breakfast car** opens with the first gift from the school pantry. Press **C** at the pantry to [compare the outings](docs/breakfast-coaches.jpg). Keyboard focus starts on the breakfast outing that saves the most trains against ordinary service. In Spring excursions, **C** opens the same list. Pick a count on the Breakfast car row or press **4** for Canyon picnic, **5** for Apple blossom day or **6** for Riverside dance.

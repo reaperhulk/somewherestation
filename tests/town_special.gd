@@ -68,6 +68,7 @@ func survey():
 					for row in seats: assert(c.MASK[line]&(1<<int(o.stops[6*row+o.at[row]])))
 					if seats.size()==3: triples[city] += 1
 					o.arrive(c,line,[])
+					assert(o.special_ride==(city if seats.size()==3 else -1))
 					steps += 1
 				assert(steps==o.target)
 	print("Spring specials ",wins," faster, ",longer," slower of ",totals," triples ",triples," verified ",positions," positions")

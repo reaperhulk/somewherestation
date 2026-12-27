@@ -961,7 +961,7 @@ func fit_backdrop():
 	# Leave shifted postcards, high curves and wide screens uncropped.
 	if coach_shot==1 and driver and driver.spring_view:
 		var visit = driver.spring_view
-		var sill: bool = visit.garden and visit.reading_pin
+		var sill: bool = visit.painting or (visit.garden and visit.reading_pin)
 		var target: Vector3 = visit.sill_focus() if sill else Vector3(visit.center,1.47,.54)
 		var fixed_windows: bool = visit.seats and not visit.letter and not visit.road and absf(visit.center)<=(.618 if sill else .571)
 		short_view = (fixed_windows and distance<=1.511 and follow and is_equal_approx(yaw,.08)
@@ -5341,7 +5341,7 @@ func update_view():
 			if class_windows and coach_shot==2: x = .76
 			if driver and driver.spring_view: x = driver.spring_view.center
 			focus = cars[2].transform*Vector3(x,1.27 if not coach_shot else 1.47,.54*side)
-			if driver and driver.spring_view and driver.spring_view.garden and driver.spring_view.reading_pin:
+			if driver and driver.spring_view and (driver.spring_view.painting or (driver.spring_view.garden and driver.spring_view.reading_pin)):
 				focus = cars[2].transform*driver.spring_view.sill_focus()
 			bearing = cars[2].rotation.y
 		elif tender_mode:

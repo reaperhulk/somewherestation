@@ -27,6 +27,16 @@ const BENCH := [
 const Pass := preload("res://works_pass.gd")
 var partners := []
 var pioneer := -1
+var special := -1
+var painting := false
+static var enamel_mesh: ArrayMesh
+const Special := preload("res://town_special.gd")
+const STORIES := [
+	["The sun used to come up before we reached the cut.", "We spent a whole winter fitting that last span.", "Now we cross it in the time it takes to pour coffee."],
+	["Inés tied a red thread round one blossom.", "We saved that apple all the way to the fair.", "She cut it three ways. I’ve still got the seeds."],
+	["The string broke on our painted moon.", "We opened the back doors of the theatre.", "The real one rose exactly on cue."],
+	["They asked us to bring a piece of home.", "Who thought to bring a whole bench?", "Good thing we all did. Look at that crowd."]
+]
 var request_button: Button
 const SCHOOL_ASK := [
 	"Could we send tin for the children’s lanterns?",
@@ -178,6 +188,16 @@ func part_mesh(shape: int) -> Mesh:
 			trim_mesh = ArrayMesh.new()
 			trim_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 			trim_mesh.surface_set_material(0,box.surface_get_material(0))
+		if special>=0:
+			# The nine enamel tiles use the fair glaze on the existing sash
+			# batch. Leave the shared sign sampler alone on all other trains.
+			if not enamel_mesh:
+				enamel_mesh = trim_mesh.duplicate()
+				var glaze: ShaderMaterial = trim_mesh.surface_get_material(0).duplicate()
+				glaze.set_shader_parameter("signs",preload("res://art/spring_enamel.svg"))
+				glaze.set_shader_parameter("blends",511)
+				enamel_mesh.surface_set_material(0,glaze)
+			return enamel_mesh
 		return trim_mesh
 	if shape!=HEAD: return super.part_mesh(shape)
 	if not portrait_mesh:
@@ -263,6 +283,10 @@ func build(roster: Array):
 		frame(x)
 		part(Vector3(x,1.295,.616),Vector3(.266,.085,.014),"753420")
 		part(Vector3(x,1.337,.624),Vector3(.265,.009,.005),BRASS)
+		if special>=0:
+			var tile: int = city*3+1 if special==Special.FAIR else special*3+i
+			part(Vector3(x,1.295,.626),Vector3(.248,.076,.008),BRASS)
+			part(Vector3(x,1.295,.632),Vector3(.239,.068,.006),"42261d",Vector3.ZERO,0,43,tile)
 		if i==writer: paper(x)
 		if i==breakfast_guest: jam(x)
 		if i==reunion or (reunion_pair and i==0): spring_ticket(x,city,seats[i][1])
@@ -527,6 +551,9 @@ func visit(owner_cab,roster: Array):
 			pair = [0,1]
 	var outing = g.service.council.outings
 	if not tour and not garden and roster[0].size()==2:
+		if roster.size()==3 and outing.special_ride>=0:
+			special = outing.special_ride
+			exchange = STORIES[special]
 		reunion = outing.reunion_guest
 		bay_seats = outing.bay_seats
 		breakfast_guest = outing.breakfast_guest
@@ -634,6 +661,9 @@ func visit(owner_cab,roster: Array):
 		ribbon_button = g.desk.button(controls,"R    Badge",inspect_pin,g.desk.GREEN)
 		ribbon_button.focus_mode = Control.FOCUS_NONE
 		ribbon_button.tooltip_text = "Inspect the model on the windowsill" if garden else "See this passenger’s workplace and cargo"
+	if special>=0:
+		var art = g.desk.button(controls,"F    Enamel",inspect_art,g.desk.GREEN)
+		art.focus_mode = Control.FOCUS_NONE
 	var back = g.desk.button(controls,"P    Back to driving",leave,g.desk.RED)
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	back.focus_mode = Control.FOCUS_NONE
@@ -857,7 +887,16 @@ func toggle_stage():
 	stage_button.text = "S    Back to coach"
 	seat_view(-1)
 
+func inspect_art(index := -1):
+	if special<0 or letter: return
+	if index<0: index = maxi(0,chosen)
+	if painting and chosen==index:
+		look(index)
+		return
+	look(index,true,false,true)
+
 func sill_focus() -> Vector3:
+	if painting: return Vector3(center,1.28,.632)
 	return Vector3(center,1.383,.62)
 
 func inspect_pin(index := -1):
@@ -895,7 +934,9 @@ func click_window(event: InputEventMouseButton):
 		for i in seats.size():
 			if absf(hit.x-(-.57+.38*i))<.14:
 				var pin := pin_position(i)
-				if garden and absf(hit.x-pin.x)<.083 and hit.y>=1.34 and hit.y<1.48:
+				if special>=0 and hit.y<1.338:
+					inspect_art(i)
+				elif garden and absf(hit.x-pin.x)<.083 and hit.y>=1.34 and hit.y<1.48:
 					inspect_pin(i)
 				elif not garden and absf(hit.x-pin.x)<.033 and hit.y>=pin.y-.053 and hit.y<=pin.y+.033:
 					inspect_pin(i)
@@ -966,7 +1007,8 @@ func view_loan():
 	g.yaw = -.26
 	g.update_view()
 
-func look(index: int,dialogue := false,inspecting := false):
+func look(index: int,dialogue := false,inspecting := false,art := false):
+	painting = art
 	reading_pin = inspecting
 	if ribbon_button:
 		ribbon_button.text = "R    Keepsake" if garden else "R    Badge"
@@ -1014,7 +1056,10 @@ func look(index: int,dialogue := false,inspecting := false):
 	else:
 		driver.label.text = "Spring excursion    /    Click a window to hear a story" if whole else NOTES[seats[index][0]][seats[index][1]]
 		driver.report.text = "Paused    •    "+driver.destination
-		if breakfast_guest>=0:
+		if special>=0:
+			driver.label.text = "Choose 1, 2, 3 to hear the story. Press F to see the paintings." if whole else exchange[index]
+			driver.report.text = Special.TITLES[special]+("    •    ←  →    F to return" if painting else "    •    All three groups")
+		elif breakfast_guest>=0:
 			driver.report.text = "Breakfast car    •    "+g.service.TOWNS[breakfast_stop]
 			if whole: driver.label.text = "Find the jam jar in window %d."%(breakfast_guest+1)
 			elif index==breakfast_guest: driver.label.text = preload("res://school_breakfast.gd").TALES[breakfast_stop]
@@ -1072,7 +1117,10 @@ func look(index: int,dialogue := false,inspecting := false):
 		center -= .047
 		g.pitch = .105
 		g.distance = .49*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
-	if dialogue and exchange and not inspecting:
+	if painting:
+		g.pitch = .105
+		g.distance = .37*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
+	elif dialogue and exchange and not inspecting:
 		# Keep both listeners in frame when changing speakers.
 		center = -.19
 		g.distance = 1.47*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
@@ -1085,6 +1133,14 @@ func look(index: int,dialogue := false,inspecting := false):
 	g.update_view()
 
 func key(code: int):
+	if special>=0 and not letter:
+		if code==KEY_F:
+			inspect_art()
+			return
+		if painting and code in [KEY_LEFT,KEY_RIGHT,KEY_ESCAPE]:
+			if code==KEY_ESCAPE: look(chosen)
+			else: inspect_art(posmod(chosen+(1 if code==KEY_RIGHT else -1),3))
+			return
 	if code==KEY_R:
 		inspect_pin()
 		return
