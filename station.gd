@@ -961,11 +961,13 @@ func fit_backdrop():
 	# Leave shifted postcards, high curves and wide screens uncropped.
 	if coach_shot==1 and driver and driver.spring_view:
 		var visit = driver.spring_view
-		var fixed_windows: bool = visit.seats and not visit.letter and not visit.road and absf(visit.center)<=.571
+		var sill: bool = visit.garden and visit.reading_pin
+		var target: Vector3 = visit.sill_focus() if sill else Vector3(visit.center,1.47,.54)
+		var fixed_windows: bool = visit.seats and not visit.letter and not visit.road and absf(visit.center)<=(.618 if sill else .571)
 		short_view = (fixed_windows and distance<=1.511 and follow and is_equal_approx(yaw,.08)
-			and focus.is_equal_approx(cars[2].transform*Vector3(visit.center,1.47,.54))
+			and focus.is_equal_approx(cars[2].transform*target)
 			and is_equal_approx(camera.position.distance_to(focus),distance)
-			and is_equal_approx(pitch,.043) and absf(camera.position.y-focus.y)<.09
+			and is_equal_approx(pitch,.105 if sill else .043) and absf(camera.position.y-focus.y)<.09
 			and get_viewport().get_visible_rect().size.aspect()<=16./9.+.00001)
 		# The fixed camera looks into a solid sash. Leave room behind
 		# its far edge at the oblique angle, even on the three-seat shot.
@@ -5325,6 +5327,8 @@ func update_view():
 			if class_windows and coach_shot==2: x = .76
 			if driver and driver.spring_view: x = driver.spring_view.center
 			focus = cars[2].transform*Vector3(x,1.27 if not coach_shot else 1.47,.54*side)
+			if driver and driver.spring_view and driver.spring_view.garden and driver.spring_view.reading_pin:
+				focus = cars[2].transform*driver.spring_view.sill_focus()
 			bearing = cars[2].rotation.y
 		elif tender_mode:
 			# The tender pivots independently of the cab on curves.

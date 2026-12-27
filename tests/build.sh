@@ -241,6 +241,7 @@ run_suite headgate Headgate -- --integration
 run_suite last_coach "Last coach" -- --integration
 run_suite works_evenings "Works evenings" -- --integration
 run_suite first_evening "First evening" -- --integration
+run_suite window_souvenirs "Window souvenirs" -- --integration
 run_suite market_days "Market days" -- --integration
 run_suite founders_week "Founders week" -- --integration
 run_suite packing_passes "Packing passes" -- --integration

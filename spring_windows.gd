@@ -286,7 +286,7 @@ func build(roster: Array):
 			elif partners: pass_sill(x)
 			else: ruby_sill(x)
 		if garden:
-			Tickets.keepsake(self,x,seats[i][1])
+			Tickets.keepsake(self,x,seats[i][1],seats[i][3]<0)
 			continue
 		if tour and seats[i][2]==1:
 			# Enamel freight badge with brass rim.
@@ -630,10 +630,10 @@ func visit(owner_cab,roster: Array):
 		stage_button = g.desk.button(controls,"S    Ride stage",toggle_stage,g.desk.GREEN)
 		stage_button.focus_mode = Control.FOCUS_NONE
 		stage_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if not garden and controls.get_child_count()<=4:
+	if controls.get_child_count()<=4:
 		ribbon_button = g.desk.button(controls,"R    Badge",inspect_pin,g.desk.GREEN)
 		ribbon_button.focus_mode = Control.FOCUS_NONE
-		ribbon_button.tooltip_text = "See this passenger’s workplace and cargo"
+		ribbon_button.tooltip_text = "Inspect the model on the windowsill" if garden else "See this passenger’s workplace and cargo"
 	var back = g.desk.button(controls,"P    Back to driving",leave,g.desk.RED)
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	back.focus_mode = Control.FOCUS_NONE
@@ -857,8 +857,11 @@ func toggle_stage():
 	stage_button.text = "S    Back to coach"
 	seat_view(-1)
 
+func sill_focus() -> Vector3:
+	return Vector3(center,1.383,.62)
+
 func inspect_pin(index := -1):
-	if garden or letter or road or chosen==-2 or (forecast and forecast.visible): return
+	if letter or road or chosen==-2 or (forecast and forecast.visible): return
 	if index<0: index = maxi(0,chosen)
 	if reading_pin and index==chosen:
 		if pin_conversation: talk(index)
@@ -867,6 +870,9 @@ func inspect_pin(index := -1):
 	if not reading_pin: pin_conversation = pact_button!=null and speaker>=0
 	look(index,false,true)
 	if ribbon_button: ribbon_button.text = "R    Story"
+	if garden:
+		driver.report.text = Tickets.NAMES[Tickets.model(seats[index][1])]+"    •    "+Garden.PEOPLE[seats[index][0]]
+		return
 	var c = driver.game.service.council
 	var town: int = seats[index][0]
 	var rank: int = seats[index][1]
@@ -889,7 +895,9 @@ func click_window(event: InputEventMouseButton):
 		for i in seats.size():
 			if absf(hit.x-(-.57+.38*i))<.14:
 				var pin := pin_position(i)
-				if not garden and absf(hit.x-pin.x)<.033 and hit.y>=pin.y-.053 and hit.y<=pin.y+.033:
+				if garden and absf(hit.x-pin.x)<.083 and hit.y>=1.34 and hit.y<1.48:
+					inspect_pin(i)
+				elif not garden and absf(hit.x-pin.x)<.033 and hit.y>=pin.y-.053 and hit.y<=pin.y+.033:
 					inspect_pin(i)
 				else: look(-1 if i==chosen and not tour else i)
 				return
@@ -961,7 +969,7 @@ func view_loan():
 func look(index: int,dialogue := false,inspecting := false):
 	reading_pin = inspecting
 	if ribbon_button:
-		ribbon_button.text = "R    Badge"
+		ribbon_button.text = "R    Keepsake" if garden else "R    Badge"
 		ribbon_button.visible = not forecast or not forecast.visible
 	fold_card()
 	if not tour and voices:
@@ -1060,6 +1068,10 @@ func look(index: int,dialogue := false,inspecting := false):
 	if card_button and index==writer: driver.report.text = "M    Read my postcard"
 	g.coach_view(1)
 	g.distance = (1.19+.16*(seats.size()-1) if whole else 1.16)*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
+	if garden and inspecting:
+		center -= .047
+		g.pitch = .105
+		g.distance = .49*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
 	if dialogue and exchange and not inspecting:
 		# Keep both listeners in frame when changing speakers.
 		center = -.19

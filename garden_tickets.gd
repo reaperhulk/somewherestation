@@ -59,9 +59,15 @@ static func line(ticket: Array) -> String:
 
 # The objects sit on the sill, in front of the carved coat and below
 # the waving arm. Reuse the carriage's existing material batches.
-static func keepsake(m,x: float,evening: int):
+const MODELS := [0,3,1,3,2,4,5,0,3,6,7,8]
+const NAMES := ["Schoolbooks","Foundry bell","Stage moon","Peach crate","Iron bridge","Window lantern","Steam whistle","Peach stones","Canvas moon"]
+
+static func model(evening: int) -> int:
+	return MODELS[evening-12] if evening>=12 else evening%6
+
+static func keepsake(m,x: float,evening: int,home := false):
 	var p := Vector3(x-.047,1.344,.627)
-	match ([0,3,1,3,2,4,5,0,3,1,3,2][evening-12] if evening>=12 else evening%6):
+	match model(evening):
 		0:
 			for i in 2:
 				var book := p+Vector3(.013*i,.029*i,0)
@@ -106,6 +112,51 @@ static func keepsake(m,x: float,evening: int):
 				m.part(p+Vector3(0,.05,.027),Vector3(.072,.004,.004),m.BRASS,Vector3(0,0,.88*side))
 			loop(m,p+Vector3.UP*.097,.026,"395479")
 			m.part(p+Vector3.UP*.099,Vector3(.03,.014,.025),m.BRASS)
+
+		6: whistle(m,p,home)
+		7: nursery(m,p,home)
+		8: moon(m,p,home)
+
+static func whistle(m,p: Vector3,home: bool):
+	# Steam escapes across the gap between the bowl and the brass bell.
+	m.part(p+Vector3.UP*.008,Vector3(.102,.016,.055),"62311e")
+	for ring in [[.022,.064,.012],[.035,.029,.019],[.049,.052,.011],[.06,.012,.012],[.095,.048,.058],[.125,.052,.006],[.133,.012,.01]]:
+		m.part(p+Vector3.UP*ring[0],Vector3(ring[1],ring[2],ring[1]),m.BRASS if ring[0]!=.035 else m.IRON,Vector3.ZERO,1)
+	m.part(p+Vector3(.031,.039,.005),Vector3(.077,.006,.009),m.IRON,Vector3(0,0,-.25))
+	m.part(p+Vector3(.066,.027,.005),Vector3(.026,.01,.012),"b73221",Vector3(0,0,-.25))
+	if home:
+		m.part(p+Vector3(.005,.007,.029),Vector3(.063,.009,.004),m.BRASS)
+
+static func nursery(m,p: Vector3,home: bool):
+	for i in 3:
+		var pit := p+Vector3((i-1)*.044,.041,0)
+		m.part(pit,Vector3(.036,.049,.026),"c1783d",Vector3(0,0,(1-i)*.32),2)
+		m.part(pit+Vector3.BACK*.013,Vector3(.003,.034,.003),"6f341a",Vector3(0,0,(1-i)*.32))
+	m.part(p+Vector3.UP*.019,Vector3(.143,.035,.046),"48291c")
+	for i in 2:
+		m.part(p+Vector3(0,.009+.019*i,.027),Vector3(.149,.016,.008),["ad632e","cd8646"][i])
+	for side in [-1,1]:
+		m.part(p+Vector3(.06*side,.02,.033),Vector3(.014,.04,.006),"e2af64")
+		for y in [.01,.03]: m.part(p+Vector3(.06*side,y,.037),Vector3(.005,.005,.003),m.IRON)
+	if home:
+		m.part(p+Vector3(.049,.077,-.008),Vector3(.006,.086,.005),"5b742b",Vector3(0,0,-.12))
+		for side in [-1,1]:
+			m.part(p+Vector3(.052+side*.017,.101+side*.009,-.005),Vector3(.047,.019,.009),"86ac41" if side>0 else "4e8e36",Vector3(0,0,side*.55),2)
+
+static func moon(m,p: Vector3,home: bool):
+	# A painted theatre flat on a foot with a gilt hoop and a hanging star.
+	m.part(p+Vector3.UP*.006,Vector3(.112,.012,.043),"853523")
+	var axis := Vector3(PI*.5,0,0)
+	var disc := p+Vector3.UP*.073
+	for layer in [[.13,0.,m.BRASS],[.12,.005,"25335b"],[.088,.01,"ffd579"],[.08,.015,"25335b"]]:
+		var offset := .015 if layer[0]==.08 else 0.
+		m.part(disc+Vector3(offset,offset*.65,layer[1]),Vector3(layer[0],.006,layer[0]),layer[2],axis,1)
+	for i in 5:
+		var a := i*TAU/5.
+		m.part(disc+Vector3(.02+.008*sin(a),.009+.008*cos(a),.021),Vector3(.009,.02,.004),"ffe6a4",Vector3(0,0,-a))
+	if home:
+		for i in 3:
+			m.part(p+Vector3(.022*(i-1),.007,.024),Vector3(.009,.009,.004),m.BRASS,Vector3(0,0,.785))
 
 static func loop(m,p: Vector3,radius: float,paint: String):
 	for i in 10:

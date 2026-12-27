@@ -1557,6 +1557,14 @@ Your [first construction choice](docs/works-switch.jpg) decides which invitation
 
 From the [departure board](docs/peach-stones.jpg), **P** opens the [timetable](docs/peach-plan.jpg). Green tickets have three seats. **H** suggests the next trip. Finishing adds $3 whenever the passenger and freight bookings both go to that first town. [Gold raises the bonus to $6](docs/peach-home.jpg). Your best result survives a replay.
 
+#### Window keepsakes
+
+During a Last coach trip with passengers aboard, press **P** to visit the carriage. Click a model on the sill or press **R** to inspect it. **←** and **→** move between passengers. **R** returns to their story and **P** resumes driving. The ride stays paused during the visit.
+
+On the final leg of a passenger’s ticket, look for a nameplate on the [forge whistle](docs/windows-model-21.jpg), a green shoot over the [peach stones](docs/windows-model-22.jpg), or three gilt marks on the [theatre moon](docs/windows-model-23.jpg). Each passenger takes home a different memory of the evening.
+
+Run `godot --audio-driver Dummy --resolution 1280x720 -s tests/window_souvenirs.gd -- --integration --pictures` to reproduce the three-seat test scene. The fixed inspection view clips the valley behind the opaque carriage. Turning the camera restores the full range. On Linux software Vulkan with Godot 4.8, the same peach model went from 83 to 35 total draw calls on Eco and from 89 to 38 on Ultra. These counters measure geometry and rendering work in the paused close-up. Mac frame times and live driving performance require separate measurements.
+
 #### Works evenings
 
 Between evenings in **Last coach**, press **T** to see [invitations from your freight partners](docs/works-invites.jpg). Press **O** to check which orders are still needed. Only shipments made after opening the ninth workplace count. Each buyer offers a different story depending on who supplied it. A single railway can open up to two specialist stories or three shared stories from the nine possible evenings.
