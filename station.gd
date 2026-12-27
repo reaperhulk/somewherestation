@@ -2579,6 +2579,12 @@ func _unhandled_input(event):
 			if desk.page=="order_crews":
 				desk.chapter.board.order_crews.key(desk,event.keycode)
 				return
+			if desk.page=="autumn_mail" and event.keycode==KEY_F and service.council.mail.job<0 and service.council.mail.Partners.options(service.council):
+				desk.open("mail_partners")
+				return
+			if desk.page=="mail_partners":
+				service.council.mail.Partners.key(desk,event.keycode)
+				return
 			if desk.page=="freight_links":
 				service.council.orders.Links.key(desk,event.keycode)
 				return

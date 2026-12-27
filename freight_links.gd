@@ -54,6 +54,10 @@ static func action(ui,row: Dictionary):
 
 static func back(ui):
 	var buyer: int = ui.chapter.board.order_link
+	if ui.chapter.board.order_from_mail:
+		ui.open("mail_partners")
+		ui.sheet.get_node("Pair%d"%buyer).grab_focus()
+		return
 	ui.open("freight_links")
 	ui.sheet.get_node("Link%d"%buyer).grab_focus()
 

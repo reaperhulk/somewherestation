@@ -1,6 +1,7 @@
 extends RefCounted
 
 # Each opening creates one new order on that town's local service.
+const FARE := 2
 const Links = preload("res://freight_links.gd")
 const Pairs = preload("res://freight_pairs.gd")
 const JOBS := ["Steam test","Orchard pickup","Whistle signals"]
@@ -139,7 +140,7 @@ func unit(c,source: int) -> String:
 	return "+1 "+("hand" if source==2 else c.GOODS[source])
 
 func terms(c,line: int,other: int,source: int) -> String:
-	if c.built.size()==9: return "+$2 per paid "+c.NAMES[line]+" trip"
+	if c.built.size()==9: return "+$%d per paid "%FARE+c.NAMES[line]+" trip"
 	return "+2 "+c.GOODS[other]+" now    •    "+unit(c,source)+" per "+c.NAMES[line]
 
 func settle(s,town: int,other: int,rank: int,guest := false) -> String:
@@ -161,7 +162,7 @@ func settle(s,town: int,other: int,rank: int,guest := false) -> String:
 		c.stock[other] += 2
 		reward = "+2 "+c.GOODS[other]+"    •    "+reward
 	else:
-		reward = c.NAMES[corridor(c,town,other)]+"    +$2 per paid trip"
+		reward = c.NAMES[corridor(c,town,other)]+"    +$%d per paid trip"%FARE
 		c.winter.fit_engine(c)
 	var result: String = shipment(town,rank)+" to "+c.NAMES[other]+"    •    "+reward
 	if invitation:
@@ -223,7 +224,7 @@ func page(ui):
 			if c.built.size()<8: perk += "    •    "+c.Bids.TERMS[i]
 			ui.button(ui.sheet,title+"\n"+perk+"    •    "+JOBS[i]+" for "+shipment(i,rank).to_lower(),plan.bind(ui,i),ui.RED if i==c.goal() else ui.INK)
 	else:
-		var tip := "Each order earns $2 per paid trip between the towns."
+		var tip := "Each order earns $%d per paid trip between the towns."%FARE
 		if c.winter.supplied.size()<3: tip += " A new partner can also open a siding for the sender’s winter delivery."
 		ui.copy(tip)
 		var title := "Shared depots" if c.outings.stage(c)>=0 else "Return coaches"
@@ -251,6 +252,7 @@ func page(ui):
 	ui.button(row,"Back to the council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func offer(ui,town: int,buyer := -1):
+	ui.chapter.board.order_from_mail = ui.page=="mail_partners"
 	ui.chapter.board.order_link = buyer
 	ui.chapter.board.order_town = town
 	ui.open("order_offer")

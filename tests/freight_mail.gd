@@ -3,6 +3,7 @@ extends "res://tests/town_plans.gd"
 func survey():
 	var counts := [0,0]
 	var saved := [0,0]
+	var outcomes := [0,0,0]
 	for home in 3:
 		for path in 64:
 			var c = preload("res://valley_council.gd").new()
@@ -29,7 +30,7 @@ func survey():
 				c.water.served = [buyer]
 				for last in 3:
 					c.winter.supplied = [(last+1)%3,(last+2)%3,last]
-					var m = c.mail
+					var m = c.mail.get_script().new()
 					m.networks[buyer] = 0
 					m.prepare(c,buyer,true)
 					var before: int = m.target
@@ -40,8 +41,78 @@ func survey():
 						assert([buyer,line] in m.routes[town] and [town,line] in m.routes[buyer])
 					counts[int(balanced)] += 1
 					saved[int(balanced)] += before-m.target
+					# With one pickup outstanding the forecast must match
+					# the actual bag on both sides of the delivery.
+					if last==buyer:
+						c.water.served = [buyer,a,3-buyer-a]
+						c.orders.sent[b].pop_back()
+						var choices: Array = m.Partners.options(c)
+						var index := choices.find_custom(func(row): return row.buyer==buyer)
+						assert(index>=0)
+						var quote: Dictionary = m.Partners.compare(c,choices[index])
+						assert(quote.now==before and quote.later==m.target and quote.pickups==1)
+						if quote.difference<0 and not outcomes[0]:
+							print("Faster example ",c.built," buyer ",buyer," from ",a," and ",b," ",quote)
+						outcomes[1+signi(quote.difference)] += 1
+						c.orders.sent[b].append(buyer)
+	print("Freight first with one pickup left, faster / tied / slower ",outcomes)
+	assert(outcomes.min()>0)
 	print("Specialist and balanced mail ",counts," aggregate trains saved ",saved)
 	assert(counts==[792,540] and saved.min()>0)
+
+func preview(c):
+	var m = c.mail
+	var before: Array = m.pack().duplicate(true)
+	var initial: Array = c.orders.sent.duplicate(true)
+	var desk = m.Partners
+	var choices: Array = desk.options(c)
+	assert(choices.size()==3 and choices[0].buyer==0)
+	var quote: Dictionary = desk.compare(c,choices[0])
+	assert(quote.fares=="+$2 Canyon")
+	assert(quote.pickups==1 and quote.now==10 and quote.later==8)
+	assert(desk.compare(c,choices[1]).pickups==2)
+	assert(desk.compare(c,choices[1]).fares=="+$2 Limited, +$2 Flyer")
+	ui.open("autumn_mail")
+	await capture("letter-warning")
+	case_key(KEY_F)
+	assert(ui.page=="mail_partners")
+	await process_frame
+	await process_frame
+	assert(ui.sheet.get_parent().size.x<=1280 and ui.sheet.get_parent().size.y<=720)
+	await capture("letter-decisions")
+	case_key(KEY_1)
+	assert(ui.page=="order_offer" and ui.sheet.get_node("Buyer0").has_focus())
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="mail_partners" and ui.sheet.get_node("Pair0").has_focus())
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="autumn_mail" and ui.sheet.find_child("MailPartners",true,false).has_focus())
+	assert(c.orders.sent==initial and m.pack()==before and m.job<0)
+	ui.close()
+	c.orders.sent[2] = [1,1]
+	c.tour.linked[2] = 2
+	m.riders.requests = 1
+	var last: Dictionary = desk.compare(c,desk.options(c)[0])
+	assert(last.lost==["Cottonwood"] and last.riders)
+	ui.open("mail_partners")
+	await capture("letter-fork")
+	ui.close()
+	c.orders.sent[2].append(0)
+	var booked = m.get_script().new()
+	booked.prepare(c,0)
+	assert(last.later==booked.riders.roster.quote(booked)[1] and quote.later==booked.target)
+	c.orders.sent = initial
+	c.tour.linked[2] = 0
+	m.riders.requests = 0
+	c.tour.post = 7
+	assert(not desk.options(c))
+	c.tour.post = 0
+	m.delivered = [0]
+	for row in desk.options(c):
+		assert(row.buyer!=0)
+		booked.delivered = [0]
+		booked.prepare(c,row.buyer)
+		assert(desk.compare(c,row).now==booked.target)
+	m.delivered = []
 
 func run():
 	if not render: survey()
@@ -56,7 +127,7 @@ func run():
 	s.fair.opened = true
 	var c = s.council
 	assert(c.found(s,0))
-	c.built = [1,2,0,1,2,0,1,2,0]
+	c.built = [2,2,0,2,1,0,1,1,0]
 	c.tour.prepare(c)
 	while not c.finished(): dispatch(s,c.tour.recommended())
 	c.tour.post = 0
@@ -85,6 +156,7 @@ func run():
 	prior.prepare(c,0)
 	assert(not prior.links and not prior.routes[1].has([0,3]))
 	game.refresh()
+	await preview(c)
 	c.orders.offer(ui,2)
 	assert("Two-way mail" in ui.sheet.get_node("Buyer0").text)
 	await capture("post-partner")

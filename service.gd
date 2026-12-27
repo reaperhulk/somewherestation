@@ -400,7 +400,7 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 		if fees and receipt!=null: receipt["Feeder trains"] = fees
 	if council.built.size()==9 and district.pledge<0 and album.selected<0 and passenger!=freight and passenger in range(3) and freight in range(3):
 		var sent = council.orders.sent
-		var links: int = 2*(sent[passenger].count(freight)+sent[freight].count(passenger))
+		var links: int = council.orders.FARE*(sent[passenger].count(freight)+sent[freight].count(passenger))
 		tickets += links
 		if links and receipt!=null: receipt["Work orders"] = links
 	if district.pledge<0 and album.selected<0 and freight==council.plans.partner and freight>=0 and passenger in range(3) and passenger!=freight:

@@ -1039,6 +1039,7 @@ func open(which: String,trade_preview := {}):
 		"parcel_routes": s.council.mail.parcels.page(self)
 		"builders_train": s.council.Builders.page(self)
 		"wire_letter": s.council.midnight.letters.page(self)
+		"mail_partners": s.council.mail.Partners.page(self)
 		"autumn_mail": s.council.mail.page(self)
 		"road_cisterns": s.council.water.wells.page(self)
 		"fire_drills": s.council.water.fire_page(self)

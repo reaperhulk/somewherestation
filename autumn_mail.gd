@@ -23,6 +23,7 @@ const END := (4<<8)|255
 const CLERK := 8
 # Bits 4–6 are spring stamps. Bits 7–9 freeze the qualified wagon crews.
 # Bits 10–15 keep the spring junctions that can sign this bag.
+const Partners = preload("res://mail_partners.gd")
 const Returns = preload("res://feeder_returns.gd")
 # Bits 16–17 remember which founding passenger supplied a postmark.
 var seals := [0,0,0]
@@ -378,10 +379,13 @@ func visit(ui):
 func page(ui):
 	var c = ui.s.council
 	ui.sheet.add_theme_constant_override("separation",5)
+	var offers := Partners.options(c)
 	if job<0:
 		ui.heading("Autumn mail    /    %d of 3"%delivered.size())
 		var opening = ui.copy("Your first town opens a night office. Arrive there on any line to collect its local stamp on the other two jobs." if not delivered else NAMES[delivered[0]]+" stamps its local on any arrival. Replay the first job under its original rules.")
-		if seals.max(): opening.custom_minimum_size.x = 788
+		if offers or seals.max(): opening.custom_minimum_size.x = 820
+		if offers:
+			ui.label(ui.sheet,"Opening a letter fixes its routes. Press F to compare freight shortcuts first.",16,ui.RED,true)
 		ui.copy("Through bookings between the office and a finished town earn $4 plus $2 per gold end. Totals show the shortest three-job route." if not delivered else "Through bookings from the office to a finished town earn $4 plus $2 per gold end.")
 		if network(c)&CLERK and delivered.size()<3:
 			ui.copy("On new jobs a clerk rides through trains out of "+NAMES[c.outings.sponsor]+" and stamps the destination’s local too.")
@@ -478,6 +482,8 @@ func page(ui):
 	ui.sheet.add_child(tools)
 	if job<0 and not delivered and unlocked(c) and c.water.served[0]!=c.outings.sponsor:
 		ui.button(tools,"R    Compare post crews",riders.roster.offer.bind(ui),ui.GREEN)
+	if offers:
+		ui.button(tools,"F    Freight before mail",ui.open.bind("mail_partners"),ui.RED).name = "MailPartners"
 	if job>=0 and meets.max(): ui.button(tools,"F    Parcels",parcels.open.bind(ui),ui.RED)
 	if covers.max()>=0: ui.button(tools,"K    Envelopes",ui.open.bind("mail_covers"),ui.GREEN)
 	if delivered: ui.button(tools,"Visit "+NAMES[delivered[0]]+" night office",visit.bind(ui),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
