@@ -11,6 +11,9 @@ var duty := Duty.MAIL
 var expected := 0
 var total := 0
 var switching := false
+# Tail-relative slots keep an unexpected braking bonus in the pocket.
+# This approval belongs to one uninterrupted run and is never saved.
+var credit_slots := 0
 var departures := 0
 # Absolute departure number, zero based. This is a live instruction only.
 var board_at := -1
@@ -31,8 +34,9 @@ func cancel():
 	board_at = -1
 	expected = 0
 	switching = false
+	credit_slots = 0
 
-func start(ui,service: Duty,use_yard := false,ride := -1):
+func start(ui,service: Duty,use_yard := false,ride := -1,spend_credits := false):
 	var c = ui.s.council
 	if banner or ui.game.driver or ui.game.moving: return
 	if service==Duty.TOUR:
@@ -62,7 +66,13 @@ func start(ui,service: Duty,use_yard := false,ride := -1):
 		total = c.mail.plan.size()
 	switching = service==Duty.FREIGHT and use_yard
 	departures = 0
-	if switching: total -= c.winter.switches(c).size()
+	credit_slots = 0
+	if switching:
+		var free: Array = c.winter.switches(c,spend_credits)
+		if spend_credits:
+			for i in free:
+				if c.winter.plan[i]!=c.plans.partner: credit_slots |= 1<<(total-i-1)
+		total -= free.size()
 	duty = service
 	banner = ui.button(ui,"",cancel,ui.INK)
 	banner.focus_mode = Control.FOCUS_NONE
@@ -126,10 +136,17 @@ func next_leg(ui):
 	if not plan or (expected and plan.size()!=expected-1) or ui.page not in ["",page] or blocked(s):
 		cancel()
 		return
-	var free: Array = c.winter.switches(c) if switching else []
-	if 0 in free:
-		for i in free.size():
-			if free[i]!=i or not c.winter.shunt(c): break
+	var moved := false
+	while switching and plan:
+		var slot := 1<<(plan.size()-1)
+		var paid := bool(credit_slots&slot)
+		if not paid and plan.front()!=c.plans.partner: break
+		var o = c.outings
+		if o.host>=0 and not c.winter.freight_only(plan.front()) and o.riders(c,o.at,plan.front()): break
+		if not c.winter.shunt(c): break
+		credit_slots &= ~slot
+		moved = true
+	if moved:
 		ui.game.play_effect(preload("res://audio/clack.wav"))
 		ui.game.store_progress()
 		ui.game.refresh()

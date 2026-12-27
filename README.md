@@ -2185,6 +2185,18 @@ A **★** marks a train carrying all three groups. A full special earns one free
 
 In `godot --headless -s tests/special_freight.gd -- --integration`, all 192 construction orders were tested with nine opening pairings each. Before spending credits, the special saved departures in 1,364 pairings, tied ordinary coaches in 316 and took more trains in 48. In 22 cases a different plan filled more coaches at the cost of an extra departure or more.
 
+#### Plan around the next full coach
+
+Choose **T** for the town special, then **K** to include shunt credits when comparing routes. The planner can change the train order and who waits. It still aims for the shortest freight plan and a gold outing. Press **K** again to compare with keeping your credits. Previewing or accepting a timetable spends nothing.
+
+Try Red Bluff as home. Build in Silver Bend and then Cottonwood in each of the first two rounds, then twice in Cottonwood. Choose **T → 2 → V** for Snow fences and Apple blossom day.
+
+* [The original order](docs/credit-before.jpg) takes nine departures. Press **K** for [a seven-train route](docs/credit-after.jpg).
+* Silver Bend carries three groups. Use its credit at Red Bluff before the Orchard Flyer fills up. Hold riders for the second Red Bluff move and use the new credit there. Canyon Mail finishes the fences with four passenger trips left.
+* [At the sidings](docs/credit-dispatch.jpg), **C** drives every train. **J** shunts empty partner locals marked ★. **K** also spends credits on ◆ moves. Each option appears when available. **Esc** stops after the current train. [Resume at the yard](docs/credit-resume.jpg) and choose again. The crew needs a fresh **K** after a stop or reload.
+
+Across 192 construction orders and nine opening pairings each, planning with credits saved departures in 532 of 1,728 cases. In 233 of those, it beat spending credits on the original route. Run `godot --headless -s tests/credit_trains.gd -- --integration` to repeat the comparison and play the seven-train example.
+
 #### Carry spring postcards on winter trains
 
 Start a winter job and a spring outing. With no freight moves queued, open [**T · Postcards**](docs/joint-start.jpg) at the sidings. Choose writers with **1–3**, or **4** for everyone. You can [compare the two schedules](docs/joint-post.jpg) before changing either plan.

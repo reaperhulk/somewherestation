@@ -340,17 +340,32 @@ func suggest(at: Array) -> int:
 
 # Partner locals can run in the yard only if no excursion group boards.
 # Return indices so the preview and the dispatcher agree even after a hold.
-func switches(c) -> Array:
+func switches(c,use_credits := false) -> Array:
 	var result := []
-	if c.plans.partner<0: return result
+	if c.plans.partner<0 and not use_credits: return result
+	var saved := credit
+	var state := tracks
 	var o = c.outings
 	var pos: Array = o.at if o.host>=0 else o.END
 	for i in plan.size():
 		var line: int = plan[i]
 		var seats: Array = [] if pos==o.END or held&(1<<i) else o.riders(c,pos,line)
+		if use_credits:
+			var after := step(state,line)
+			if not seats and line<3 and (saved or line==c.plans.partner):
+				result.append(i)
+				if line!=c.plans.partner: saved = false
+			elif earns_shunt(o,line,seats.size(),state,after): saved = true
+			state = after
+		elif not seats and line==c.plans.partner: result.append(i)
 		if seats: pos = o.step(pos,seats)
-		elif line==c.plans.partner: result.append(i)
 	return result
+
+# A held departure still carries the fiddler, but never a full coach.
+func earns_shunt(o,line: int,groups: int,before: Array,after: Array) -> bool:
+	if supplied.size()>=2 and after==goal: return false
+	if verse==3 and line==fiddle_line: return true
+	return groups==3 and o.charter==o.Special.ID and distances[after]<distances[before]
 
 # Among shortest yard plans preserve the outing target, then minimize
 # departures (freight moves minus free shunts plus remaining rides).
@@ -362,12 +377,15 @@ func ride_cost(c,pos: Array,wanted: int) -> int:
 
 # The last field counts full town specials during freight. A player can
 # put these ahead of departure savings without losing either gold target.
-func shared_hint(c,at: Array,pos: Array,cache: Dictionary,wanted := 0,full_first := false) -> Array:
+func shared_hint(c,at: Array,pos: Array,cache: Dictionary,wanted := 0,full_first := false,saved := -1) -> Array:
 	var o = c.outings
-	if at==goal or (pos==o.END and c.plans.partner<0):
+	if at==goal or (pos==o.END and c.plans.partner<0 and saved<0):
 		var left := ride_cost(c,pos,wanted)
 		return [left,left,suggest(at),false,0,0,0]
-	var key := [at,pos,wanted,full_first]
+	# -1 preserves credits, 0 and 1 track the empty or full pocket.
+	# Spend on the first unoccupied local. Saving it cannot buy more
+	# moves and may waste the next full coach's reward.
+	var key := [at,pos,wanted,full_first,saved]
 	if cache.has(key): return cache[key]
 	var minimum := ride_cost(c,pos,wanted)
 	var best := [99,99,-1,false,99,0,0]
@@ -384,10 +402,15 @@ func shared_hint(c,at: Array,pos: Array,cache: Dictionary,wanted := 0,full_first
 			if board:
 				if wanted: remaining &= ~o.cards.stamp(c,o,pos,line,seats)
 				if ride_cost(c,next,remaining)!=minimum-1: continue
-			var tail := shared_hint(c,after,next,cache,remaining,full_first)
+			var partner: bool = not board and line==c.plans.partner
+			var spend := saved==1 and line<3 and not board and not partner
+			var pocket := saved
+			if spend: pocket = 0
+			elif saved==0 and not partner and earns_shunt(o,line,seats.size() if board else 0,at,after): pocket = 1
+			var tail := shared_hint(c,after,next,cache,remaining,full_first,pocket)
 			var total: int = tail[0]+int(board)
 			var holds: int = tail[4]+int(hold)
-			var free: int = tail[5]+int(not board and line==c.plans.partner)
+			var free: int = tail[5]+int(partner or spend)
 			var full: int = tail[6]+int(board and seats.size()==3 and o.charter==o.Special.ID)
 			if [total,-full if full_first else 0,tail[1]-free,-full,tail[1],holds]<[best[0],-best[6] if full_first else 0,best[1]-best[5],-best[6],best[1],best[4]]:
 				best = [total,tail[1],line,hold,holds,free,full]
@@ -405,7 +428,7 @@ func arrive(c,line: int,notes: Array):
 	var o = c.outings
 	if not credit and not freight_only(line) and o.host>=0 and o.charter==o.Special.ID and o.riders(c,o.at,line).size()==3:
 		var after := step(tracks,line)
-		if distances[after]<distances[tracks] and (supplied.size()<2 or after!=goal):
+		if earns_shunt(o,line,3,tracks,after):
 			credit = true
 			notes.append(o.Special.TITLES[o.special]+"    •    Full coach earned a free shunt. Press S with a local first in the yard.")
 	runs += 1

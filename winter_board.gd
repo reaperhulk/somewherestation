@@ -12,6 +12,7 @@ var status: Label
 var schedule: Label
 var shunt: Button
 var yard_run: Button
+var credit_run: Button
 var engine: Button
 var inspect: Button
 var timetable: Button
@@ -145,6 +146,8 @@ func setup(desk):
 	shunt.size_flags_horizontal = SIZE_EXPAND_FILL
 	yard_run = ui.button(moves,"",key.bind(KEY_J),ui.RED)
 	yard_run.tooltip_text = "Run the plan at 3×. Shunt partner locals when nobody boards. Keep earned shunts. Esc stops after this trip."
+	credit_run = ui.button(moves,"",key.bind(KEY_K),ui.RED)
+	credit_run.tooltip_text = "Use saved and earned credits to shunt empty locals. Includes partner moves. Esc stops after this train."
 	var tools := HBoxContainer.new()
 	ui.sheet.add_child(tools)
 	hint = ui.button(tools,"H   Suggest",key.bind(KEY_H),ui.INK)
@@ -206,6 +209,9 @@ func key(code: int):
 		return
 	if code==KEY_W:
 		if engine.visible and not engine.disabled: ui.open("switch_engine")
+		return
+	if code==KEY_K:
+		if credit_run.visible: c.dispatcher.start(ui,c.dispatcher.Duty.FREIGHT,true,-1,true)
 		return
 	if code==KEY_J:
 		if yard_run.visible: c.dispatcher.start(ui,c.dispatcher.Duty.FREIGHT,true)
@@ -339,8 +345,15 @@ func refresh():
 		var runs: int = yard.plan.size()-free.size()
 		yard_run.text = "J   %d %s + %d %s"%[runs,"train" if runs==1 else "trains",free.size(),"shunt" if free.size()==1 else "shunts"]
 		if shunt.disabled: shunt.visible = false
+	var paid: Array = yard.switches(c,true) if not crew.disabled else []
+	credit_run.visible = paid.size()>free.size()
+	if credit_run.visible:
+		var cost: int = paid.size()-free.size()
+		var runs: int = yard.plan.size()-paid.size()
+		credit_run.text = "K   Spend %d credit%s   •   %d train%s"%[cost,"" if cost==1 else "s",runs,"" if runs==1 else "s"]
+		if shunt.disabled: shunt.visible = false
 	var numbers := []
-	for i in yard.plan.size(): numbers.append(str(yard.plan[i]+1)+("★" if i in free else "")+("F" if yard.held&(1<<i) else ""))
+	for i in yard.plan.size(): numbers.append(str(yard.plan[i]+1)+("★" if i in free else "◆" if i in paid else "")+("F" if yard.held&(1<<i) else ""))
 	schedule.text = "Plan with 1–6. Drive the first train to move wagons. Other routes leave them in place."
 	if not numbers and engine.visible:
 		schedule.text = "W    "+c.NAMES[yard.engine_home(c.built)]+" lends the engine. Open it and press H for a freight route." if not yard.engine_used else "W    Gold shunt available. Open the switch engine and press H for a freight route."
@@ -353,7 +366,9 @@ func refresh():
 		schedule.text = "Next    "+" → ".join(numbers)
 		if (free or prediction) and numbers.size()>10:
 			schedule.text = "Next    "+" → ".join(numbers.slice(0,4))+" … "+" → ".join(numbers.slice(-4))
-		if free:
+		if credit_run.visible:
+			schedule.text += "    •    K spends credits on ◆"+(" and shunts ★" if free else "")+"    /    C drives all"
+		elif free:
 			schedule.text += "    •    J shunts ★    /    C drives all"+("    /    F holds riders" if yard.held else "")
 		elif prediction:
 			schedule.text += "    •    B changes the last train. F = freight only."
