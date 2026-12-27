@@ -52,34 +52,70 @@ func check_links():
 		for n in 5:
 			var goods: Array = s.charter.sister_goods(c,line)
 			assert(goods[a]==mini(n+1,3) and goods[b]==1 and goods[3-a-b]==0)
+			var offers := preload("res://sister_trade.gd").quotes(goods)
+			assert(offers.size()==2 and offers[1][3-a-b]==1)
+			for m in range(1,4):
+				var broad := goods.duplicate()
+				broad[b] = m
+				var options := preload("res://sister_trade.gd").quotes(broad)
+				assert(options.size()==1+mini(broad[a],m))
+				for k in options.size():
+					assert(options[k][a]==broad[a]-k and options[k][b]==m-k)
+					assert(options[k][3-a-b]==k*(2 if options.size()>2 else 1))
 			c.built.append(b)
 		c.built.resize(9)
 		assert(not s.charter.sister_goods(c,line))
 
-func ride(miss: int):
+func ride(miss: int,trade := false):
 	var s = ui.s
 	var c = s.council
 	var cab = launch(5)
-	assert(cab.sister_load==[0,1,1])
+	assert(cab.sister_load==([0,2,2] if trade else [0,1,1]))
+	if trade or miss>=0:
+		var distance: float = cab.metres
+		case_key(KEY_J)
+		assert(cab.sister_trade)
+		game._process(.1)
+		assert(cab.metres==distance)
+		case_key(KEY_4)
+		assert(cab.sister_trade)
+		if trade:
+			await process_frame
+			await process_frame
+			assert(root.get_visible_rect().encloses(cab.sister_trade.get_child(0).get_global_rect()))
+			var slip = cab.sister_trade
+			assert(slip.needs(c,0,slip.loads[0])=="2 iron")
+			assert(slip.needs(c,0,slip.loads[1])=="Ready")
+			assert(slip.needs(c,0,slip.loads[2])=="1 food  ·  1 hand")
+			await capture("sister-trade")
+		case_key(KEY_2)
+		assert(not cab.sister_trade and cab.sister_load==([2,1,1] if trade else [1,0,0]))
+		cab.sister_button.pressed.emit()
+		case_key(KEY_ESCAPE)
+		assert(not cab.sister_trade and cab.sister_pairs==1)
 	var stock: Array = c.stock.duplicate()
 	assert("♥ 0/2" in cab.buttons.get_child(2).text)
-	if miss<0: await capture("sister-train")
+	if miss<0 and not trade: await capture("sister-train")
 	var stopped := false
 	for tick in 3800:
 		if not game.driver: break
 		if not stopped and cab.waiting>0.:
 			stopped = true
+			assert(not cab.sister_button.visible)
+			case_key(KEY_J)
+			assert(not cab.sister_trade)
 			assert(("♥ 1/2" in cab.buttons.get_child(2).text)==(miss!=0))
 			if cab.booking.paused: case_key(KEY_ESCAPE)
 			if miss<0:
 				assert(cab.sister_label in cab.label.text+cab.report.text)
-				await capture("sister-stop")
+				if not trade: await capture("sister-stop")
 		if cab.booking.paused: case_key(KEY_ESCAPE)
 		elif int(cab.second_leg)!=miss and cab.waiting<=0. and cab.lever!=2 and cab.target-cab.metres-cab.speed*cab.speed/(2.*cab.resistance)<=.23: case_key(KEY_SPACE)
 		game._process(1./30.)
 	assert(stopped)
 	home()
 	if miss<0:
+		if trade: stock[0] += 2
 		stock[1] += 1
 		stock[2] += 1
 	assert(c.stock==stock and reload_game(s).council.stock==stock)
@@ -91,8 +127,8 @@ func winter_crossing():
 	var w = c.winter
 	assert(w.sister_line==5 and reload_game(s).council.winter.sister_line==5)
 	s.fair.opened = true
-	for site in [1,2,0,1,2,0,1,2,0]:
-		c.stock = c.price(site)
+	for site in [0,1,2,0,1,2,0]:
+		if c.built.size()>2: c.stock = c.price(site)
 		assert(c.invest(s,site,solve(site,c.built.count(site)/2) if c.needs_job(site) else null))
 	c.tour.prepare(c)
 	while not c.finished(): dispatch(s,c.tour.recommended())
@@ -155,6 +191,19 @@ func run():
 		await ride(miss)
 		assert(game.sister_board and game.sister_board.gilded==(miss<0))
 		assert(s.council.winter.sister_line==(5 if miss<0 else -1))
+	for site in [1,2]:
+		s.council.stock = s.council.price(site)
+		assert(s.council.invest(s,site,solve(site,0)))
+	var fare: Array = s.council.yield_for(5)
+	var bill: Array = s.council.price(0)
+	for i in 3: s.council.stock[i] = bill[i]-fare[i]-[2,1,1][i]
+	game.refresh()
+	await ride(-1,true)
+	assert(s.council.stock==bill)
+	var resumed = reload_game(s)
+	assert(resumed.council.invest(resumed,0,solve(0,0)))
+	assert(resumed.council.stock==[0,0,0])
+	assert(s.register.entries[0].notes.any(func(note): return "Traded 1" in note))
 	await winter_crossing()
 	if render:
 		while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw

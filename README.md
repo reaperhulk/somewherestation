@@ -61,6 +61,16 @@ From day two, open **Town plans** and press **S** to [compare sister towns](docs
 
 After choosing home, drive the [train marked ♥](docs/sister-train.jpg). [Stop on gold at both platforms](docs/sister-stop.jpg) to earn one extra supply from each town. Each of the first two works you build in either town adds one more supply from its partner. For example, a Cottonwood packing shed raises the Flyer’s reward to one food and two hands. Build Silver Bend’s hiring hall next and you’ll get two of each. The reward lasts until the ninth work opens. The timetable shows guaranteed supplies. Hover over the train for the extra shipment.
 
+**Trade with the third town.** While driving the ♥ train, press **J** before the first stop to pause and [compare loads](docs/sister-trade.jpg). The first row keeps the standard bonus. Each other row trades one or more pairs from that bonus. Press the row number or click to choose. Reopen with **J** to change it, or use **Esc** to keep your selection. The figures beside each project show what you’ll still need after two gold stops. Missing either stop costs the bonus. Your stores and ordinary deliveries are safe.
+
+| Train | Give per pair | Receive |
+| --- | --- | --- |
+| Valley Limited | 1 iron and 1 food | Hands from Silver Bend |
+| Canyon Mail | 1 iron and 1 hand | Food from Cottonwood |
+| Orchard Flyer | 1 food and 1 hand | Iron from Red Bluff |
+
+Each pair buys one unit. Build at least one work in each sister town to get two units per pair. With a packing shed and hiring hall, the Orchard Flyer can bring two food and two hands, one of each plus two iron, or four iron. That last load can help Red Bluff finish its own project without a separate train.
+
 **Find your train.** Linking two towns gives the coach an enamel nameboard bearing both town emblems. While parked, open **Views → ♥ Coach nameboard** to see the [Valley Limited](docs/sister-enamel-3.jpg), [Canyon Mail](docs/sister-enamel-4.jpg) or [Orchard Flyer](docs/sister-enamel-5.jpg). During construction you can also inspect it from **Town plans**.
 
 **Keep the crew for winter.** Your first pair of gold stops on the marked train hires both towns’ crews and adds [two brass stars](docs/sister-stars.jpg) to the coach. In **Plan nine works**, hover over the ♥ in the winter wagon column to see how many wagons they can move. The crew stays with you even after construction ends.

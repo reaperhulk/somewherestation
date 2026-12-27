@@ -80,6 +80,10 @@ var crew_call
 var winter_pair := false
 var winter_first := false
 var sister_load := []
+var sister_base := []
+var sister_pairs := 0
+var sister_button: Button
+var sister_trade
 var sister_first := false
 var sister_label := ""
 var winter_crew := false
@@ -500,6 +504,10 @@ func launch():
 		var brake: Button = buttons.get_child(2)
 		brake.text += "    ♥ 0/2"
 		brake.tooltip_text = game.service.charter.sister_hint(council,actual)
+		sister_base = sister_load.duplicate()
+		add_key("J    Trade",offer_trade,game.desk.RED)
+		sister_button = buttons.get_child(-1)
+		sister_button.tooltip_text = brake.tooltip_text
 	add_key("Q    Seeds",sow)
 	seed_button = buttons.get_child(-1)
 	if flags.calls and not (guided or rehearsal or pennants):
@@ -779,7 +787,18 @@ func _notification(what):
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_VISIBILITY_CHANGED] and crane and crane.raising:
 		crane.hold(false)
 
+func offer_trade():
+	if not sister_button or not sister_button.visible or window_busy() or crew_braking or (trade and trade.paused) or (relay_panel and not relay_panel.sent): return
+	if crane and crane.raising: crane.hold(false)
+	sister_trade = preload("res://sister_trade.gd").new()
+	sister_trade.open(self)
+
 func handle(event):
+	if sister_trade:
+		if event is InputEventKey and event.pressed and not event.echo and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if event.keycode in [KEY_ESCAPE,KEY_J]: sister_trade.choose(-1)
+			elif event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4]: sister_trade.choose(event.keycode-KEY_1)
+		return
 	if backing>0.: return
 	if trade and trade.paused:
 		if event is InputEventKey and event.pressed and not event.echo:
@@ -884,6 +903,8 @@ func handle(event):
 				if order and not event.is_command_or_control_pressed() and not event.alt_pressed:
 					game.order_signals = not game.order_signals
 					order.signal_board.sync()
+			KEY_J:
+				if not event.is_command_or_control_pressed() and not event.alt_pressed: offer_trade()
 			KEY_Q: sow()
 			KEY_2:
 				if peach_button: pack_peaches()
@@ -895,7 +916,7 @@ func handle(event):
 			KEY_SPACE,KEY_DOWN: set_lever(Lever.BRAKE)
 
 func window_busy() -> bool:
-	return spring_view or watching_wagon or scouting or booking.visiting or booking.paused or preview_index>=0 or peaches or cast_seeds or echo
+	return sister_trade or spring_view or watching_wagon or scouting or booking.visiting or booking.paused or preview_index>=0 or peaches or cast_seeds or echo
 
 func ride_stage():
 	if not night_trip or window_busy(): return
@@ -956,6 +977,7 @@ func delegate():
 	else: finish()
 
 func finish():
+	if sister_trade: sister_trade.choose(-1)
 	if spring_view: spring_view.leave()
 	if watching_wagon: toggle_wagon()
 	if booking.windows: booking.windows.queue_free()
@@ -1072,6 +1094,7 @@ func aim_distance() -> float:
 	return target if not flags.calls else flags.calls[0].at
 
 func advance(delta: float) -> float:
+	if sister_trade: return game.journey
 	if backing>0.:
 		backing = maxf(0.,backing-delta)
 		metres = lerpf(aim_distance(),reverse_from,smoothstep(0.,reverse_time,backing))
@@ -1292,7 +1315,7 @@ func advance(delta: float) -> float:
 						s.council.winter.sister_line = s.charter.sister_line(s.council)
 						s.register.entries[0].notes.append("Winter crew hired    •    R then X to exchange wagons between sister towns.")
 					for i in 3: s.council.stock[i] += sister_load[i]
-					s.register.entries[0].notes.append("Sister towns    •    Two gold stops    "+sister_label)
+					s.register.entries[0].notes.append("Sister towns    •    Two gold stops    "+("Traded %d    •    "%sister_pairs if sister_pairs else "")+sister_label)
 			if first_load: bonus = first_load.deliver(s)
 			charges["Smooth stop"] = charges.get("Smooth stop",0)+tip
 			s.funds += tip
@@ -1346,6 +1369,7 @@ func unload(result: String):
 	report.text = "Next stop    /    "+second_town
 	if sister_load:
 		var brake: Button = buttons.get_child(2)
+		sister_button.hide()
 		brake.text = brake.text.replace("    ♥ 0/2","    ♥ 1/2" if sister_first else "")
 		if sister_first: report.text = "Gold at "+second_town+" for "+sister_label
 		else: brake.tooltip_text = ""
