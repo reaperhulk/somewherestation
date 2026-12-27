@@ -4,6 +4,7 @@ extends RefCounted
 # independently, even after another town has opened several works.
 const Plans = preload("res://service_plans.gd")
 const SITES := Plans.SITES
+var deliveries := preload("res://delivery_plan.gd").new()
 var stories := preload("res://town_stories.gd").new()
 var wire := preload("res://wire_practice.gd").new()
 var pairs := preload("res://founding_pairs.gd").new()
@@ -151,6 +152,7 @@ func page(ui):
 	if can_preview(ui): ui.button(tools,"I    3D view",inspect_sites.bind(ui),ui.GREEN)
 	ui.button(tools,"V    High Mesa",survey.open.bind(ui),ui.GREEN)
 	ui.button(tools,"G    Supplies",supply.open.bind(ui),ui.GREEN)
+	ui.button(tools,"D    Deliveries",deliveries.open.bind(ui),ui.GREEN)
 	var revert = ui.button(tools,"Z    Undo",undo.bind(ui),ui.INK)
 	revert.disabled = history.is_empty()
 	var grid := GridContainer.new()

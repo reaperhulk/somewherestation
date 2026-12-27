@@ -114,13 +114,13 @@ class Manifest extends Control:
 	var cards := []
 	var action_text: String
 
-	func build(c,row: Dictionary,caption: String):
+	func build(c,row: Dictionary,caption: String,preview := false):
 		action_text = caption
 		for slot in row.slots:
 			var town: int = slot.source
-			var missing: bool = slot.rank>=c.built.count(town)
+			var missing: bool = not preview and slot.rank>=c.built.count(town)
 			var name: String = "No orders left" if missing else c.orders.shipment(town,slot.rank)
-			var state := "CLOSED" if missing else "DELIVERED" if slot.done else "NEXT" if town==row.next and slot.rank==c.orders.sent[town].size() else "WAITING"
+			var state := "HOLD" if preview else "CLOSED" if missing else "DELIVERED" if slot.done else "NEXT" if town==row.next and slot.rank==c.orders.sent[town].size() else "WAITING"
 			cards.append([c.NAMES[town],name,state])
 
 	func _draw():

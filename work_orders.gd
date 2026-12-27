@@ -335,6 +335,14 @@ func details(ui):
 	var footer := HBoxContainer.new()
 	ui.sheet.add_child(footer)
 	if compare: preload("res://trade_forecast.gd").new().compare(ui,town,choices,footer)
+	if c.built.size()<9:
+		var p = ui.chapter.board.planner
+		var model = p.get_script().new()
+		model.prepare(ui)
+		var lost: Array = p.deliveries.at_risk(c,model,town)
+		var text := "D    Compare deliveries"
+		if lost: text = "D    Sending now risks "+("two routes" if lost.size()>1 else c.NAMES[lost.front()])
+		ui.button(footer,text,p.deliveries.open.bind(ui),ui.RED if lost else ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if c.built.size()<9 and c.first.seals:
 		ui.button(footer,"W    Compare winter crews",ui.chapter.board.order_crews.begin.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if ui.chapter.board.order_link>=0:

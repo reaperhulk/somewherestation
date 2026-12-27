@@ -2536,6 +2536,12 @@ func _unhandled_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if desk.page=="delivery_plan":
+				desk.chapter.board.planner.deliveries.key(desk,event.keycode)
+				return
+			if desk.page in ["works_plan","order_offer"] and event.keycode==KEY_D and service.council.built.size()<9:
+				desk.chapter.board.planner.deliveries.open(desk)
+				return
 			if desk.page=="order_offer" and event.keycode==KEY_ESCAPE and desk.chapter.board.order_link>=0:
 				service.council.orders.Links.back(desk)
 				return
