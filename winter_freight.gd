@@ -360,15 +360,17 @@ func ride_cost(c,pos: Array,wanted: int) -> int:
 	if wanted: return o.cards.solve(c,o,pos,wanted)[0]
 	return o.distance(c,pos)
 
-func shared_hint(c,at: Array,pos: Array,cache: Dictionary,wanted := 0) -> Array:
+# The last field counts full town specials during freight. A player can
+# put these ahead of departure savings without losing either gold target.
+func shared_hint(c,at: Array,pos: Array,cache: Dictionary,wanted := 0,full_first := false) -> Array:
 	var o = c.outings
 	if at==goal or (pos==o.END and c.plans.partner<0):
 		var left := ride_cost(c,pos,wanted)
-		return [left,left,suggest(at),false,0,0]
-	var key := [at,pos,wanted]
+		return [left,left,suggest(at),false,0,0,0]
+	var key := [at,pos,wanted,full_first]
 	if cache.has(key): return cache[key]
 	var minimum := ride_cost(c,pos,wanted)
-	var best := [99,99,-1,false,99,0]
+	var best := [99,99,-1,false,99,0,0]
 	for line in 6:
 		var after := step(at,line)
 		if distances.get(after,999)>=distances[at]: continue
@@ -382,12 +384,13 @@ func shared_hint(c,at: Array,pos: Array,cache: Dictionary,wanted := 0) -> Array:
 			if board:
 				if wanted: remaining &= ~o.cards.stamp(c,o,pos,line,seats)
 				if ride_cost(c,next,remaining)!=minimum-1: continue
-			var tail := shared_hint(c,after,next,cache,remaining)
+			var tail := shared_hint(c,after,next,cache,remaining,full_first)
 			var total: int = tail[0]+int(board)
 			var holds: int = tail[4]+int(hold)
 			var free: int = tail[5]+int(not board and line==c.plans.partner)
-			if [total,tail[1]-free,tail[1],holds]<[best[0],best[1]-best[5],best[1],best[4]]:
-				best = [total,tail[1],line,hold,holds,free]
+			var full: int = tail[6]+int(board and seats.size()==3 and o.charter==o.Special.ID)
+			if [total,-full if full_first else 0,tail[1]-free,-full,tail[1],holds]<[best[0],-best[6] if full_first else 0,best[1]-best[5],-best[6],best[1],best[4]]:
+				best = [total,tail[1],line,hold,holds,free,full]
 	cache[key] = best
 	return best
 
@@ -399,6 +402,12 @@ func arrive(c,line: int,notes: Array):
 			notes.append(c.NAMES[line]+"    •    The fiddler paid for a gold shunt.")
 	if job<0 or not plan or plan.front()!=line: return
 	notes.append(waybill(c).replace("\n","    •    "))
+	var o = c.outings
+	if not credit and not freight_only(line) and o.host>=0 and o.charter==o.Special.ID and o.riders(c,o.at,line).size()==3:
+		var after := step(tracks,line)
+		if distances[after]<distances[tracks] and (supplied.size()<2 or after!=goal):
+			credit = true
+			notes.append(o.Special.TITLES[o.special]+"    •    Full coach earned a free shunt. Press S with a local first in the yard.")
 	runs += 1
 	c.report = TARGETS[job]+"    •    "+c.NAMES[line]+" arrived"
 	apply_move(c,notes)

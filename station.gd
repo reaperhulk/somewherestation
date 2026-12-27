@@ -2959,8 +2959,8 @@ func _unhandled_input(event):
 			var returns: int = outing.Returns.route(service.council)
 			if returns>=0 and outing.host<0: outing.start(desk,event.keycode-KEY_1,returns)
 			return
-		if event.keycode==KEY_ESCAPE and desk.page=="joint_service":
-			desk.chapter.board.joint.back(desk)
+		if desk.page=="joint_service" and not event.is_command_or_control_pressed() and not event.alt_pressed and (event.keycode in [KEY_ESCAPE,KEY_F,KEY_T,KEY_V] or event.keycode in range(KEY_1,KEY_9+1)):
+			desk.chapter.board.joint.key(desk,event.keycode)
 			return
 		if desk.page=="school_forecast" and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			desk.chapter.board.planner.schools.key(desk,event.keycode)

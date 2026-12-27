@@ -183,6 +183,7 @@ run_suite partner_crew "Partner crew" -- --integration
 run_suite shared_trains "Shared trains" -- --integration
 run_suite winter_post "Winter post" -- --integration
 run_suite joint_service "Joint service" -- --integration
+run_suite special_freight "Special freight" -- --integration
 run_suite yard_run "Yard run" -- --integration
 run_suite excursions Excursion -- --integration
 run_suite town_special "Town special" -- --integration

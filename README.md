@@ -2172,6 +2172,19 @@ If an outing is still running after a delivery, compare [its next freight partne
 
 With a freight partner, [the comparison](docs/yard-run-offers.jpg) also counts free yard moves. In [this timetable](docs/yard-run-plan.jpg), Red Bluff shifts two wagons before the first departure. Three trains finish the snow fences and eight more finish Apple blossom day. The planner keeps the shortest freight solutions and the fewest passenger rides, then minimizes total departures including partner shunts. Ties favour more shared rides. Shunts earned by braking are extra.
 
+#### Full coaches on winter deliveries
+
+Press **T** on [Pair winter freight with spring passengers](docs/winter-specials.jpg) to try the special funded by your nine works. Press **T** again for ordinary coaches. Numbers in parentheses show the difference in departures for the same two jobs. Choose a cell with **1–9**, then **V** to see the train order. If you already started a special, the planner keeps your passengers and only offers remaining deliveries.
+
+A **★** marks a train carrying all three groups. A full special earns one free shunt if it moves the wagons closer to their goal and there’s winter work left. You can keep one credit at a time. Use **S** at the sidings when a local is first. The crew moves its wagons without a departure, so any passengers stay behind. [The planner marks S](docs/winter-full.jpg) on locals where the credit can save a train without delaying anyone. It counts partner shunts in the main totals and shows the additional savings from S separately.
+
+**◆** marks a pairing with two ways to keep both the shortest freight route and the fastest remaining passenger time. Press **F** to favor full coaches or switch back to fewer departures. For example, make Red Bluff home and build in Cottonwood twice, then Silver Bend and Cottonwood in each of the next two rounds. Pair the pantry with the dance using **T → 6 → V**.
+
+* The [fast route](docs/winter-fastest.jpg) takes nine trains and fills one coach.
+* Press **F** to hold the first passengers. Now the third train fills up. [Use S on the Red Bluff local](docs/winter-special-shunt.jpg) to bring the total back down from ten departures to nine. The fifth freight move fills another coach and earns a shunt for the [next delivery](docs/winter-carry.jpg).
+
+In `godot --headless -s tests/special_freight.gd -- --integration`, all 192 construction orders were tested with nine opening pairings each. Before spending credits, the special saved departures in 1,364 pairings, tied ordinary coaches in 316 and took more trains in 48. In 22 cases a different plan filled more coaches at the cost of an extra departure or more.
+
 #### Carry spring postcards on winter trains
 
 Start a winter job and a spring outing. With no freight moves queued, open [**T · Postcards**](docs/joint-start.jpg) at the sidings. Choose writers with **1–3**, or **4** for everyone. You can [compare the two schedules](docs/joint-post.jpg) before changing either plan.

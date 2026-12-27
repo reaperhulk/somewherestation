@@ -7,9 +7,15 @@ var offers := []
 var chosen := -1
 var forecast
 var revealed := false
+var full_first := false
+var alternatives := []
+var ordinary := []
 
 func clear():
 	forecast = null
+	ordinary = []
+	alternatives = []
+	full_first = false
 	offers = []
 	chosen = -1
 
@@ -19,6 +25,7 @@ func available(c) -> bool:
 func begin(ui):
 	var c = ui.s.council
 	if not available(c): return
+	ordinary = []
 	forecast = c.get_script().new()
 	forecast.home = c.home
 	forecast.built = c.built.duplicate()
@@ -38,6 +45,8 @@ func compare(c,line: int):
 	chosen = -1
 	offers = []
 	route = line
+	alternatives = []
+	full_first = false
 	forecast.plans.partner = c.plans.partner
 	forecast.plans.copy_roads(c.plans)
 	var w = forecast.winter
@@ -53,31 +62,70 @@ func compare(c,line: int):
 		for town in 3:
 			if town in w.supplied or (c.winter.job>=0 and c.winter.job!=town): continue
 			var tracks: Array = c.winter.tracks if c.winter.job>=0 else w.initial(forecast,town)
-			offers.append(timetable(w,o,tracks,pos,cache,town,host))
+			var credit: bool = c.winter.credit or (c.winter.job<0 and c.plans.school_town()==town)
+			offers.append(timetable(w,o,tracks,pos,cache,town,host,false,credit))
+			if line==o.Special.ID:
+				alternatives.append(timetable(w,o,tracks,pos,cache,town,host,true,credit))
+	if line<0 and c.outings.host<0: ordinary = offers.map(func(item): return item.total)
 
-func timetable(w,o,tracks: Array,pos: Array,cache: Dictionary,town: int,host: int) -> Dictionary:
+func timetable(w,o,tracks: Array,pos: Array,cache: Dictionary,town: int,host: int,prefer_full := false,credit := false) -> Dictionary:
 	var plan := []
 	var holds := 0
 	var shunts := 0
 	var riders := []
+	var full := 0
+	var spend := 0
 	var left: int = o.distance(forecast,pos)
 	while tracks!=w.goal:
-		var hint: Array = w.shared_hint(forecast,tracks,pos,cache)
+		var hint: Array = w.shared_hint(forecast,tracks,pos,cache,0,prefer_full)
 		var line: int = hint[2]
 		var seats: Array = o.riders(forecast,pos,line)
 		if hint[3]: holds |= 1<<plan.size()
 		if seats and not hint[3]:
+			if o.charter==o.Special.ID and seats.size()==3:
+				full |= 1<<plan.size()
+				credit = true
 			riders.append(o.names(pos,seats))
 			pos = o.step(pos,seats)
 		elif line==forecast.plans.partner:
 			shunts += 1
 			riders.append("Yard crew    •    Hold riders" if hint[3] else "Yard crew    •    No departure")
 		else:
-			riders.append("Hold for a later train" if hint[3] else "Freight only")
+			if credit and line<3 and o.charter==o.Special.ID:
+				credit = false
+				spend |= 1<<plan.size()
+				riders.append("S    Free shunt    •    Leave riders waiting" if hint[3] else "S    Free shunt    •    No riders")
+			else: riders.append("Hold for a later train" if hint[3] else "Freight only")
 		plan.append(line)
 		tracks = w.step(tracks,line)
 	var tail: int = o.distance(forecast,pos)
-	return {"town":town,"host":host,"plan":plan,"held":holds,"shared":left-tail,"left":tail,"shunts":shunts,"total":plan.size()+tail-shunts,"riders":riders}
+	return {"spend":spend,"full":full,"town":town,"host":host,"plan":plan,"held":holds,"shared":left-tail,"left":tail,"shunts":shunts,"total":plan.size()+tail-shunts,"riders":riders}
+
+func can_toggle() -> bool:
+	if not alternatives: return false
+	if chosen>=0: return offers[chosen].total!=alternatives[chosen].total
+	for i in offers.size():
+		if offers[i].total!=alternatives[i].total: return true
+	return false
+
+func toggle(ui):
+	if not can_toggle(): return
+	var swap := offers
+	offers = alternatives
+	alternatives = swap
+	full_first = not full_first
+	ui.open("joint_service")
+
+func key(ui,code: int):
+	var o = ui.s.council.outings
+	if code==KEY_ESCAPE: back(ui)
+	elif code==KEY_F: toggle(ui)
+	elif code==KEY_T and o.host<0 and chosen<0: select(ui,-1 if route==o.Special.ID else o.Special.ID)
+	elif chosen<0 and code in range(KEY_1,KEY_9+1):
+		var cell := code-KEY_1
+		var index := offers.find_custom(func(item): return 3*item.town+item.host==cell)
+		if index>=0: inspect(ui,index)
+	elif chosen>=0 and code==KEY_V: inspect(ui,chosen,not revealed)
 
 func inspect(ui,index: int,show_plan := false):
 	revealed = show_plan
@@ -109,7 +157,12 @@ func page(ui):
 		detail(ui,c,w,o)
 		return
 	ui.heading("Winter freight with spring passengers")
-	if c.plans.partner>=0:
+	if alternatives:
+		var intro := "Full coaches first" if full_first else "Fewest trains first"
+		if ordinary: intro += "    •    Difference from ordinary in parentheses"
+		if can_toggle(): intro += "    •    ◆    F for another plan"
+		ui.copy(intro).custom_minimum_size.x = 820
+	elif c.plans.partner>=0:
 		ui.copy(c.NAMES[c.plans.partner]+" crew moves freight in the yard when nobody boards its local. Totals include those savings.")
 	else:
 		ui.copy("Pick a pairing to review both jobs. Counts assume a shortest freight route and the fewest passenger rides, with no free shunts.")
@@ -133,6 +186,7 @@ func page(ui):
 		elif o.Meal.booked(route): service = " with the breakfast car"
 		elif route==o.Bay.ID: service = " with the return bay"
 		elif o.Returns.BASE<route and route<o.Bay.ID: service = " with feeder returns"
+		elif route==o.Special.ID: service = " with "+o.Special.TITLES[o.special]
 		elif route==o.PIONEER: service = " with the Pioneer coach"
 		elif route==o.STORE: service = " with the store stage"
 		elif o.is_relief(route): service = " with the "+c.NAMES[w.supplied.front()]+" relief coach"
@@ -158,14 +212,42 @@ func page(ui):
 				continue
 			var item: Dictionary = offers[index]
 			var title := "%d trains\n%d shared"%[item.total,item.shared]
-			if item.shunts: title += "  •  %d yard"%item.shunts
+			title = str(3*town+host+1)+"   ·   "+title
+			if alternatives:
+				var diff := " (%+d)"%(item.total-ordinary[index]) if ordinary else ""
+				var mark := "◆ " if alternatives[index].total!=item.total else ""
+				title = mark+str(3*town+host+1)+"   ·   %d trains"%item.total+diff+"\n%d shared  •  %d full"%[item.shared,count_full(item.full)]
+			elif item.shunts: title += "  •  %d yard"%item.shunts
 			var b = ui.button(grid,title,inspect.bind(ui,index),ui.GREEN if item.total==fewest else ui.INK)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ui.copy("Green marks the fewest departures with this coach. The first spring host keeps a double local. The first two freight towns form a permanent express.")
-	ui.button(ui.sheet,"Back to council",back.bind(ui),ui.INK)
+	if alternatives:
+		ui.copy("Green marks the fewest trains before credits. A full coach can earn a free shunt.")
+	else:
+		ui.copy("Green marks the fewest departures. The first host keeps a double local. The first two freight towns form a permanent express.")
+	var controls := HBoxContainer.new()
+	ui.sheet.add_child(controls)
+	if o.host<0:
+		var button = ui.button(controls,"T    "+o.Special.TITLES[o.Special.kind(c)],select.bind(ui,-1 if alternatives else o.Special.ID),ui.RED if alternatives else ui.GREEN)
+		button.tooltip_text = o.Special.rule(o.Special.kind(c))
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if can_toggle(): mode(ui,controls)
+	ui.button(controls,"Back to council",back.bind(ui),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+static func count_full(mask: int) -> int:
+	var count := 0
+	while mask:
+		mask &= mask-1
+		count += 1
+	return count
+
+func mode(ui,row):
+	var b = ui.button(row,"F    "+("Prefer fewer trains" if full_first else "Prefer full coaches"),toggle.bind(ui),ui.GREEN)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.tooltip_text = "Both plans keep the shortest freight route and the best remaining passenger time."
 
 func detail(ui,c,w,o):
 	var pick: Dictionary = offers[chosen]
+	if alternatives: ui.sheet.add_theme_constant_override("separation",3)
 	ui.heading(w.TARGETS[pick.town]+"    /    "+o.EVENTS[pick.host])
 	if pick.shunts:
 		ui.copy("%d trains in all    •    %d shared    •    %d more after freight. On the winter board, J handles %d moves in the yard."%[pick.total,pick.shared,pick.left,pick.shunts])
@@ -178,7 +260,7 @@ func detail(ui,c,w,o):
 		for i in pick.plan.size():
 			ui.label(grid,"%02d"%(i+1),16,ui.RED,true).custom_minimum_size.x = 44
 			ui.label(grid,c.NAMES[pick.plan[i]],16,ui.INK,true).custom_minimum_size.x = 186
-			ui.label(grid,pick.riders[i],16,ui.GREEN).custom_minimum_size.x = 480
+			ui.label(grid,("★  " if pick.full&(1<<i) else "")+pick.riders[i],16,ui.GREEN).custom_minimum_size.x = 480
 	else:
 		ui.label(ui.sheet,"Freight    /    "+c.NAMES[pick.town],18,ui.GREEN,true)
 		ui.copy(["Get the fence posts to Red Bluff before the first drift.","Help Inés fill the school pantry for winter.","Take lamps and costumes to Silver Bend. The concert pays for coal at the clinic."][pick.town])
@@ -193,6 +275,14 @@ func detail(ui,c,w,o):
 	elif route in o.ROADS: ui.copy(o.relay_rule(c,route))
 	elif o.Meal.booked(route) or route in [o.PIONEER,o.STORE,o.Bay.ID]: ui.copy(o.coach_rule(c,route))
 	elif o.is_relief(route): ui.copy(o.relief_rule(c,route))
+	elif route==o.Special.ID:
+		ui.copy(o.Special.rule(o.Special.kind(c))).custom_minimum_size.x = 805
+		var other: Dictionary = alternatives[chosen]
+		var text := "%d full coach%s"%[count_full(pick.full),"" if count_full(pick.full)==1 else "es"]
+		if pick.spend: text += "    •    %d departures with S"%(pick.total-count_full(pick.spend))
+		if can_toggle(): text += "    /    F to try %d trains, %d full"%[other.total,count_full(other.full)]
+		ui.label(ui.sheet,text,17,ui.GREEN,true)
+		ui.copy("★    A full coach earns a free shunt if none is saved and winter work remains. Use S on a local.").custom_minimum_size.x = 805
 	elif route==o.Pass.ID: ui.copy(o.Pass.rule(c))
 	elif route==o.Thanks.ID: ui.copy(o.Thanks.rule(c,o.host,o.lender))
 	elif route>=o.Reunion.BASE: ui.copy(o.Reunion.RULE)
@@ -206,5 +296,8 @@ func detail(ui,c,w,o):
 		var tools := HBoxContainer.new()
 		ui.sheet.add_child(tools)
 		ui.button(tools,"Plan it myself",accept.bind(ui),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ui.button(tools,"Show timetable",inspect.bind(ui,chosen,true),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ui.button(ui.sheet,"Back to pairings",back.bind(ui),ui.INK)
+		ui.button(tools,"Show timetable    V",inspect.bind(ui,chosen,true),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var footer := HBoxContainer.new()
+	ui.sheet.add_child(footer)
+	if can_toggle(): mode(ui,footer)
+	ui.button(footer,"Back to pairings",back.bind(ui),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
