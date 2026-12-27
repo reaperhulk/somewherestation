@@ -2837,8 +2837,11 @@ func _unhandled_input(event):
 			if desk.page=="" and event.keycode==KEY_B and event.shift_pressed and desk.chapter.review.is_visible_in_tree():
 				desk.open("works_choice")
 				return
+			if desk.page=="spring_sites":
+				if not event.is_command_or_control_pressed(): desk.sheet.get_node("SpringSites").key(event.keycode)
+				return
 			if desk.page=="works_choice":
-				if not event.shift_pressed: desk.sheet.get_node("WorksChoice").key(event.keycode)
+				if not event.shift_pressed and not event.is_command_or_control_pressed(): desk.sheet.get_node("WorksChoice").key(event.keycode)
 				return
 			if desk.page=="sister_quote":
 				if desk.sheet.has_node("SisterQuote"): desk.sheet.get_node("SisterQuote").key(event.keycode)

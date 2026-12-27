@@ -219,6 +219,8 @@ func page(ui):
 				var road: int = c.plans.stage_line(town)
 				if road>=0: pick.tooltip_text += "\n"+c.NAMES[road]+" receives 4 "+c.GOODS[town]+" by stage instead of 2."
 				pick.tooltip_text += "\nJ → R    Open a two-train trade circuit. Spend "+c.peddler.supply(c,town)+" for up to 2 supplies at the first stop and 3 at the second."
+			if town!=c.home:
+				pick.tooltip_text += "\nSpring    /    "+preload("res://spring_sites.gd").consequence(c,town)
 			if c.first.paired(c) and town!=c.home:
 				var call := "First call +%d"%(n+2) if town==c.built[0] else "Second call +%d"%(n+1)
 				pick.text = pick.text.replace(c.name_for(town),c.name_for(town)+"    •    "+call)

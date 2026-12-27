@@ -77,6 +77,7 @@ run_suite freight_choices "Freight choices" -- --integration
 run_suite council Council -- --integration
 run_suite works_bids "Works bids" -- --integration
 run_suite works_choice "Works choice" -- --integration
+run_suite spring_sites "Spring sites" -- --integration
 run_suite bid_pin "Pinned bill" -- --integration
 run_suite barter "Barter" -- --integration
 run_suite founders_shift "Founders shift" -- --integration

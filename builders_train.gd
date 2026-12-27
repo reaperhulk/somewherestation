@@ -37,10 +37,15 @@ static func compare(ui,town: int):
 	ui.game.store_progress()
 	ui.open("council")
 
+static func spring(ui,town: int):
+	ui.open("spring_sites",{"town":town,"builders":true})
+
 static func key(ui,code: int):
 	var c = ui.s.council
 	if code==KEY_ESCAPE: ui.open("council")
 	elif code==KEY_B: drive(ui)
+	elif code in [KEY_A,KEY_D] and c.options().size()==2:
+		spring(ui,c.options()[0 if code==KEY_A else 1])
 	elif code-KEY_1 in range(c.options().size()): compare(ui,c.options()[code-KEY_1])
 
 static func page(ui):
@@ -71,6 +76,12 @@ static func page(ui):
 			elif k==2: note += "    •    Double spring local"
 			elif k==3: note += "    •    Spring through coach"
 			ui.label(ui.sheet,note,16,ui.INK)
+		var row := HBoxContainer.new()
+		ui.sheet.add_child(row)
+		for i in 2:
+			var town: int = c.options()[i]
+			var title: String = "AD"[i]+"    Spring via "+c.NAMES[town]+"    /    "+preload("res://spring_sites.gd").consequence(c,town)
+			ui.button(row,title,spring.bind(ui,town),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if c.bid_pin or c.partnership or c.shift.future>=0 or c.morning or c.opening:
 			ui.copy("Switching towns clears any pinned bill, opening route and wagon reservation.")
 	else:

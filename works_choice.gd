@@ -1,5 +1,6 @@
 extends HBoxContainer
 
+const Spring = preload("res://spring_sites.gd")
 var desk
 var towns := []
 var picks := []
@@ -71,6 +72,7 @@ func page(ui):
 			var route := preload("res://mesa_line.gd").itinerary(c.built)
 			if route.back()!=town:
 				ui.label(col,"Return local    •    Double trade at "+preload("res://mesa_line.gd").NAMES[town],16,ui.HONEY)
+		ui.label(col,"Spring    /    "+Spring.consequence(c,town),16,ui.HONEY)
 		var benefit = ui.label(col,reward(c,town),16)
 		benefit.custom_minimum_size.x = 398
 		benefit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -92,6 +94,7 @@ func page(ui):
 	ui.sheet.add_child(row)
 	build = ui.button(row,"",confirm,ui.RED)
 	build.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(row,"P    Plan spring train",spring,ui.GREEN).disabled = available.is_empty()
 	ui.button(row,"Esc    Keep running",ui.close,ui.INK)
 	if available: select(c.goal() if c.goal() in available else available.front())
 	else: build.disabled = true
@@ -122,7 +125,11 @@ func confirm():
 		desk.open("works_job")
 	else: board.complete(desk,source,units,selected)
 
+func spring():
+	if selected in funded(desk.s): desk.open("spring_sites",{"town":selected})
+
 func key(code: int):
 	if code==KEY_ESCAPE: desk.close()
 	elif code in [KEY_1,KEY_2] and code-KEY_1<towns.size(): select(towns[code-KEY_1])
+	elif code==KEY_P: spring()
 	elif code==KEY_B: confirm()

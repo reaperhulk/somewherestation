@@ -599,6 +599,14 @@ After settling, choose **Plan nine works** or **Edit nine works** in the council
 
 When there are two possible sites and your stores cover at least one bill, the [depot](docs/works-arrival.jpg) shows **Shift B · Build options**. Both train shortcuts remain available. The comparison includes a pinned bill for the planned site and the standard price for the other one.
 
+**Plan for a spring train.** At [Build options](docs/spring-crossroads.jpg), press **1** or **2** to select a funded project, then **P** to see [which spring services would still be possible](docs/spring-options.jpg). You can also compare both sites before collecting supplies. Open [Council → B](docs/spring-builders.jpg) and press **A** for the first site or **D** for the second.
+
+For example, if Red Bluff is home, putting a third work in Cottonwood leaves too few sites for Silver Bend’s Curtain call. You can still split the valley evenly for the Valley fair or give Cottonwood a fourth work for Orchard wagon. The two services board different groups together. The fair rewards mixed origins, while the orchard crew needs another group going to the same stop.
+
+Choose **1–3** to [review a building order](docs/spring-order.jpg). The planner keeps the selected project next and moves the fewest other sites, starting with the latest. The numbers beside changes match the six switch keys on Nine works. Press **Z** to undo a change, **Esc** to discard the draft or **Save building order** to keep it. Saving can change your planned site and clear its old pinned bill. It spends no supplies and leaves completed works in place.
+
+Run `godot --headless -s tests/spring_sites.gd -- --integration` to compare 5,232 reachable plans with exhaustive alternatives and test both entry points, undo, saving and reloading.
+
 * Press **1** or **2** to [compare the towns](docs/works-crossroads.jpg). Check the new service, supplies left over and what the next project would still need. The second work in a town also shows the High Mesa stop it will open.
 * **B** starts the selected job or pays immediately if no job is required. **Esc** leaves the plan alone. You can [start a different town’s job](docs/works-switch.jpg) and choose **Later** without changing your plan or spending anything.
 * Building in the other town replaces this site in your schedule and clears the current bill. Later sites stay put. At a [new cable stop opening](docs/works-new-stop.jpg), press **Shift M** to choose a [first ride](docs/works-first-car.jpg). Only the first ride after each opening brings supplies.
