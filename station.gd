@@ -1598,7 +1598,7 @@ func build_landmarks():
 		mesa_line = MesaLine.new()
 		add_child(mesa_line)
 		mesa_line.build(order)
-	if mesa_line: mesa_line.decorate(service.council.connections)
+	if mesa_line: mesa_line.decorate(service.council)
 	build_night_office()
 	build_exchange_clock()
 	fit_works()
@@ -1772,7 +1772,7 @@ func frame_shadows():
 		zone = ShadowRange.HALT
 	elif at_delivery_door() or stage_drive or (driver and driver.spring_view and driver.spring_view.road):
 		zone = ShadowRange.PLATFORM
-	elif mesa_line and mesa_line.trip>=0:
+	elif mesa_line and (mesa_line.trip>=0 or (mesa_line.postbox and mesa_line.postbox.box_ui)):
 		zone = ShadowRange.PLATFORM
 	elif driver and driver.watching_wagon and tail_car() and not driver.booking.visiting:
 		zone = ShadowRange.FREIGHT if transfer_car and tail_car()==transfer_car else ShadowRange.WORKS
@@ -2066,7 +2066,7 @@ func refresh():
 		elif service.council.built: fit_signs()
 		fit_cisterns()
 		fit_stage_stop()
-	if mesa_line: mesa_line.decorate(service.council.connections)
+	if mesa_line: mesa_line.decorate(service.council)
 	fit_colours()
 	if not moving and (market_car or service.council.markets.job>=0): park_market()
 	if not moving and (transfer_car or service.council.yard.origin>=0):
@@ -2427,6 +2427,10 @@ func _unhandled_input(event):
 		return
 	if event is InputEventKey and event.keycode==KEY_F11 and event.pressed and not event.echo:
 		display.toggle(self)
+		return
+	if mesa_line and mesa_line.postbox and mesa_line.postbox.box_ui:
+		if event is InputEventKey and event.pressed and not event.echo and not event.alt_pressed and not event.is_command_or_control_pressed():
+			mesa_line.postbox.key(event.keycode)
 		return
 	if mesa_line and mesa_line.yard:
 		if event is InputEventMouseButton: mesa_line.yard.click(event)
@@ -3115,6 +3119,7 @@ func _unhandled_input(event):
 			return
 		if desk.page=="mesa_line" and mesa_line:
 			if event.keycode==KEY_ESCAPE: mesa_line.leave(desk)
+			elif event.keycode==KEY_O and mesa_line.postbox and not event.is_command_or_control_pressed() and not event.alt_pressed: mesa_line.postbox.visit(desk)
 			elif event.keycode==KEY_R and not event.is_command_or_control_pressed() and not event.alt_pressed: mesa_line.local_train(desk)
 			elif not event.alt_pressed and event.keycode in [KEY_F,KEY_G,KEY_T,KEY_N]: mesa_line.freight(desk,[KEY_F,KEY_G,KEY_T,KEY_N].find(event.keycode))
 			elif not event.alt_pressed and event.keycode==KEY_P and service.council.connections.ready(service.council): desk.open("mesa_connections")
@@ -5683,6 +5688,9 @@ func _process(delta):
 	# occupants need to move. Keep the normal clock for the wide coach.
 	if driver and driver.spring_view and (driver.spring_view.road or (driver.spring_view.seats and driver.spring_view.chosen!=-2 and coach_shot==1)):
 		driver.spring_view.wave(delta)
+		return
+	if mesa_line and mesa_line.postbox and mesa_line.postbox.box_ui:
+		mesa_line.postbox.advance(delta)
 		return
 	if mesa_line and mesa_line.yard:
 		mesa_line.yard.advance(delta)

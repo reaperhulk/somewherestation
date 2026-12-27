@@ -832,6 +832,22 @@ The envelope marks the mail crate. Nothing can go on top of it, so parking it on
 
 Run `godot --headless -s tests/mesa_freight.gd -- --integration` for all 24 combinations of stop order and platform capacity across 192 building orders. The solver measures the minimum loaded distance by searching backward from the requested stacks. The integration test covers mouse and keyboard moves, undo, reloading, sightseeing line access and improved records.
 
+#### Three letters for the post office
+
+Finish Last Mail, then press **O** at [High Mesa](docs/post-line.jpg). The winning town gets a [post office](docs/post-empty.jpg) beside its cable stop. On a two-stop railway the postmaster sets up [beside the depot](docs/post-coach.jpg) for the coach connection.
+
+Choose passengers with **1–3** and press **D** to drive with freight for the post office town. You can also book these combinations yourself. Each passenger town sends one letter on a paid freight run to the sponsor. Repeating a pairing leaves the other slots open. Revisit the counter to read the letters and see the gifts.
+
+Your first letter decides how the office celebrates when all three arrive.
+
+| First passengers | Opening |
+| --- | --- |
+| Red Bluff | [Marta’s brass bells](docs/post-bell.jpg) |
+| Cottonwood | [Inés’s apple seedlings](docs/post-trees.jpg) |
+| Silver Bend | [The players’ moon curtains](docs/post-moon.jpg) |
+
+Run `godot --headless -s tests/mesa_post.gd -- --integration` to check the train, delivery order, older saves and all three openings. Add `--pictures --profile-post` to the user arguments and omit `--headless` for rendered comparisons. In the Cottonwood moon curtain view at 1280×720 on Linux software Vulkan, the office added five visible draw calls and 2,188 visible primitives on each tier. Shadow primitives increased by 1,772 on tiers 0 and 1 and 3,544 on Ultra. These counts describe the scene and do not predict Mac frame rates.
+
 #### Mesa connections
 
 After the closing tour and one cable freight job, press **A → M → P** for [Mesa connections](docs/mesa-passengers.jpg). Each different freight job you finish opens one eight-train shift. You can play all 24 trains before starting winter freight. After the third shift you can keep playing new timetables.

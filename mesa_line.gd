@@ -26,7 +26,17 @@ var passenger := false
 var paused := false
 var dwell := 1.5
 
-func decorate(shifts):
+var postbox
+
+func decorate(c):
+	var shifts = c.connections
+	if postbox and (not c.cable.best[3] or postbox.letters!=c.cable.letters or postbox.town!=c.cable.post_office(c.built)):
+		postbox.free()
+		postbox = null
+	if not postbox and c.cable.best[3]:
+		postbox = preload("res://mesa_post.gd").new()
+		add_child(postbox)
+		postbox.build(self,c)
 	var n := mini(3,shifts.number-1+int(shifts.history.size()==8))
 	if n==(porches.count if porches else 0): return
 	if porches:
@@ -212,7 +222,10 @@ func page(ui):
 			var town: int = f.post_office(c.built)
 			var where: String = NAMES[town] if town in stops else "Depot coach"
 			var note := "Resume" if f.job==3 else "Best %d spans"%f.best[3] if f.best[3] else "Mail stays on top"
-			ui.button(ui.sheet,"N    Last mail    /    "+c.NAMES[town]+" at "+where+"    •    "+note,freight.bind(ui,3),ui.RED if f.job==3 or not f.best[3] else ui.INK).disabled = f.job not in [-1,3]
+			var row := HBoxContainer.new()
+			ui.sheet.add_child(row)
+			if postbox: ui.button(row,"O    Post office    %d/3"%f.letters.size(),postbox.visit.bind(ui),ui.GREEN)
+			ui.button(row,"N    Last mail    /    "+c.NAMES[town]+" at "+where+"    •    "+note,freight.bind(ui,3),ui.RED if f.job==3 or not f.best[3] else ui.INK).disabled = f.job not in [-1,3]
 		var accessible: bool = c.connections.ready(c)
 		var hint := "P    Mesa connections    /    Shift %d"%c.connections.number if accessible else "Passenger shifts need the closing tour and one freight job"
 		ui.button(ui.sheet,hint,ui.open.bind("mesa_connections"),ui.GREEN).disabled = not accessible

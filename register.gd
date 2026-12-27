@@ -38,7 +38,8 @@ const MAX_CHARGES := 16
 # The serial’s last installment and the first book never share a train.
 # A platform delivery can also fill council stores.
 # One extra booking between platforms.
-const MAX_NOTES := 45
+# A High Mesa post office letter can travel with the regular load.
+const MAX_NOTES := 46
 var proof := preload("res://printers_nine.gd").new()
 var theatre := preload("res://spare_hour.gd").new()
 var entries := []

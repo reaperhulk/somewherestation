@@ -14,6 +14,7 @@ var goal := 0
 var start := 0
 var state := 0
 var job := -1
+var letters := []
 var best := [0,0,0,0]
 var history := []
 var cost := 0
@@ -163,11 +164,16 @@ func complete():
 	history.clear()
 	distance.clear()
 
+func deliver(c,p: int,f: int,notes: Array):
+	if not best[3] or p not in range(3) or p in letters or f!=post_office(c.built): return
+	letters.append(p)
+	notes.append("High Mesa    •    Letter from "+c.NAMES[p]+"    /    %d of 3    •    O at High Mesa"%letters.size())
+
 func pack() -> Array:
-	return [best,job,history]
+	return [best,job,history,letters]
 
 func restore(c,data):
-	if c.built.size()!=9 or not data is Array or data.size()!=3: return
+	if c.built.size()!=9 or not data is Array or data.size() not in [3,4]: return
 	if not data[0] is Array or data[0].size() not in [3,4] or not data[1] is int or data[1] not in range(-1,4): return
 	if not data[2] is Array or data[2].size()>2048: return
 	if data[1]<0 and data[2]: return
@@ -191,3 +197,9 @@ func restore(c,data):
 				return
 	best = records
 	pay = trial.pay
+	if best[3] and data.size()==4 and data[3] is Array:
+		for t in data[3]:
+			if not t is int or t not in range(3) or t in letters:
+				letters.clear()
+				break
+			letters.append(t)

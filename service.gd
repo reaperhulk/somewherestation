@@ -606,6 +606,7 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 	var knew_birds := birds.unlocked(self)
 	var gifts := new_lamps(train)
 	var notes := register.record(self,charges,train,jobs)
+	if charges.has("High Mesa"): council.cable.deliver(council,town,manifest[1],notes)
 	birds.deliver(self,train,notes)
 	sundays.deliver(self,notes)
 	ferry.deliver(self,train,notes)

@@ -116,7 +116,7 @@ func run():
 		assert(saved.council.connections.pack()==m.pack())
 		var rebuilt = game.MesaLine.new()
 		rebuilt.build(game.mesa_line.stops)
-		rebuilt.decorate(saved.council.connections)
+		rebuilt.decorate(saved.council)
 		assert(rebuilt.porches.count==i+1)
 		rebuilt.free()
 		var receipt := {}
