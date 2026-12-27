@@ -138,6 +138,7 @@ func page(ui):
 					if c.outings.relief_links(c,town)&(1<<other):
 						var name: String = c.NAMES[c.orders.corridor(c,town,other)]
 						if c.orders.winter_stops(c,town)&(1<<other): name += " (trade)"
+						elif c.orders.return_orders(c,other,town).size()==2: name += " (return coach)"
 						routes.append(name)
 			if index>=0:
 				text = str(index+1)+"    "+text+"\n"+("Pin first    •    " if planning else "Begin delivery    •    ")+" or ".join(routes)

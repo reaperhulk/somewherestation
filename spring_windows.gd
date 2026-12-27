@@ -52,6 +52,12 @@ var exchange := []
 # The diagonal belongs to the local enabled by a third workplace.
 var trade_rank := -1
 var trade_stop := -1
+var return_goods := []
+const RETURN_TALK := [
+	["Both wagons came back empty.", "Look under the seats.", "Three little iron horses, one for each of us."],
+	["Inés counted the crates twice.", "Did she find the missing one?", "It’s full of orchard cuttings for the ride back."],
+	["The players sent back both trunks.", "I heard a squeak in the second one.", "Our fiddler’s trying out his new bow."]
+]
 const TRADE_TALK := [
 	[
 		["I know those tongs by the crooked handle.", "They were straight when we packed them.", "I bent one teaching my boy to make a link."],
@@ -259,7 +265,10 @@ func build(roster: Array):
 			else: relief_sill(x,destinations[i],return_base)
 		if pioneer>=0: pioneer_sill(x,destinations[i])
 		if relief_base>=0:
-			if trade_rank>=0 and destinations[i]!=relief_base:
+			if return_goods and destinations[i]==relief_base:
+				var slot := destinations.slice(0,i).count(relief_base)
+				preload("res://loading_sill.gd").mount(self,x,trade_stop,return_goods[slot],trade_stop,true)
+			elif trade_rank>=0 and destinations[i]!=relief_base:
 				preload("res://loading_sill.gd").mount(self,x,relief_base,trade_rank,relief_base,true)
 			else: relief_sill(x,destinations[i])
 		if i in pair:
@@ -536,6 +545,12 @@ func visit(owner_cab,roster: Array):
 			if trade_rank>=0:
 				trade_stop = other
 				exchange = TRADE_TALK[relief_base][trade_rank]
+			else:
+				var ranks: Array = c.orders.return_orders(c,other,relief_base)
+				if ranks.size()==2:
+					trade_stop = other
+					return_goods = ranks
+					exchange = RETURN_TALK[relief_base]
 	if not tour and roster[0].size()==2 and outing.bench_town>=0:
 		bench_town = outing.bench_town
 		pair = outing.bench_seats
@@ -1003,6 +1018,7 @@ func look(index: int,dialogue := false,inspecting := false):
 		elif relief_base>=0:
 			var name: String = g.service.TOWNS[relief_base]+(" thank-you train" if thanks>=0 else " relief coach")
 			if trade_rank>=0: name = g.service.council.orders.shipment(relief_base,trade_rank)+" to "+g.service.TOWNS[trade_stop]
+			if return_goods: name = "Return coach to "+g.service.TOWNS[relief_base]
 			if whole:
 				driver.label.text = name+"    /    Choose 1, 2, 3 to hear the story"
 				driver.report.text = g.service.council.winter.REWARDS[thanks] if thanks>=0 else "Triple local" if destinations.count(relief_base)==3 else "Two home to "+g.service.TOWNS[relief_base] if destinations.count(relief_base)==2 else "One home, two to "+g.service.TOWNS[destinations[0] if destinations[0]!=relief_base else destinations[1]]

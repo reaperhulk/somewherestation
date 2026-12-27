@@ -214,7 +214,11 @@ func page(ui):
 			wagons.text += "  ◆"
 			wagons.mouse_filter = Control.MOUSE_FILTER_STOP
 			wagons.tooltip_text = "Finish a charter and reunite a crew from the third work here or later. Trade the rear three wagons with home in winter ("+v.winter.EXCHANGE[town]+")."
-		ui.label(table,"2" if counts[town]>=3 else "1    /    2 if first host",16,ui.INK)
+		var seats = ui.label(table,"2" if counts[town]>=3 else "1    /    2 if first host",16,ui.INK)
+		if counts[town]>=4:
+			seats.text += "    + return coach"
+			seats.mouse_filter = Control.MOUSE_FILTER_STOP
+			seats.tooltip_text = "After the ninth opening, send two orders from "+c.NAMES[town]+" to one buyer. Supply the buyer first in winter to bring two groups home there."
 	var shared := 0
 	for route in 3:
 		for stage in range(c.letters.choices[route].size(),3):

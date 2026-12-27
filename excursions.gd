@@ -138,9 +138,10 @@ func extras(c) -> Array:
 const HOMEWARD := 48 # 42–48 are breakfast cars. Masks start at one.
 
 static func relief_links(c,base: int,relays := -1) -> int:
-	# A tour relay works both ways. A late shipment reserves the third
-	# seat for its buyer only on the supplier's coach.
+	# Relays and repeat orders from a four-work town run both ways.
 	var links: int = c.orders.winter_stops(c,base)
+	for source in 3:
+		if c.orders.return_orders(c,source,base).size()==2: links |= 1<<source
 	if relays<0: relays = c.tour.relay_stops
 	if base==c.built[0]: return links | relays
 	if relays&(1<<base): links |= 1<<c.built[0]

@@ -1765,7 +1765,13 @@ Look for **Two home** on the [first winter delivery](docs/two-winter.jpg). The f
 
 **Invite a trade partner.** Send Cottonwood’s apples to Red Bluff after the tour timetable is printed. Open **Winter freight → T** and [supply Cottonwood first](docs/trade-invite.jpg). Even without a relay, you can now book a spring ride with two groups going to Cottonwood and one going to Red Bluff. Send a [second order](docs/trade-spring.jpg) to Silver Bend to get a choice of trains. The first one to bring two groups home decides which line earns the story reward.
 
+**Specialize or spread out.** A town with at least four workplaces can also [send two orders to the same buyer](docs/return-deal.jpg) after the ninth opening. This earns a return coach. For example, send both the apple crates and the ice from Cottonwood to Red Bluff. [Supply Red Bluff first](docs/return-stories.jpg) in winter to carry two groups back to Red Bluff with one going to Cottonwood. The first such train earns the porch swing. Supply Cottonwood first instead to earn apple seeds on that line. The buyer gets passenger seats only. The winter engine loan still belongs to the sender.
+
+Press **P** during the return ride to [see both shipments](docs/return-windows.jpg) beneath the two homebound windows. The first two qualifying shipments keep their places even if you send more. A third workplace alone won’t unlock this option. Look for **+ return coach** in the spring column of the Nine works planner when comparing building orders.
+
 After delivery, press **T** again and choose the [Valley Limited](docs/trade-coach.jpg). Drive with **D** and press **P** to visit the [passenger coach](docs/trade-apples.jpg). The tiny crate under the visitor’s window marks the shipment that opened the seat. Click the windows from left to right or press **1**, **2**, **3** to hear [what happened to the crates](docs/trade-school.jpg). Each of the 18 shipments has its own conversation.
+
+Run `godot --headless -s tests/return_coach.gd -- --integration` to compare all 192 home and construction choices. The return service enabled 264 buyer homecomings across 132 qualifying valleys. It cut the minimum train count in 231 of 792 schedules. The other schedules kept their previous minimum.
 
 Run `godot --headless -s tests/trade_coach.gd -- --integration` to check 96 homecomings on 18 construction paths. Trade seats shortened 117 of 288 sampled outings. The test also reloads an active booking after a second trade, drives the first route and checks that Cottonwood keeps its apple seeds.
 

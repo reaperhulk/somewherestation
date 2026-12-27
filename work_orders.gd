@@ -58,6 +58,20 @@ func winter_stops(c,town: int) -> int:
 		mask |= 1<<sent[town][rank]
 	return mask
 
+# A fourth workplace can charter the buyer's return train. Only count
+# orders placed after the tour schedule closed. Keep the two original
+# ranks so a third delivery cannot replace the goods on the coach.
+func return_orders(c,source: int,buyer: int) -> Array:
+	var ranks := []
+	if c.built.count(source)<4 or source==buyer: return ranks
+	for rank in range(c.tour.linked[source],sent[source].size()):
+		if sent[source][rank]==buyer: ranks.append(rank)
+		if ranks.size()==2: break
+	return ranks
+
+func opens_return(c,source: int,buyer: int) -> bool:
+	return spring_invite(c,buyer) and return_orders(c,source,buyer).size()==1 and not (c.outings.relief_links(c,buyer)&(1<<source))
+
 func spring_invite(c,town: int) -> bool:
 	var w = c.winter
 	if c.built.size()!=9 or w.swing_line>=0 or w.fiddle_line>=0 or w.breakfast.seed_train>=0: return false
@@ -93,6 +107,7 @@ func settle(s,town: int,other: int,rank: int,guest := false) -> String:
 		if not crew_link(c,town,other) or c.built.size()>=9: return ""
 		returns[town] |= 1<<rank
 	var invitation: bool = spring_invite(c,town) and not (c.outings.relief_links(c,town)&(1<<other))
+	var returning := opens_return(c,town,other)
 	sent[town].append(other)
 	var reward: String = c.NAMES[corridor(c,town,other)]+"    "+unit(c,town if guest else other)+" per run"
 	if c.built.size()<9:
@@ -105,6 +120,8 @@ func settle(s,town: int,other: int,rank: int,guest := false) -> String:
 	if invitation:
 		var hint: String = "Supply "+c.NAMES[town]+" first" if not c.winter.supplied else "Winter freight → T"
 		entry.notes.append(c.NAMES[other]+" joins the spring coach    •    "+hint)
+	if returning:
+		entry.notes.append("Return coach    •    Two home to "+c.NAMES[other]+". "+("Supply it first in winter." if not c.winter.supplied else "Winter freight → T"))
 	entry.notes.append(result)
 	c.report = result
 	return result
@@ -241,6 +258,8 @@ func details(ui):
 	var compare: bool = c.built.size()==9 and c.winter.job<0 and town not in c.winter.supplied
 	if c.built.size()==9 and town not in c.winter.supplied and not (c.winter.job==town and c.winter.engine_used):
 		ui.copy("For "+c.winter.TARGETS[town]+", you can use your one free engine pull at your partner’s siding.")
+	if c.built.size()==9 and c.built.count(town)>=4 and not c.winter.supplied:
+		ui.copy("Four works    •    Two orders to one buyer after opening nine put a return coach on that line.").custom_minimum_size.x = 845
 	if compare: ui.copy("Trains if you supply "+c.NAMES[town]+" next. ★ Fewest with all crews. Press A to try both routes.")
 	var invite := spring_invite(c,town)
 	if invite:
@@ -260,7 +279,9 @@ func details(ui):
 		if c.built.size()==9:
 			var access := winter_offer(c,town,other)
 			if access: reward += "\n"+access
-			if invite and town in c.winter.supplied:
+			if opens_return(c,town,other):
+				reward += "\nReturn coach    •    "+preload("res://town_stories.gd").TITLES[other]+" if "+c.NAMES[other]+" first"
+			elif invite and town in c.winter.supplied:
 				reward += "\n"+("Spring seat already open" if c.outings.relief_links(c,town)&(1<<other) else "Open a spring seat")+" on "+c.NAMES[line]
 			if compare: reward += "\nComparing crews…"
 		if other in guests: reward += "\n"+forecast(c,town,other,false)
