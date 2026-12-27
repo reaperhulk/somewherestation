@@ -1,11 +1,12 @@
 extends "res://tests/early_services.gd"
 
-func attempt(owner: int,win: bool):
+func drive_trial(owner: int,win: bool,threshold := .23,show_pair := false):
 	var s = ui.s
 	var c = s.council
 	c.prioritize(owner)
 	game.refresh()
 	ui.open("council")
+	if show_pair: await capture("crews-plan")
 	if win and not s.celebrated:
 		await capture("apprentice-plan-%d"%owner)
 		assert(ui.sheet.get_parent().size.x<=1280 and ui.sheet.get_parent().size.y<=720)
@@ -36,10 +37,18 @@ func attempt(owner: int,win: bool):
 					elif cab.speed<4.2 and cab.lever==1: case_key(KEY_UP)
 				2:
 					if trial.inside(): case_key(KEY_X)
-		elif cab.waiting<=0. and cab.lever!=2 and cab.target-cab.metres-cab.speed*cab.speed/(2.*cab.resistance)<=.23:
+		elif cab.waiting<=0. and cab.lever!=2 and cab.target-cab.metres-cab.speed*cab.speed/(2.*cab.resistance)<=threshold:
+			if show_pair:
+				assert(cab.scale_line.survey and "Both crews" in cab.label.text)
+				await capture("crews-blue")
 			case_key(KEY_SPACE)
 		game._process(1./30.)
 	finish(owner)
+
+func attempt(owner: int,win: bool):
+	var s = ui.s
+	var c = s.council
+	await drive_trial(owner,win)
 	assert(bool(c.first.apprentices&(1<<owner))==win)
 	assert(not c.first.seals and reload_game(s).council.first.apprentices==c.first.apprentices)
 	if not win: return

@@ -198,5 +198,5 @@ func fill(ui):
 			for i in 2:
 				var faster: bool = counts[i]<counts[1-i]
 				ui.label(sheet,outcomes[i],16,ui.HONEY if faster else ui.CREAM,faster)
-	for text in ["★ Keep here",START[town],"After night train","Gold saves a trip","↑    Depart"]:
+	for text in ["★ Keep here",START[town],"Train both crews on blue","At "+c.NAMES[town],"At other towns"]:
 		ui.label(sheet,text,15,ui.HONEY)

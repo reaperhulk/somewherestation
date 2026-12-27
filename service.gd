@@ -918,6 +918,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if council.bid_pin: data.set_value("station","bid_pin",council.bid_pin)
 		if not council.built and council.first.apprentices:
 			data.set_value("station","apprentices",council.first.apprentices)
+			if council.first.both_crews: data.set_value("station","paired_apprentices",council.first.both_crews)
 		if council.built.size()==9 and council.first.seals:
 			data.set_value("station","tour_pilots",council.first.seals)
 		if council.first.active(council):
@@ -1450,6 +1451,11 @@ func try_restore(path: String) -> int:
 		var trained_sites = data.get_value("station","apprentices",0)
 		if trained_sites is int and trained_sites in range(8):
 			council.first.apprentices = trained_sites&~(1<<council.home)
+			var paired_sites = data.get_value("station","paired_apprentices",0)
+			if paired_sites is int and paired_sites in range(8):
+				for site in 3:
+					if council.first.double_trial(self,site):
+						council.first.both_crews |= paired_sites&council.first.apprentices&(1<<site)
 	council.first.restore(council,data.get_value("station","first_work",[]))
 	var wagon = data.get_value("station","first_wagon",[])
 	if council.built.size()==1 and council.first.active(council) and wagon is Array and wagon.size()==3 and wagon.all(func(n):return n is int):

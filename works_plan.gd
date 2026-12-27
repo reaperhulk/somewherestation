@@ -134,7 +134,7 @@ func forecast(c,sites := draft):
 	v.plans.copy_roads(c.plans)
 	v.yard.host = c.yard.host
 	v.shift.school.crews = c.shift.school.crews
-	v.first.seals = c.first.seals
+	v.first.seals = c.first.seals if c.built or not sites else c.first.trained_seals(sites[0],base)
 	v.peddler.partners = c.peddler.partners.duplicate()
 	v.plans.host = c.plans.host
 	v.orders.sent = c.orders.sent.duplicate(true)

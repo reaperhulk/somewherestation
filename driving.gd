@@ -1315,7 +1315,7 @@ func advance(delta: float) -> float:
 					if request: bonus += "    •    "+request
 			if trial and not trial.missed and not trial.active():
 				bonus = s.council.iron.certify(s,part)
-			if pilot: bonus = pilot.award(self)
+			if pilot: bonus = pilot.award(self,remaining-speed*speed/(2.*resistance))
 			if winter_pair:
 				if not second_leg: winter_first = true
 				elif winter_first or winter_crew:
@@ -1386,6 +1386,7 @@ func shunt_result() -> String:
 
 func unload(result: String):
 	if pilot:
+		scale_line.survey = false
 		if pilot.call_button: pilot.call_button.hide()
 		pilot.queue_free()
 		pilot = null

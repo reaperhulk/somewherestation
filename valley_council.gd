@@ -150,10 +150,11 @@ func invest(s,town: int,job=null,source := -1,units := 0) -> bool:
 	if built.size()==1:
 		if first.apprentices&(1<<town):
 			first.assign(self,home)
-			first.seals = 1<<home
-			report += "    •    "+NAMES[home]+" crew qualified"
+			first.seals = first.trained_seals(town,home)
+			report += "    •    "+(first.UNLOCK[town] if first.paired(self) else NAMES[home]+" crew qualified")
 		else: report += "    •    Council → "+first.TITLES[town]+" to choose a destination"
 		first.apprentices = 0
+		first.both_crews = 0
 	if Builders.open_run(self): report += "    •    B    Builders’ train before the home opening"
 	if built.size()==9:
 		sites.clear()

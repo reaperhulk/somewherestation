@@ -5,6 +5,7 @@ const RULES := ["Coast across both spans. Power between them.","Keep 3–5½ yd/
 var workshop := -1
 var route := -1
 var apprentice := false
+var double_trial := false
 var pickup := false
 var market := false
 var trade := false
@@ -25,6 +26,7 @@ func begin(cab):
 	if apprentice:
 		workshop = cab.pilot_line
 		route = c.home
+		double_trial = first.double_trial(cab.game.service,workshop)
 	else:
 		workshop = cab.trade.home if trade else c.built[0]
 		route = first.target
@@ -100,6 +102,14 @@ func display(cab,aim: float):
 	if active():
 		cab.label.text = ("Brake test    /    " if market else TITLES[workshop]+"    /    ")+prompt(cab)
 		cab.report.text = "%.1f yd/s    •    %d / %d"%[cab.speed,cleared,bands.size()]
+	elif double_trial and not missed:
+		cab.scale_line.survey = true
+		cab.label.text = "Gold trains home    /    Blue trains both crews"
+		if absf(aim)<=.25:
+			cab.label.text = "Both crews    /    "+("Hold the brake" if cab.lever==cab.Lever.BRAKE else "Brake now")
+		elif aim<-.25:
+			cab.label.text = "Brake for home crew" if aim>=-cab.TOLERANCE else "Running long    /    Brake now"
+		cab.report.text = "%.2f yd %s"%[absf(aim),"short" if aim>=0. else "long"]
 	elif aim>4. and (cab.speed>0. or cab.lever==cab.Lever.POWER):
 		if apprentice:
 			cab.label.text = "Try again in Council    /    Brake for the fare" if missed else "Brake on gold to train the "+cab.game.service.council.NAMES[route]+" crew"
@@ -109,14 +119,18 @@ func display(cab,aim: float):
 			return
 		cab.label.text = "Trial missed    /    Brake for the fare" if missed else "Brake on gold at "+cab.destination+" to earn the route bonus"
 
-func award(cab) -> String:
+func award(cab,gap := INF) -> String:
 	if missed or active(): return ""
 	var s = cab.game.service
 	var c = s.council
 	if apprentice:
-		if c.built or c.home!=route or c.first.apprentices&(1<<workshop): return ""
-		c.first.apprentices |= 1<<workshop
-		var training: String = c.NAMES[route]+" crew trained    •    Open "+c.name_for(workshop)+" first"
+		var bit := 1<<workshop
+		var both := double_trial and absf(gap)<=.25
+		if c.built or c.home!=route or c.first.both_crews&bit: return ""
+		if not both and c.first.apprentices&bit: return ""
+		c.first.apprentices |= bit
+		if both: c.first.both_crews |= bit
+		var training: String = ("Both crews" if both else c.NAMES[route]+" crew")+" trained    •    Open "+c.name_for(workshop)+" first"
 		s.register.entries[0].notes.append(training)
 		return training
 	if pickup: return c.shift.school.qualify(s,workshop)
@@ -140,7 +154,7 @@ func award(cab) -> String:
 func _draw():
 	var width := size.x-24.
 	var text: String = preload("res://home_contract.gd").TASK[workshop]+"    •    Brake on gold to win the contract" if trade else RULES[workshop]+"    Then brake on gold at the first stop."
-	if apprentice: text = RULES[workshop]+"    Brake on gold to train the home crew."
+	if apprentice: text = RULES[workshop]+("    Gold trains home. Blue trains both." if double_trial else "    Brake on gold to train the home crew.")
 	draw_string(get_theme_default_font(),Vector2(12,16),text,HORIZONTAL_ALIGNMENT_CENTER,width,16,Color("fff1ce"))
 	draw_rect(Rect2(12,34,width,4),Color("50776f"))
 	for i in bands.size():

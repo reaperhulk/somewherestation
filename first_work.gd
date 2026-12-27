@@ -17,6 +17,7 @@ const BOTH := [
 ]
 const UNLOCK := ["Both through lines carry wagons","Both locals collect fruit","Any change of local brings supplies"]
 var apprentices := 0
+var both_crews := 0
 var seals := 0
 var pending := -1
 var target := -1
@@ -108,11 +109,20 @@ func estimate(c) -> Array:
 		results.append([standard,t.remaining([0,0])])
 	return results
 
+func double_trial(s,town: int) -> bool:
+	if town==s.council.home or s.first_load<0: return false
+	return town==s.first_load or (s.first_load==3 and town!=s.cab_teacher())
+
+func trained_seals(site: int,home: int) -> int:
+	if home<0 or site==home or not apprentices&(1<<site): return 0
+	return (7^(1<<site)) if both_crews&(1<<site) else 1<<home
+
 func training_lock(s) -> String:
 	var c = s.council
 	if c.home<0 or c.built: return "Choose a home first"
 	var town: int = c.goal()
-	if apprentices&(1<<town): return "Home crew trained"
+	if both_crews&(1<<town): return "Both crews trained"
+	if apprentices&(1<<town) and not double_trial(s,town): return "Home crew trained"
 	if s.done&3: return "Finish today’s booking"
 	var early = preload("res://early_services.gd")
 	if early.active(s): return early.blocked(s,town)

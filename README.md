@@ -49,6 +49,8 @@ The [reward](docs/teacher-earned-0.jpg) starts on your next drive carrying passe
 * Once you see [the mixed load](docs/first-exchange.jpg), the exchange is final for this trip. The lighter flatcar accelerates and brakes faster. Check the diamond again and brake on gold to deliver. Trading is unavailable while braking.
 * Missing gold or handing over to the crew keeps the lesson. Try again on the local curve before choosing a permanent home or celebrating the night train.
 
+**Which town should run your first workshop?** Keeping the five lets you train two crews together in your teacher’s town. Trading moves that opportunity to the other two towns. Your home always builds third, so if you keep Marta’s iron and settle in Red Bluff, you get steel aboard from the start. Settle in Cottonwood instead and you can train both crews at Red Bluff before opening the forge.
+
 After delivery, open [**Home plans**](docs/shipment-homes.jpg) in Town projects. The button changes to **Choose home** once any town has two completed projects. A star marks the home bonus if you kept the full shipment.
 
 Select a town with fewer than two projects. The upper timetable is for practice. On an unbooked day, press **D** or click the [project train](docs/shipment-project.jpg) at the bottom to spend one day driving the passengers and goods that town needs. The train uses any half of a delivery already waiting there. For example, take Mrs. Reed’s pupils and their desks to finish the schoolhouse and qualify Cottonwood. The shipment stays in storage and you can still choose another home. Existing bookings and penciled departures take priority.
@@ -641,6 +643,12 @@ After choosing a home, open **Home trains** or **Council**. Select the other pro
 * On the [Silver Bend local](docs/apprentice-drive-2.jpg), whistle with **X** once in each of the three blue bands.
 
 Brake on gold to qualify your home crew for that project. Missing the trial still earns the ordinary fare. You can retry or train for both sites, but only the first workshop you actually build uses its qualification. It starts by serving home unless your two-work plan already names another destination. Even then, the home crew stays qualified. Train the remaining crew with **G** at the workshop to unlock both routes.
+
+Look for the [blue stop reward in Council](docs/crews-plan.jpg). Finish the driving challenge and [brake with the white diamond inside blue](docs/crews-blue.jpg), within ¼ yard of the mark. Gold outside blue still qualifies the home crew. Try **F** again before construction to improve your result.
+
+[Both crews trained](docs/crews-paired.jpg) means the second route starts working on opening day. Red Bluff adds wagons to both through lines. Cottonwood lets the other local collect a fresh crate while the reserve holds fruit. Silver Bend supplies all three goods on any change of local, even between Red Bluff and Cottonwood. You can also earn these benefits later with **G**.
+
+Run `godot --headless -s tests/double_training.gd -- --integration` to check the six shipment paths, second attempts and saved route bonuses.
 
 Run `godot --headless -s tests/apprentices.gd -- --integration` to check both sides of the night train, missed trials, alternate sites, saved plans and crew restoration.
 

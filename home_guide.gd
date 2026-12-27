@@ -365,6 +365,8 @@ func trial(s,supplier := -1,with_prize := true):
 	var supply := contest.prize(self)
 	if with_prize and supply>=0: c.stock[supply] += 1
 	if s.council.home==town:
+		c.first.apprentices = s.council.first.apprentices
+		c.first.both_crews = s.council.first.both_crews
 		c.stock = s.council.stock.duplicate()
 		c.charge = s.council.charge
 		c.contract = s.council.contract
@@ -463,6 +465,7 @@ func page(ui):
 	if not settled: ui.copy(SPECIAL[town]+" Your closing tour is “"+c.ENDINGS[town]+".”")
 	ui.copy(Early.RULES[town] if today else c.RULES[town])
 	var goal: String = c.name_for(target)+" in "+c.NAMES[target]
+	if c.first.double_trial(ui.s,target): goal += "    •    Blue trains both crews"
 	var ready: bool = not c.missing(target).max()
 	if settled: ui.label(ui.sheet,"First project    /    "+goal,17,ui.GREEN,true)
 	else: ui.button(ui.sheet,"First project   [F]    /    "+goal+"    •    "+c.first.PROMISE[target]+"    /    Winter    "+c.first.WINTER[target],edit.bind(ui,KEY_TAB),ui.INK)

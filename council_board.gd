@@ -156,9 +156,13 @@ func page(ui):
 			var lock: String = c.first.training_lock(s)
 			var task: String = ["Coast","Hold speed","Whistle"][site]
 			var label: String = "F    "+c.NAMES[site]+" local    /    "+(lock if lock else task+" to train home crew")
+			if not lock and c.first.double_trial(s,site):
+				label = "F    "+c.NAMES[site]+"    /    "+task+" then brake in blue for both crews"
 			var trial = ui.button(planning,label,c.first.train_home.bind(ui),ui.RED)
 			trial.disabled = not lock.is_empty()
 			trial.tooltip_text = preload("res://pilot_run.gd").RULES[site]+" Stop on gold. Open "+c.name_for(site)+" first to qualify the "+c.NAMES[c.home]+" crew."
+			if c.first.double_trial(s,site):
+				trial.tooltip_text += " Your first shipment lets you train both crews within ¼ yard. "+c.first.UNLOCK[site]+"."
 		if c.built:
 			var service: String = c.first.TITLES[c.built[0]]
 			if c.built.size()<3 or c.yard.host>=0: service += "    /    "+c.first.status(c)
@@ -171,7 +175,7 @@ func page(ui):
 		for town in c.options():
 			var n: int = c.built.count(town)
 			var text: String = s.TOWNS[town]+"    /    "+c.name_for(town)
-			if not c.built and c.first.apprentices&(1<<town): text += "    •    Home crew trained"
+			if not c.built and c.first.apprentices&(1<<town): text += "    •    Both crews trained" if c.first.both_crews&(1<<town) else "    •    Home crew trained"
 			var price: String = c.quantities(c.planned_price(town))
 			if c.bid_pin and town==c.goal(): text = "Review pinned bill    •    "+text
 			elif c.goal()!=town: text = "Plan    •    "+text
@@ -180,7 +184,11 @@ func page(ui):
 			var reward: String = c.PERKS[n] if c.built.size()<8 else "Unlock "+c.ENDINGS[c.home]
 			var links: Array = c.letters.links(c,town)
 			reward += "    •    "+("Shared coach with "+", ".join(links) if links else c.orders.JOBS[town])
-			if not c.built: reward = c.PERKS[n]+"    •    "+c.first.PROMISE[town]
+			if not c.built:
+				reward = c.PERKS[n]+"    •    "
+				if c.first.both_crews&(1<<town): reward += c.first.UNLOCK[town]
+				elif c.first.double_trial(s,town): reward += "Blue stop → "+c.first.UNLOCK[town]
+				else: reward += c.first.PROMISE[town]
 			var detail := reward
 			if c.built.size()==1:
 				reward = ("Guild" if town==c.built[0] else "Co-op")+" for works 3–9    •    "+bids.terms(c.built+[town])
