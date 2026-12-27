@@ -32,7 +32,7 @@ func prepare(c,town: int):
 	trial.outings.signers = c.outings.signers.duplicate()
 	trial.outings.cards.mailed = c.outings.cards.mailed.duplicate()
 	trial.shift.school.crews = c.shift.school.crews
-	trial.tour.post = c.tour.post
+	c.mail.copy_freight(c,trial)
 
 func compare():
 	var key := Vector2i(winter,office)

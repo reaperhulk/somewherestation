@@ -74,11 +74,18 @@ var plan := []
 func unlocked(c) -> bool:
 	return c.water.served.size()==3 and c.outings.sponsor>=0 and c.winter.supplied.size()==3 and c.built.size()==9
 
+# Seasonal previews must keep the same cutoff between tour and later orders.
+func copy_freight(c,trial):
+	trial.tour.post = c.tour.post
+	if c.built.size()<9: return
+	trial.tour.linked = c.tour.linked.duplicate()
+	trial.orders.sent = c.orders.sent.duplicate(true)
+
 func network(c,town := -1) -> int:
 	var cards: int = c.outings.cards.mailed[town] if town in range(3) else 0
 	var signers: int = c.outings.signers[town] if town in range(3) else 0
 	var seal: int = c.mail.seals[town] if town in range(3) else 0
-	return (seal<<16) | (signers<<10) | (c.shift.school.crews<<7) | (cards<<4) | c.tour.post | (CLERK if c.water.served and c.water.served[0]==c.outings.sponsor else 0)
+	return (seal<<16) | (signers<<10) | (c.shift.school.crews<<7) | (cards<<4) | c.tour.post | c.orders.post_lines(c,town) | (CLERK if c.water.served and c.water.served[0]==c.outings.sponsor else 0)
 
 func request(c,town: int) -> Array:
 	# One workplace from each building round, then the requesting town.
@@ -386,13 +393,15 @@ func page(ui):
 			if not delivered: title += "    •    %d trains total"%forecast(c,town)
 			if not best[town] and c.outings.cards.mailed[town]:
 				title += "    •    %d spring stamps"%c.outings.cards.count(c.outings.cards.mailed[town])
+			var post: String = c.orders.post_offer(c,town)
+			if post: title += "\n"+post
 			if not best[town] and seals[town]:
-				title += "\nPass stamp    •    "+c.NAMES[seal_line(c,seals[town],c.outings.cards.mailed[town])]
+				title += ("    •    " if post else "\n")+"Pass stamp    •    "+c.NAMES[seal_line(c,seals[town],c.outings.cards.mailed[town])]
 			if not best[town] and c.outings.signers[town]: title += "    •    Spring signers"
 			if riders.requests&(1<<town): title += "    •    Riders booked"
 			if riders.earned&(1<<town): title += "    •    Wire crew"
 			if best[town]: title += "    •    Replay    /    Best %d"%best[town]+("    •    Gold" if gold[town] else "")
-			ui.button(ui.sheet,title,start.bind(ui,town),ui.INK if best[town] else ui.GREEN)
+			ui.button(ui.sheet,title,start.bind(ui,town),ui.INK if best[town] else ui.GREEN).name = "Bag%d"%town
 	else:
 		var path := trace(plan)
 		var at: int = path.back()

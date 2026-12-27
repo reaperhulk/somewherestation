@@ -68,6 +68,28 @@ func shared_depot(c,buyer: int,pending := -1) -> bool:
 		if not winter_stops(c,source)&(1<<buyer): return false
 	return true
 
+# One mailbag per buyer. A specialist can serve only its own corridor.
+# Through lines 3, 4, 5 omit towns 2, 1, 0 respectively.
+func post_lines(c,buyer: int,pending := -1) -> int:
+	if buyer not in range(3) or c.built.size()!=9: return 0
+	if shared_depot(c,buyer,pending): return 7^(1<<(2-buyer))
+	var hub: int = c.outings.terminal(c)
+	if hub==buyer or c.built.count(hub)<4: return 0
+	if return_orders(c,hub,buyer).size()+int(pending==hub)<2: return 0
+	return 1<<(corridor(c,hub,buyer)-3)
+
+func post_offer(c,buyer: int,source := -1) -> String:
+	var lines := post_lines(c,buyer,source)
+	if source>=0: lines &= ~post_lines(c,buyer)
+	return post_caption(c,buyer,lines)
+
+func post_caption(c,buyer: int,lines: int) -> String:
+	if not c.mail.open_for_stamp(buyer): return ""
+	lines &= ~c.tour.post
+	if c.winter.supplied.size()>=2:
+		lines &= ~(1<<(c.winter.supplied[0]+c.winter.supplied[1]-1))
+	return "Two-way mail    /    "+c.tour.post_names(lines) if lines else ""
+
 func engine_sidings(c,town: int) -> int:
 	return 7 if shared_depot(c,town) else winter_stops(c,town)
 
@@ -132,6 +154,7 @@ func settle(s,town: int,other: int,rank: int,guest := false) -> String:
 	var invitation: bool = spring_invite(c,town) and not (c.outings.relief_links(c,town)&(1<<other))
 	var depot := depot_reward(c,other) if opens_depot(c,town,other) else ""
 	var returning := opens_return(c,town,other)
+	var post := post_offer(c,other,town)
 	sent[town].append(other)
 	var reward: String = c.NAMES[corridor(c,town,other)]+"    "+unit(c,town if guest else other)+" per run"
 	if c.built.size()<9:
@@ -147,6 +170,7 @@ func settle(s,town: int,other: int,rank: int,guest := false) -> String:
 	if depot: entry.notes.append(depot)
 	if returning:
 		entry.notes.append("Return coach    •    Two home to "+c.NAMES[other]+". "+("Supply it first in winter." if not c.winter.supplied else "Winter freight → T"))
+	if post: entry.notes.append(c.NAMES[other]+"    •    "+post)
 	entry.notes.append(result)
 	c.report = result
 	return result
@@ -309,6 +333,8 @@ func details(ui):
 		if c.built.size()==9:
 			var access := winter_offer(c,town,other)
 			if access: reward += "\n"+access
+			var post := post_offer(c,other,town)
+			if post: reward += ("    •    " if access else "\n")+post
 			var depot := depot_reward(c,other) if opens_depot(c,town,other) else ""
 			if depot: reward += "\n"+depot
 			elif opens_return(c,town,other):

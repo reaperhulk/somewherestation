@@ -44,7 +44,10 @@ static func action(ui,row: Dictionary):
 		ui.sheet.get_node("Buyer%d"%row.buyer).grab_focus()
 	elif c.finished():
 		var book = ui.chapter.board.planner.stories
-		if book.available(c) and c.orders.spring_invite(c,row.buyer):
+		if c.mail.unlocked(c) and c.mail.job<0 and c.orders.post_offer(c,row.buyer):
+			ui.open("autumn_mail")
+			ui.sheet.get_node("Bag%d"%row.buyer).grab_focus()
+		elif book.available(c) and c.orders.spring_invite(c,row.buyer):
 			book.open(ui)
 		else: ui.open("winter")
 	else: ui.open("council")
@@ -81,6 +84,11 @@ static func page(ui):
 			reward += "    /    "+("both lines" if balanced else c.NAMES[c.orders.corridor(c,buyer,c.outings.terminal(c))])
 			if not c.winter.supplied: reward += " if supplied first"
 		else: reward = "First winter town already chosen" if not c.winter.supplied or c.winter.supplied.front()!=buyer else "Homecoming reward earned"
+		if row.blocked<0 and c.winter.supplied.size()==3:
+			var lines := 0
+			for slot in row.slots: lines |= 1<<(c.orders.corridor(c,buyer,slot.source)-3)
+			var post: String = c.orders.post_caption(c,buyer,lines)
+			if post: reward = ("Earn    /    " if row.next>=0 else "")+post
 		if balanced and buyer not in c.winter.supplied and not (c.winter.job==buyer and c.winter.engine_used):
 			reward = "All sidings    •    "+reward
 		var card := HBoxContainer.new()
@@ -98,6 +106,11 @@ static func page(ui):
 			var lost := closes(c,row.next,buyer)
 			if lost>=0: text += "    •    Closes "+c.NAMES[lost]
 		elif c.finished() and ui.chapter.board.planner.stories.available(c) and c.orders.spring_invite(c,buyer): text = "Open    /    Town stories"
+		if row.blocked<0 and row.next<0:
+			var post: String = c.orders.post_offer(c,buyer)
+			if post:
+				if c.mail.unlocked(c) and c.mail.job<0: text = "Open    /    Autumn mail"
+				elif c.winter.supplied.size()<3: text += "    •    "+post
 		button.tooltip_text = text
 		button.accessibility_name = title+"    "+text
 		var strip := Manifest.new()

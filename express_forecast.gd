@@ -18,7 +18,7 @@ func open(ui):
 	if not draft and (ui.page!="winter" or c.winter.job>=0 or c.winter.supplied.size()>=2): return
 	var planner = ui.chapter.board.planner
 	trial = c.get_script().new()
-	trial.tour.post = c.tour.post
+	c.mail.copy_freight(c,trial)
 	trial.outings.signers = c.outings.signers.duplicate()
 	trial.mail.seals = c.mail.seals.duplicate()
 	trial.outings.cards.mailed = c.outings.cards.mailed.duplicate()

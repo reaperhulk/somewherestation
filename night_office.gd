@@ -159,6 +159,7 @@ func update_routes(c):
 	keys.sync(self,c)
 	var winter: Array = c.winter.supplied
 	var mask: int = c.tour.post
+	if c.mail.job>=0: mask |= c.mail.links
 	if winter.size()>=2: mask |= 1<<(winter[0]+winter[1]-1)
 	if mask==two_way: return
 	two_way = mask
@@ -207,6 +208,8 @@ func inspect(g,i: int):
 func caption(c) -> String:
 	var tour: bool = c.tour.post&(1<<selected)!=0
 	var winter: bool = c.winter.supplied.size()>=2 and c.winter.supplied[0]+c.winter.supplied[1]==selected+1
+	if not tour and not winter and c.mail.job>=0 and c.mail.links&(1<<selected):
+		return "Both ways    •    "+c.NAMES[c.mail.job]+" freight partners"
 	if tour and not winter and c.mail.job>=0 and not c.mail.links&(1<<selected):
 		return "Two-way tour mail    •    New jobs only"
 	if tour and winter: return "Both ways    •    Winter express and tour"
