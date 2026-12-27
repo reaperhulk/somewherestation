@@ -1766,6 +1766,19 @@ Finish all three summer water jobs to open **Council → Autumn mail**. Carry Ma
 * Check [the buyer’s offer](docs/post-partner.jpg) before driving. **Two-way mail** lists the lines the partnership adds beyond the tour and the established winter express. In this [Red Bluff example](docs/post-freight.jpg), apple crates and gloves open the Limited and Canyon for [Marta’s roster](docs/post-bags.jpg). You can now [take her bag straight back from Cottonwood](docs/post-partners.jpg). Inés still needs her own agreement. Open the freight plaques to go straight to the eligible letter once autumn mail is available.
 * Each relay visits one workplace from each round of construction for signatures, then the requesting town. The order you built in determines which towns sign. Consecutive signatures at one town require leaving and coming back.
 
+#### What your spring special changes in autumn
+
+A depot painting brings help on [its host’s letter](docs/enamel-mail.jpg). Complete the special for that outing **before opening the letter**. You can earn the painting without a gold ticket. Once opened, the letter keeps the same rules on every replay, even if you run a special later.
+
+| Your nine works | Mail crew | What to try |
+|---|---|---|
+| Four or more at Red Bluff | First shift | Run the Valley Limited and Canyon Mail in either direction. Leave Red Bluff on either train to stamp its local too. |
+| Four or more at Cottonwood | Orchard wagon | Bring the bag into Cottonwood on a through train. The crew stamps the local of the town you just left. |
+| Four or more at Silver Bend | Curtain call | Collect the third signature at Silver Bend, then leave on any train. The troupe brings the last signature aboard, even on the local home. |
+| Three in each town | Valley fair | If the next signature belongs to the town you’re leaving, a through train can collect it. Only one signature counts per train. |
+
+For example, take the [orchard catalogue](docs/enamel-map.jpg) out on the Cottonwood local. Ride the Orchard Flyer to Silver Bend and Canyon Mail to Red Bluff. Now the [Valley Limited back to Cottonwood](docs/enamel-pickup.jpg) can stamp Red Bluff without sending the bag to the depot. Press **H** to look for a [gold route](docs/enamel-route.jpg). The forecast includes the painting, spring stamps and freight partnerships.
+
 Before opening a letter, press **[F · Freight before mail](docs/letter-warning.jpg)** to compare the partnerships that could still add a route. Each row assumes you take that letter next and includes any riders you have requested. In [this valley](docs/letter-decisions.jpg), Marta’s roster takes ten trains now. Pick up the gloves first and it takes eight, for nine trips altogether. The Canyon Mail also earns $2 more on every future paid trip. The freight trips are separate from your gold target.
 
 [Red rows](docs/letter-fork.jpg) warn when completing both shipments would leave too few orders for another town’s partnership. Click a row or press its number to review the next pickup. **Esc** returns to the comparison, then to the letters. Browsing keeps the orders free and the bags unopened.

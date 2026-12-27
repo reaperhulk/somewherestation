@@ -19,6 +19,7 @@ func open(ui):
 	var planner = ui.chapter.board.planner
 	trial = c.get_script().new()
 	c.mail.copy_freight(c,trial)
+	trial.outings.panels = c.outings.panels
 	trial.outings.signers = c.outings.signers.duplicate()
 	trial.mail.seals = c.mail.seals.duplicate()
 	trial.outings.cards.mailed = c.outings.cards.mailed.duplicate()

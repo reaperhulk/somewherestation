@@ -74,7 +74,8 @@ static func page(ui,practice: bool):
 		ui.label(row,RULES[i],16,color).custom_minimum_size.x = 618
 	ui.copy("When the rule applies, take up to three groups bound for stops on your train. Otherwise, ordinary seats apply. Compare gold targets below.").custom_minimum_size.x = 775
 	if not practice:
-		ui.copy("Finish a special to hang its painting at the depot and earn $1 more per booking in the host town.").custom_minimum_size.x = 775
+		ui.copy("Finish for a depot painting, +$1 per booking and help on the host’s unopened autumn letter.").custom_minimum_size.x = 775
+		ui.label(ui.sheet,c.mail.RULES[city],16,ui.GREEN,true)
 	var sample = o.get_script().new()
 	sample.sponsor = planner.preview_host if practice else o.sponsor
 	for host in 3:

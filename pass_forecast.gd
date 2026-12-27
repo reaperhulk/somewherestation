@@ -29,6 +29,7 @@ func prepare(c,town: int):
 	trial.home = c.home
 	trial.built = c.built.duplicate()
 	trial.outings.sponsor = c.outings.sponsor if c.outings.sponsor>=0 else host
+	trial.outings.panels = c.outings.panels
 	trial.outings.signers = c.outings.signers.duplicate()
 	trial.outings.cards.mailed = c.outings.cards.mailed.duplicate()
 	trial.shift.school.crews = c.shift.school.crews

@@ -89,6 +89,7 @@ func post_offer(c,buyer: int,source := -1) -> String:
 func post_caption(c,buyer: int,lines: int) -> String:
 	if not c.mail.open_for_stamp(buyer): return ""
 	lines &= ~c.tour.post
+	if c.outings.panels&(1<<buyer) and c.outings.Special.kind(c)==0: lines &= ~3
 	if c.winter.supplied.size()>=2:
 		lines &= ~(1<<(c.winter.supplied[0]+c.winter.supplied[1]-1))
 	return "Two-way mail    /    "+c.tour.post_names(lines) if lines else ""

@@ -224,6 +224,7 @@ run_suite post_keys "Post keys" -- --integration
 run_suite post_replies "Post replies" -- --integration
 run_suite mail_network "Mail network"
 run_suite autumn_mail "Autumn mail" -- --integration
+run_suite special_mail "Special mail" -- --integration
 run_suite freight_mail "Freight mail" -- --integration
 run_suite freight_receipts "Freight receipts" -- --integration
 run_suite mail_wagons "Mail wagons" -- --integration

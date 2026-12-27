@@ -26,6 +26,30 @@ const CLERK := 8
 const Partners = preload("res://mail_partners.gd")
 const Returns = preload("res://feeder_returns.gd")
 # Bits 16–17 remember which founding passenger supplied a postmark.
+# A depot painting travels only with a letter opened after its outing.
+# The building order is permanent by autumn, so one bit fixes the rule.
+const PANEL := 1<<18
+const RULES := [
+	"Both Red Bluff lines run both ways. Leave on either to stamp its local.",
+	"Through trains into Cottonwood stamp the local where they started.",
+	"Leave Silver Bend with three signatures to collect the fourth.",
+	"On through trains the town you leave can sign if it’s next."
+]
+var special := -1
+
+func extra_local(origin: int,dest: int) -> int:
+	if origin==DEPOT or dest==DEPOT: return -1
+	if (special==0 and origin==0) or (special==1 and dest==1): return origin
+	return -1
+
+func signs(at: int,dest: int) -> bool:
+	var count := at>>8
+	if special==2: return count==3 and (at&3)==2
+	return special==3 and count<4 and dest!=DEPOT and (at&3)==signatures[count]
+
+func special_signature(at: int,dest: int) -> bool:
+	return signs(at,dest) and dest!=signatures[at>>8] and dest!=alternate(at) and not (dest==DEPOT and wagon(at)>=0)
+
 var seals := [0,0,0]
 var stamp_line := -1
 
@@ -87,7 +111,8 @@ func network(c,town := -1) -> int:
 	var cards: int = c.outings.cards.mailed[town] if town in range(3) else 0
 	var signers: int = c.outings.signers[town] if town in range(3) else 0
 	var seal: int = c.mail.seals[town] if town in range(3) else 0
-	return (seal<<16) | (signers<<10) | (c.shift.school.crews<<7) | (cards<<4) | c.tour.post | c.orders.post_lines(c,town) | (CLERK if c.water.served and c.water.served[0]==c.outings.sponsor else 0)
+	var panel: int = PANEL if town in range(3) and c.outings.panels&(1<<town) else 0
+	return panel | (seal<<16) | (signers<<10) | (c.shift.school.crews<<7) | (cards<<4) | c.tour.post | c.orders.post_lines(c,town) | (CLERK if c.water.served and c.water.served[0]==c.outings.sponsor else 0)
 
 func request(c,town: int) -> Array:
 	# One workplace from each building round, then the requesting town.
@@ -103,8 +128,10 @@ func prepare(c,town: int,restoring := false):
 	parcels.handoff = 0
 	riders.reset()
 	if not restoring and town not in delivered: networks[town] = network(c,town)
-	stamp_line = seal_line(c,networks[town]>>16,(networks[town]>>4)&7)
+	stamp_line = seal_line(c,(networks[town]>>16)&3,(networks[town]>>4)&7)
+	special = c.outings.Special.kind(c) if networks[town]&PANEL else -1
 	links = networks[town]&7
+	if special==0: links |= 3
 	meets.fill(0)
 	for city in 3:
 		junctions[city] = Returns.signer(networks[town]>>10,city)
@@ -153,9 +180,12 @@ func step(at: int,edge: Array) -> int:
 	if at==START and job>=0:
 		stamp |= ((networks[job]>>4)&7)<<5
 		if stamp_line>=0: stamp |= 4<<stamp_line
+	if special>=0:
+		var local := extra_local(at&3,town)
+		if local>=0: stamp |= 4<<local
 	var next := (at & ~3)|town|stamp
 	var index := at>>8
-	if index<4 and (signatures[index]==town or junctions[signatures[index]]==town or (town==DEPOT and wagon(at)>=0)): next += 256
+	if index<4 and (signatures[index]==town or junctions[signatures[index]]==town or (town==DEPOT and wagon(at)>=0) or (special>=0 and signs(at,town))): next += 256
 	return next
 
 # A state has at most three outgoing services. Keep the first train on
@@ -205,7 +235,7 @@ func restore(c,data: Variant):
 		if not data[6] is Array or data[6].size()!=3: return
 		for i in 3:
 			var mask = data[6][i]
-			if not mask is int or mask<0 or (mask>>16)>2 or mask&~network(c,i): return
+			if not mask is int or mask<0 or ((mask>>16)&3)>2 or mask&~network(c,i): return
 		check.networks = data[6].duplicate()
 	for town in data[0]:
 		if not town is int or town not in range(3) or town in check.delivered: return
@@ -294,6 +324,12 @@ func arrive(c,line: int,notes: Array):
 			notes.append("The "+NAMES[signatures[state>>8]]+" party from "+c.outings.EVENTS[job]+" signed at "+NAMES[edge[0]]+".")
 		if edge[0]==DEPOT and wagon(state)>=0:
 			notes.append("The "+NAMES[wagon(state)]+" wagon crew met the "+NAMES[state&3]+" local and signed at the depot.")
+		if special>=0:
+			var local := extra_local(state&3,edge[0])
+			if local>=0 and not (state&(4<<local)):
+				notes.append(c.outings.Special.TITLES[special]+" stamped the "+NAMES[local]+" local.")
+			if special_signature(state,edge[0]):
+				notes.append(c.outings.Special.TITLES[special]+" collected the "+NAMES[signatures[state>>8]]+" signature.")
 		var after := step(state,edge)
 		riders.arrive(self,line,after,notes)
 		state = after
@@ -396,6 +432,8 @@ func page(ui):
 			ui.copy(REPLIES[town] if best[town] else REQUESTS[town])
 			var title: String = NAMES[town]+"    /    "+JOBS[town]
 			if not delivered: title += "    •    %d trains total"%forecast(c,town)
+			if (networks[town] if best[town] else network(c,town))&PANEL:
+				title += "    •    "+c.outings.Special.TITLES[c.outings.Special.kind(c)]
 			if not best[town] and c.outings.cards.mailed[town]:
 				title += "    •    %d spring stamps"%c.outings.cards.count(c.outings.cards.mailed[town])
 			var post: String = c.orders.post_offer(c,town)
@@ -412,6 +450,7 @@ func page(ui):
 		var at: int = path.back()
 		var complete := at==END
 		var editable := not complete and plan.size()<LIMIT
+		if special>=0: ui.sheet.add_theme_constant_override("separation",3)
 		var phase: int = riders.preview(self,path) if riders.first>=0 else -1
 		var left: int = riders.search(self,riders.first,at,phase)[0] if phase>=0 else -1
 		if planning:
@@ -425,11 +464,13 @@ func page(ui):
 			elif plan.size()>8:
 				ui.sheet.add_theme_constant_override("separation",3)
 			else:
-				ui.copy("Route complete. Drive one train or let the crew run the plan at 3× speed. Esc stops the crew after the current trip." if complete else "Click a station or press its number to add a leg. Click a stop below the chart to undo from there. Only driving moves the bag.")
+				ui.copy("Route complete. Drive one train or let the crew run the plan at 3× speed. Esc stops the crew after the current trip." if complete else "Add a stop by number or click. Click a ticket to undo. Only driving moves the bag.")
 		else:
 			ui.heading(JOBS[job]+"    /    %d %s    •    Gold in %d"%[runs,"train" if runs==1 else "trains",target])
-			ui.copy("Follow the arrows. Collect all six stamps, sign in order once per arrival and return the bag to the depot. Repeated names need separate visits.")
+			ui.copy("Collect six stamps and four signatures in order, one per train. Return to the depot.")
 			ui.label(ui.sheet,"Depot to "+NAMES[c.outings.sponsor]+(" and "+NAMES[c.water.served[0]] if c.water.served[0]!=c.outings.sponsor else " only")+"    •    Both ways    "+c.tour.post_names(links|(1<<(c.winter.supplied[0]+c.winter.supplied[1]-1))),16,ui.RED,true)
+		if special>=0:
+			ui.label(ui.sheet,c.outings.Special.TITLES[special]+"    /    "+RULES[special],16,ui.GREEN,true)
 		if (networks[job]&112 or stamp_line>=0) and not runs and not plan:
 			var stamps := []
 			for line in 6:
@@ -464,6 +505,10 @@ func page(ui):
 				if edge[0]==DEPOT and wagon(at)>=0:
 					if contracts[wagon(at)]<0: b.tooltip_text = "Drive and press K to pack parcels. Earn +$4 for "+NAMES[at&3]+" riders with "+NAMES[wagon(at)]+" freight."
 					b.text = "%d    Depot    /    %s\nSigns for %s"%[i+1,"K in cab" if contracts[wagon(at)]<0 else "Wagon",NAMES[wagon(at)]]
+				var extra := extra_local(at&3,edge[0])
+				if extra>=0 and not (at&(4<<extra)): b.text += "  + "+NAMES[extra]+" stamp"
+				if special_signature(at,edge[0]):
+					b.text = "%d    %s\nSigns for %s"%[i+1,NAMES[edge[0]],NAMES[signatures[at>>8]]]
 				if receipts.offer(c,line):
 					b.text += "    •    I  Receipt"
 					b.tooltip_text = "Drive this train and press I to match the freight stamp. Earn +$%d per smooth stop on this line."%receipts.TIP

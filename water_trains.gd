@@ -475,6 +475,7 @@ func mail_costs(c) -> Array:
 	trial.winter.supplied = c.winter.supplied.duplicate()
 	trial.outings.sponsor = c.outings.sponsor
 	c.mail.copy_freight(c,trial)
+	trial.outings.panels = c.outings.panels
 	trial.outings.signers = c.outings.signers.duplicate()
 	trial.mail.seals = c.mail.seals.duplicate()
 	trial.outings.cards.mailed = c.outings.cards.mailed.duplicate()
