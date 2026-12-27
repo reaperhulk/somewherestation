@@ -133,14 +133,19 @@ func show_cover():
 	column.add_theme_constant_override("separation",8 if desk.fresh_departure() else 12)
 	if desk.fresh_departure():
 		drive_button = desk.button(column,"Marta & Tomás    /    Fence posts",drive_first,desk.RED)
-		drive_button.custom_minimum_size.y = 52
-		drive_button.add_theme_font_size_override("font_size",19)
 		music_button = desk.button(column,"Marta & Mr. Bell    /    Sheet music",drive_first.bind(2),desk.GREEN)
-		music_button.custom_minimum_size.y = 52
-		music_button.add_theme_font_size_override("font_size",19)
 		ranch_button = desk.button(column,"Tomás & Mr. Bell    /    Orchard Flyer",drive_first.bind(2,1),"73472f")
-		ranch_button.custom_minimum_size.y = 52
-		ranch_button.add_theme_font_size_override("font_size",19)
+		drive_button.text += "\nLink their towns to swap iron and food"
+		music_button.text += "\nLink their towns for food on Canyon Mail"
+		ranch_button.text += "\nLink their towns for early Flyer service"
+		for opening in [drive_button,music_button,ranch_button]:
+			opening.custom_minimum_size.y = 52
+			for state in ["normal","pressed","hover","disabled","focus"]:
+				var style: StyleBox = opening.get_theme_stylebox(state)
+				style.content_margin_top = 3
+				style.content_margin_bottom = 3
+		drive_button.tooltip_text = "Link Red Bluff and Cottonwood. Both locals bring iron and food during construction."
+		music_button.tooltip_text = "Link Red Bluff and Silver Bend. Canyon Mail brings extra food during construction."
 		ranch_button.tooltip_text = "Link Cottonwood and Silver Bend to run the Orchard Flyer early from any home."
 		action = "Plan my own train"
 	start_button = desk.button(column,action,enter_station.bind(not fresh),"23534d" if drive_button else desk.RED)

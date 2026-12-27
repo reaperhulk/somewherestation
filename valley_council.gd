@@ -249,6 +249,8 @@ func yield_for(line: int,early := false) -> Array:
 	shift.apply(self,line,cargo)
 	yard.apply(self,line,cargo)
 	plans.apply(self,line,cargo)
+	var extra_source := plans.pioneer_source(self,line)
+	if extra_source>=0: cargo[extra_source] += plans.pioneer_units(self,extra_source)
 	if plans.stage_source(line)>=0:
 		var stage := plans.stage_load(self,line)
 		for i in 3: cargo[i] += stage[i]
@@ -300,6 +302,8 @@ func arrive(s, train: String, notes: Array,early := false):
 		var gain := yield_for(line,early)
 		var stage := plans.stage_note(self,line)
 		if stage: notes.append(stage)
+		var opening_load := plans.pioneer_note(self,line)
+		if opening_load: notes.append(opening_load)
 		var receiving := plans.destination(line)
 		var contest := plans.host<0
 		if first.active(self):

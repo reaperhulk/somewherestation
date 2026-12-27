@@ -108,6 +108,7 @@ static func page(ui):
 		ui.copy("Pin a road with 1–6. Stop at the flag today, then at both flags on each later trip. You can change the pin before departure.").custom_minimum_size.x = 840
 	else:
 		ui.copy("Select a card to pin the next train. Stop at both flags each trip. Follow the towns listed along the bottom for your second pickup.").custom_minimum_size.x = 840
+	var opening_line: int = s.council.plans.opening_line(s)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	ui.sheet.add_child(grid)
@@ -143,13 +144,18 @@ static func page(ui):
 			supply = s.TOWNS[b]+" local    +2 "+s.council.GOODS[picture.first]
 			spring = "Spring via "+s.council.NAMES[5-b]
 			night = "One way at night    +$6–8"
-		var flyer: bool = Flags.ranch(s) and (hub or picture.first+b==3)
-		if flyer:
-			winter = ("Winter ×3" if hub else "Winter ×1")+"  •  Early Flyer"
-			card.tooltip_text += "\nRun the Orchard Flyer from any home once the schoolhouse and bandstand open."
+		var pair := opening_line-2
+		var bonus: bool = opening_line>=3 and (hub or picture.first+b==pair)
+		if bonus:
+			winter = ("Winter ×3" if hub else "Winter ×1")+"  •  "+["Fence trade","Band supper","Early Flyer"][pair-1]
+			card.tooltip_text += "\n"+[
+				"Both locals carry iron and food. Two works in the sending town double the extra load.",
+				"Canyon Mail brings two food, plus one per stop with two works.",
+				"Run the Orchard Flyer from any home once the schoolhouse and bandstand open."
+			][pair-1]
 		picture.caption(ui,Vector2(216,12),str(i+1)+"    "+label,18,true)
 		picture.caption(ui,Vector2(216,38),supply,15)
-		picture.caption(ui,Vector2(216,59),winter,14 if flyer else 15,flyer)
+		picture.caption(ui,Vector2(216,59),winter,14 if bonus else 15,bonus)
 		picture.caption(ui,Vector2(216,80),spring if express else spring+" in spring",14)
 		picture.caption(ui,Vector2(216,101),night,14)
 		var subtitle := "%d trip"%stops.size()+("s" if stops.size()>1 else "")

@@ -20,7 +20,13 @@ Or start with [**Marta & Mr. Bell**](docs/music-start.jpg). The sheet music ride
 
 Choose **Tomás & Mr. Bell** to [start with the ranch hands and sheet music](docs/ranch-choice.jpg). Press **Space** for the fence posts to finish Cottonwood’s corral, or **V** then **Space** to open Silver Bend’s bandstand. [On day two](docs/ranch-fork.jpg), bringing Red Bluff into the trade opens four road plans. Sending the train back the other way gives your first town an express stage.
 
-Look for **Early Flyer** on the [road map](docs/ranch-roads.jpg). Connect Cottonwood and Silver Bend, finish the schoolhouse and bandstand, then choose any railway home. Even with [Silver Bend as home](docs/ranch-flyer.jpg), **6** on the home board now sends one train to both towns before the night service opens. Cottonwood still gets this train with any opening once both platforms are ready.
+### What your first train changes
+
+Compare the [three departures](docs/pioneer-intro.jpg). On day two, open **Town projects → Shift+1 → M**. On the [stage road map](docs/pioneer-roads.jpg), gold text beside the winter route count marks which roads connect your original pair. Pin a route and stop at the flags. The reward starts when the road actually connects the towns.
+
+* **Fence trade** links Red Bluff and Cottonwood. During construction, the Red Bluff local brings an extra food and the Cottonwood local brings an extra iron. Give Cottonwood two works to double the food. Give Red Bluff two to double the iron.
+* **Band supper** links Red Bluff and Silver Bend. Canyon Mail brings two extra food during construction. Build two works at either stop to bring three food, or do so at both for four. A large stage at Cottonwood adds its own two food on top.
+* **Early Flyer** links Cottonwood and Silver Bend. [Follow the road map](docs/ranch-roads.jpg), finish the schoolhouse and bandstand, then choose any railway home. Even with [Silver Bend as home](docs/ranch-flyer.jpg), **6** on the home board now sends one train to both towns before the night service opens. Cottonwood still gets this train with any opening once both platforms are ready.
 
 ### Learn from your first passenger
 

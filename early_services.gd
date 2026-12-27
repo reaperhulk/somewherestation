@@ -60,6 +60,10 @@ static func drive(ui,line: int):
 	if cab and cab.junction: cab.choose(1 if line==0 else (3 if line==5 else 2))
 
 static func mark_sisters(b: Button,s,c,line: int):
+	var extra: String = c.plans.pioneer_note(c,line)
+	if extra:
+		var growth := "Two works in the sending town double the load." if line<2 else "Each stop with two works adds another food."
+		b.tooltip_text = extra+"    /    "+growth+("\n"+b.tooltip_text if b.tooltip_text else "")
 	var hint: String = s.charter.sister_hint(c,line)
 	if hint:
 		b.text = b.text.replace(c.NAMES[line],c.NAMES[line]+"  ♥")

@@ -318,7 +318,8 @@ func first_routes(town: int):
 	var teacher = preload("res://cab_teacher.gd")
 	ui.label(ui.sheet,teacher.PEOPLE[town]+"    /    "+teacher.GOALS[town]+"    •    "+teacher.PRIZES[town]+" on "+local+" trains",16,ui.GREEN,true)
 	if ranch: ui.copy("Link Cottonwood and Silver Bend for the early Flyer after the schoolhouse and bandstand. Press 2 aboard for a crew stop.").custom_minimum_size.x = 810
-	else: ui.copy("Press 2 aboard for a crew stop. Tomorrow, press Shift 1 in Town projects to choose the road.")
+	elif music: ui.copy("Link Red Bluff and Silver Bend for food on Canyon Mail. Press 2 aboard for a crew stop.").custom_minimum_size.x = 810
+	else: ui.copy("Link Red Bluff and Cottonwood to swap iron and food on both locals. Press 2 aboard for a crew stop.").custom_minimum_size.x = 810
 	Survey.footer(ui)
 
 # Match the two tickets on the desk when neither has been displaced by a town priority.
@@ -473,9 +474,9 @@ func sync():
 		if s.project_need(): needs.append(s.project_need())
 		if s.needs_stops(): needs.append("Lamps in "+", ".join(s.lamps_left()))
 		ui.left.text = "%s  $%d    •    "%[s.PROJECTS[s.level],s.COSTS[s.level]]+"  /  ".join(needs)
-	if s.council.plans.school_town()>=0 and s.register.entries and s.register.entries[0].day==s.day-1:
+	if s.register.entries and s.register.entries[0].day==s.day-1:
 		for note in s.register.entries[0].notes:
-			if note.begins_with("Freight school"): ui.instruction.text = note
+			if note.begins_with("Freight school") or note.begins_with("Fence trade opened") or note.begins_with("Band supper opened"): ui.instruction.text = note
 	if relief_button.visible:
 		ui.instruction.text = "Missed a flag    •    Rescue the order before departure"
 	band.visible = s.stamps[2]>0 and not s.concert and not ui.game.porch_music.unavailable(ui.game)

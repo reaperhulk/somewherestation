@@ -56,14 +56,33 @@ var express_to := -1
 # The day-one party and freight can be recovered after the register rolls
 # over. A same-town train or a missed flag has no shared coach.
 func read_pioneer(s):
-	pioneer = -1
+	pioneer = opening_line(s,true)
+
+func opening_line(s,require_link := false) -> int:
 	for a in 3:
 		if s.charter.dates[a*3]!=1: continue
 		for b in 3:
-			if not linked(a,b): continue
+			if a==b or (require_link and not linked(a,b)): continue
 			if s.charter.early_freight[3*b]==1 or (s.charter.stage_guests&(1<<(3*a)) and s.seats.days[3*b]==1):
-				pioneer = s.council.orders.corridor(s.council,a,b)
-				return
+				return s.council.orders.corridor(s.council,a,b)
+	return -1
+
+# Day-one freight travels independently of the stage and its reloads.
+func pioneer_source(c,line: int) -> int:
+	if pioneer<3 or c.built.size()>=9: return -1
+	if pioneer==3 and (line==0 or line==1): return 1-line
+	if pioneer==4 and line==4: return 1
+	return -1
+
+func pioneer_units(c,source: int) -> int:
+	if pioneer==3: return 1+int(c.built.count(source)>=2)
+	return 2+int(c.built.count(0)>=2)+int(c.built.count(2)>=2)
+
+func pioneer_note(c,line: int) -> String:
+	var source := pioneer_source(c,line)
+	if source<0: return ""
+	var name := "Fence trade" if pioneer==3 else "Band supper"
+	return name+"    •    +%d "%pioneer_units(c,source)+c.GOODS[source]
 
 # The source must have its own Pioneer bench. Only the six neighbouring
 # works send school requests to the market.

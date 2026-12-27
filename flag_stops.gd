@@ -152,6 +152,8 @@ func award_road(s,trip: Dictionary):
 	plans.read_pioneer(s)
 	if plans.pioneer>=0 and not previous&(1<<(5-plans.pioneer)):
 		trip.notes.append("Pioneer coach    •    "+s.council.NAMES[plans.pioneer]+" reunites the first two towns in spring. Build two works at either stop to take two groups there.")
+		if plans.pioneer==3: trip.notes.append("Fence trade opened    •    Both locals bring iron and food during construction")
+		if plans.pioneer==4: trip.notes.append("Band supper opened    •    Canyon Mail brings food during construction")
 	if plans.links&1 and not previous&1 and ranch(s):
 		trip.notes.append("Orchard Flyer    •    Any home can run it early with the schoolhouse and bandstand.")
 	if plans.express_to==town and plans.links!=previous:
