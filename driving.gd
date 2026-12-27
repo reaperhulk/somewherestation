@@ -912,6 +912,7 @@ func visit_spring():
 	spring_view.visit(self,spring_seats)
 
 func wagon_title() -> String:
+	if first_load and first_load.coupled and first_load.choice()==LoadOffer.TRADE: return "Mixed"
 	if game.return_car: return ["Iron","Apples","Crew"][game.return_car.origin] if game.return_car.count else "Empty car"
 	if game.spare_car: return game.spare_car.title()
 	if game.market_car: return game.market_car.title()

@@ -5297,6 +5297,10 @@ func update_view():
 			heading += PI
 			elevation = .44
 		view_distance = 4.73
+		if driver.first_load and driver.first_load.coupled:
+			# Leave the wheels above the extra exchange controls.
+			focus.y -= .28
+			view_distance = 5.32
 	elif driver and driver.booking.visiting:
 		focus = cars[2].transform*Vector3(.76,1.47,.54)
 		heading = cars[2].rotation.y

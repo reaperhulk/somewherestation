@@ -36,9 +36,10 @@ The [reward](docs/teacher-earned-0.jpg) starts on your next drive carrying passe
 
 **Bring the first load home.** Pass the lesson and keep driving after the last flag. [Marta offers five iron](docs/first-cargo.jpg) for the switch forge, Tomás offers five food for the packing shed and Mr. Bell offers five hands for the hiring hall. The supplies can go toward any project.
 
+* Press **W** to watch the flatcar carrying [Marta’s iron](docs/first-wagon-0.jpg), [Tomás’s apples](docs/first-wagon-1.jpg) or [Mr. Bell’s crew](docs/first-wagon-2.jpg). Start moving to see [the crew wave](docs/first-wave.jpg). Press **W** again to return to the engine. The car couples while stopped if the last coupling is free. A booked return wagon or second passenger bay keeps its place.
 * While stopped after the lesson, press **B** or click [Compare loads](docs/first-compare.jpg). Each row shows one permanent home and a first workshop in a neighboring town. Gold marks the faster load. The counts assume all lines are open after the night train and use your current partners. Spare supplies carry over to the next work. Power closes the comparison without committing to a home.
 * For the full load, use **↑** to power home and brake on gold with **Space**.
-* To [trade for one of each](docs/first-exchange.jpg), build speed and press **→**. The bar counts distance coasting after the last flag. Four yards makes the trade. Power up again if you need to, then brake on gold.
+* To [trade for one of each](docs/first-exchange.jpg), build speed and press **→**. The bar counts distance coasting after the last flag. Four yards makes the trade. Watch the flatcar change to one of each. The lighter wagon accelerates and brakes faster, so check the diamond again. Power up again if you need to, then brake on gold.
 * Missing gold or handing over to the crew keeps the lesson. Try again on the local curve before choosing a permanent home or celebrating the night train.
 
 Open [a home preview](docs/first-stores.jpg) to see the supplies. **F** switches the first project. **H** suggests trains for the remaining supplies. Confirming a home puts the load into stock once. A star marks your teacher’s town. Keep the full load and make that town home to start with its first railway bonus already in progress. These examples use the ordinary timetable after the night train.

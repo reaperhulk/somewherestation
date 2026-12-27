@@ -14,6 +14,7 @@ var meter: ProgressBar
 var button: Button
 var sheet: GridContainer
 var lift := 0.
+var coupled := false
 
 static func contents(kind: int) -> Array:
 	if kind==TRADE: return [1,1,1]
@@ -58,6 +59,31 @@ static func offer(cab):
 		box.button.custom_minimum_size.y = 32
 		box.button.focus_mode = Control.FOCUS_NONE
 	box.refresh(cab)
+	# A second passenger bay or a booked return car owns the last coupling.
+	if not cab.game.tail_car() and cab.speed==0.:
+		box.coupled = true
+		box.pack(cab)
+		cab.add_key("W    "+cab.wagon_title(),cab.toggle_wagon)
+		cab.wagon_button = cab.buttons.get_child(-1)
+
+func pack(cab):
+	var game = cab.game
+	var previous := 1.
+	if game.return_car:
+		previous = game.return_car.weight()
+		game.return_car.hide()
+		game.return_car.queue_free()
+	var wagon = game.TransferCar.new()
+	wagon.build(town,0,contents(choice()))
+	game.return_car = wagon
+	game.return_start = cab.metres
+	game.add_child(wagon)
+	var ratio: float = previous/wagon.weight()
+	cab.thrust *= ratio
+	cab.resistance *= ratio
+	wagon.place(game.path,game.PARKED-game.CAR_OFFSETS[3]+cab.metres,0.,game.cars[3].transform)
+	if cab.wagon_button and not cab.watching_wagon:
+		cab.wagon_button.text = "W    "+cab.wagon_title()
 
 func choice() -> int:
 	return TRADE if coast>=DISTANCE else town
@@ -76,7 +102,9 @@ func sample(cab,travel: float):
 	if cab.lever!=cab.Lever.COAST or coast>=DISTANCE or travel<=0.: return
 	coast = minf(DISTANCE,coast+travel)
 	refresh(cab)
-	if coast>=DISTANCE: cab.game.desk_sound(preload("res://audio/clack.wav"))
+	if coast>=DISTANCE:
+		if coupled: pack(cab)
+		cab.game.desk_sound(preload("res://audio/clack.wav"))
 
 func deliver(s) -> String:
 	s.first_load = choice()

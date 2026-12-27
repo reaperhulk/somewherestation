@@ -2,7 +2,7 @@ extends "res://tests/cab_teacher.gd"
 
 func run():
 	if not render: survey_loads()
-	for town in ([1,0] if render else [0,1,2]):
+	for town in ([2,1,0] if render else [0,1,2]):
 		for trade in [false,true]:
 			if not render or town==0 or not trade: await freight(town,trade)
 	DirAccess.remove_absolute(slot)
@@ -14,7 +14,14 @@ func freight(town: int,trade: bool):
 	var s = ui.s
 	assert(cab.first_load and cab.first_load.choice()==town and s.first_load<0)
 	print("First load ",town," remaining ",cab.target-cab.metres)
-	if not trade: await capture("first-cargo")
+	assert(cab.first_load.coupled and game.return_car.manifest==cab.first_load.contents(town))
+	var full: float = cab.resistance
+	case_key(KEY_W)
+	assert(cab.watching_wagon)
+	if not trade: await capture("first-wagon-%d"%town)
+	case_key(KEY_W)
+	assert(not cab.watching_wagon)
+	if town==0 and not trade: await capture("first-cargo")
 	case_key(KEY_B)
 	assert(cab.first_load.sheet.visible and cab.first_load.sheet.get_child_count()==40)
 	assert(s.first_load<0 and not s.council.stock.max())
@@ -22,31 +29,42 @@ func freight(town: int,trade: bool):
 	assert(sheet.get_combined_minimum_size().x<=1200)
 	var forecast := []
 	for i in 6: forecast.append(sheet.get_child(5*(i+1)+(4 if trade else 3)).text)
-	if not trade: await capture("first-compare" if town==0 else "first-fruit")
+	if town!=2 and not trade: await capture("first-compare" if town==0 else "first-fruit")
 	if render and not trade: assert(root.get_visible_rect().encloses(cab.get_global_rect()))
 	cab.first_load.button.pressed.emit()
 	assert(not cab.first_load.sheet.visible)
 	case_key(KEY_B)
 	case_key(KEY_UP)
 	assert(not cab.first_load.sheet.visible and not cab.first_load.button.visible)
+	if town==2 or trade: case_key(KEY_W)
+	var waved := false
 	var exchanged := false
 	for tick in 1600:
 		if not game.driver: break
 		game._process(.03)
 		if not game.driver: break
+		if town==2 and not trade and not waved and cab.metres-game.return_start>=4.:
+			assert(cab.watching_wagon and game.return_car.raised==31)
+			await capture("first-wave")
+			waved = true
 		if trade and not exchanged:
 			if cab.speed>=3. and cab.lever==cab.Lever.POWER: case_key(KEY_RIGHT)
 			if cab.first_load.choice()==3:
 				exchanged = true
+				assert(game.return_car.manifest==[1,1,1] and cab.resistance>full)
+				assert(cab.watching_wagon)
 				await capture("first-exchange")
+				case_key(KEY_W)
+				assert("Mixed" in cab.wagon_button.text)
 				case_key(KEY_UP)
 		var gap: float = cab.target-cab.metres-cab.speed*cab.speed/(2.*cab.resistance)
 		if gap<=.16 and cab.lever!=cab.Lever.BRAKE: case_key(KEY_SPACE)
+	assert(waved==(town==2 and not trade))
 	assert(exchanged==trade and s.first_load==(3 if trade else town))
 	for tick in 300:
 		if not game.moving: break
 		game._process(.06)
-	assert(not game.moving and not game.driver)
+	assert(not game.moving and not game.driver and not game.return_car)
 	var stock := [1,1,1] if trade else [0,0,0]
 	if not trade: stock[town] = 5
 	var restored = reload_game(s)
