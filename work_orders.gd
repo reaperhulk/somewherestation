@@ -1,6 +1,7 @@
 extends RefCounted
 
 # Each opening creates one new order on that town's local service.
+const Links = preload("res://freight_links.gd")
 const Pairs = preload("res://freight_pairs.gd")
 const JOBS := ["Steam test","Orchard pickup","Whistle signals"]
 const VISITING := ["Steam test","Loading stop","Whistle signals"]
@@ -201,6 +202,8 @@ func page(ui):
 		var tip := "Each order earns $2 per paid trip between the towns."
 		if c.winter.supplied.size()<3: tip += " A new partner can also open a siding for the sender’s winter delivery."
 		ui.copy(tip)
+		var title := "Shared depots" if c.outings.stage(c)>=0 else "Return coaches"
+		ui.button(ui.sheet,"F    "+title+"    /    Compare deliveries and rewards",ui.open.bind("freight_links"),ui.RED).name = "PairedOrder"
 	if count(c): ui.label(ui.sheet,"Orders waiting    /    Pick a workplace",18,ui.RED,true)
 	for town in 3:
 		if ready(c,town):
@@ -223,7 +226,8 @@ func page(ui):
 		ui.button(row,"Clock letter" if c.plans.host>=0 else "Run for the clock",ui.open.bind("exchange"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(row,"Back to the council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
-func offer(ui,town: int):
+func offer(ui,town: int,buyer := -1):
+	ui.chapter.board.order_link = buyer
 	ui.chapter.board.order_town = town
 	ui.open("order_offer")
 
@@ -313,9 +317,13 @@ func details(ui):
 				reward += "\n"+("Spring seat already open" if c.outings.relief_links(c,town)&(1<<other) else "Open a spring seat")+" on "+c.NAMES[line]
 			if compare: reward += "\nComparing crews…"
 		if other in guests: reward += "\n"+forecast(c,town,other,false)
-		var label: String = "Send to "+c.NAMES[other]+"    /    "+reward
+		var label: String = "Send to "+c.NAMES[other]
+		var lost := Links.closes(c,town,other)
+		if lost>=0: label += "    •    Closes "+c.NAMES[lost]+(" depot" if c.outings.stage(c)>=0 else " return coach")
+		label += "    /    "+reward
 		if pairs.has(other): label += "\n★ Pair    /    "+pairs[other].reward
 		var choice = ui.button(ui.sheet,label,ui.chapter.board.choose.bind(ui,town,other),ui.RED if pairs.has(other) or c.goal()==other else ui.GREEN)
+		choice.name = "Buyer%d"%other
 		if compare: choices[other] = choice
 	if guests:
 		ui.label(ui.sheet,"Crew badges    /    Change the return load",18,ui.GREEN,true)
@@ -329,4 +337,6 @@ func details(ui):
 	if compare: preload("res://trade_forecast.gd").new().compare(ui,town,choices,footer)
 	if c.built.size()<9 and c.first.seals:
 		ui.button(footer,"W    Compare winter crews",ui.chapter.board.order_crews.begin.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ui.button(footer,"Back to orders",ui.open.bind("work_orders"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if ui.chapter.board.order_link>=0:
+		ui.button(footer,"Esc    Compare deliveries",Links.back.bind(ui),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	else: ui.button(footer,"Back to orders",ui.open.bind("work_orders"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

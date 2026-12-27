@@ -51,8 +51,44 @@ func compare_buyers():
 	print("Return coaches ",paths," homecomings, ",shorter," shorter targets of ",targets)
 	assert(shorter>0)
 
+func check_links():
+	var c = preload("res://valley_council.gd").new()
+	var links = preload("res://freight_links.gd")
+	var cases := 0
+	var closed := 0
+	for sites in [[1,1,0,1,1,0,1,1,0],[1,2,0,1,2,0,1,2,0]]:
+		c.built = sites
+		for source in 3:
+			for n in c.built.count(source):
+				for path in 1<<n:
+					c.orders.sent[source] = []
+					for i in n: c.orders.sent[source].append((source+1+((path>>i)&1))%3)
+					for cut in n+1:
+						c.tour.linked[source] = cut
+						var before: Array = links.routes(c)
+						for other in 3:
+							if other==source: continue
+							var lost: int = links.closes(c,source,other)
+							c.orders.sent[source].append(other)
+							var after: Array = links.routes(c)
+							for i in after.size():
+								var row: Dictionary = after[i]
+								var done: bool = row.blocked<0 and row.next<0
+								var actual: bool = c.orders.shared_depot(c,row.buyer) or c.orders.return_orders(c,1,row.buyer).size()==2
+								assert(done==actual)
+								assert((before[i].blocked<0 and row.blocked>=0)==(lost==row.buyer))
+							c.orders.sent[source].pop_back()
+							cases += 1
+							if lost>=0: closed += 1
+			c.orders.sent[source] = []
+			c.tour.linked[source] = 0
+	print("Checked ",cases," order choices with ",closed," route closures")
+	assert(closed>0)
+
 func run():
-	if not render: compare_buyers()
+	if not render:
+		check_links()
+		compare_buyers()
 	game = preload("res://station.tscn").instantiate()
 	game.service = opening()
 	root.add_child(game)
@@ -75,11 +111,40 @@ func run():
 	dispatch(s,1)
 	assert(c.orders.settle(s,1,0,0)!="")
 	assert(c.orders.opens_return(c,1,0))
-	c.orders.offer(ui,1)
+	ui.open("work_orders")
+	case_key(KEY_F)
+	assert(ui.page=="freight_links")
+	await shot("link-return")
+	case_key(KEY_1)
+	assert(ui.page=="order_offer" and ui.sheet.get_node("Buyer0").has_focus())
 	var forecast = ui.sheet.get_node("TradeForecast")
 	while not forecast.ready_to_read: await process_frame
 	await shot("return-deal")
 	ui.close()
+	# Three earlier deliveries went on the printed tour. The last
+	# available order now decides which town gets the return coach.
+	c.tour.linked[1] = 3
+	c.orders.sent[1] = [0,2,0,0,2]
+	ui.open("work_orders")
+	case_key(KEY_F)
+	await shot("link-fork")
+	case_key(KEY_2)
+	assert(ui.sheet.get_node("Buyer2").has_focus())
+	assert("Closes Red Bluff return coach" in ui.sheet.get_node("Buyer2").text)
+	forecast = ui.sheet.get_node("TradeForecast")
+	while not forecast.ready_to_read: await process_frame
+	await shot("link-warning")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="freight_links" and ui.sheet.get_node("Link2").has_focus())
+	ui.close()
+	c.orders.sent[1].append(2)
+	ui.open("freight_links")
+	assert(ui.sheet.get_node("Link0").disabled)
+	case_key(KEY_1)
+	assert(ui.page=="freight_links" and not game.driver)
+	ui.close()
+	c.orders.sent[1] = [0]
+	c.tour.linked[1] = 0
 	dispatch(s,1)
 	assert(c.orders.settle(s,1,0,1)!="")
 	assert(c.orders.return_orders(c,1,0)==[0,1])

@@ -1003,6 +1003,7 @@ func open(which: String,trade_preview := {}):
 		"iron_works": s.council.iron.page(self)
 		"trial_card": s.council.iron.card(self)
 		"work_orders": s.council.orders.page(self)
+		"freight_links": s.council.orders.Links.page(self)
 		"cab_school": s.CabSchool.page(self)
 		"feeders": s.CabSchool.Feeder.page(self)
 		"order_offer": s.council.orders.details(self)

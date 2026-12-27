@@ -2536,6 +2536,9 @@ func _unhandled_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if desk.page=="order_offer" and event.keycode==KEY_ESCAPE and desk.chapter.board.order_link>=0:
+				service.council.orders.Links.back(desk)
+				return
 			if desk.page=="order_offer" and event.keycode==KEY_A and desk.sheet.has_node("TradeForecast"):
 				desk.sheet.get_node("TradeForecast").preview(desk)
 				return
@@ -2544,6 +2547,9 @@ func _unhandled_input(event):
 				return
 			if desk.page=="order_crews":
 				desk.chapter.board.order_crews.key(desk,event.keycode)
+				return
+			if desk.page=="freight_links":
+				service.council.orders.Links.key(desk,event.keycode)
 				return
 			if desk.page=="work_orders" and event.keycode==KEY_F and desk.sheet.has_node("PairedOrder"):
 				desk.sheet.get_node("PairedOrder").pressed.emit()

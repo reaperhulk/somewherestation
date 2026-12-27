@@ -1765,6 +1765,12 @@ Look for **Two home** on the [first winter delivery](docs/two-winter.jpg). The f
 
 **Invite a trade partner.** Send Cottonwood’s apples to Red Bluff after the tour timetable is printed. Open **Winter freight → T** and [supply Cottonwood first](docs/trade-invite.jpg). Even without a relay, you can now book a spring ride with two groups going to Cottonwood and one going to Red Bluff. Send a [second order](docs/trade-spring.jpg) to Silver Bend to get a choice of trains. The first one to bring two groups home decides which line earns the story reward.
 
+**Find the next shipment.** After opening all nine workplaces, go to [Orders](docs/link-orders.jpg) and press **F**. The board shows a pair of waybills for each possible [shared depot](docs/link-board.jpg) or [return coach](docs/link-return.jpg). Green slips show deliveries that count. **Next** is the order the row will open. **Waiting** is the other order you’ll need. Two rows can show the same cargo because you’re comparing two possible buyers for one shipment.
+
+Press a row number or click it to review the order with the buyer selected. **Esc** takes you back to that row. If this shipment would use up freight another route needs, both the [comparison](docs/link-fork.jpg) and the [offer](docs/link-warning.jpg) name the route that would close. In this example, the granary has one last load of flour. Send it to Silver Bend to complete that return coach and give up Red Bluff’s coach, or send it to Red Bluff for the opposite result.
+
+Once both slips turn green, choose the [completed row](docs/link-open.jpg) for the next step. Finish the closing tour if it’s still underway. Then choose a winter delivery or visit Town stories. Opening a comparison never dispatches a train.
+
 **Share a depot.** Build [three workplaces in each town](docs/plan-balanced.jpg). Save at least one order from each of two towns until the ninth opening. Send both orders to the third town. It can now use its one free winter engine pull at **any** siding. Orders placed before the closing tour was printed still shape the tour and don’t count toward the depot.
 
 For example, send Cottonwood’s apple crates and [Silver Bend’s gloves](docs/depot-deal.jpg) to Red Bluff. In this valley, the [switch engine](docs/depot-yard.jpg) can now pull wagon 6 at Cottonwood, saving one of the four trains the job used to take. The engine loan still lasts one pull. Opening a depot mid-delivery keeps any moves already made.

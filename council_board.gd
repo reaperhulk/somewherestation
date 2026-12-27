@@ -4,6 +4,7 @@ const WORK_YAW := [.33,PI-.29,-.26]
 const WORK_PITCH := [.27,.154,.22]
 const Early = preload("res://early_services.gd")
 var order_town := -1
+var order_link := -1
 var order_crews := preload("res://order_crews.gd").new()
 var joint := preload("res://joint_service.gd").new()
 var loads := preload("res://tour_loads.gd").new()
