@@ -408,7 +408,7 @@ static func engine_home(sites: Array) -> int:
 
 # A relay lets both ends borrow the same engine once per consignment.
 func fit_engine(c):
-	for town in 3: trade_stops[town] = c.orders.winter_stops(c,town)
+	for town in 3: trade_stops[town] = c.orders.engine_sidings(c,town)
 	loading_stops = c.tour.loading_stops(c.tour.freight_stars)
 	reach = c.tour.relay_stops
 	if reach: reach |= 1<<c.built[0]
@@ -857,7 +857,8 @@ func page(ui):
 			if c.plans.school_town()==town and not credit: extra += "    •    Free shunt"
 			if town not in c.built and supplied.size()<2: extra += "    •    Teamsters for later jobs"
 			var sidings: int = c.orders.winter_stops(c,town)
-			if sidings: extra += "\nTrade sidings    /    "+stop_names(c,sidings)
+			if c.orders.shared_depot(c,town): extra += "\nShared depot    /    Free engine pull at any siding"
+			elif sidings: extra += "\nTrade sidings    /    "+stop_names(c,sidings)
 			if town==next: extra += "    ★    Planned next"
 			ui.button(ui.sheet,c.NAMES[town]+"    /    "+TARGETS[town]+extra,accept.bind(ui,town),ui.RED if town==next else ui.GREEN)
 	var links := HBoxContainer.new()

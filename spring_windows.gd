@@ -53,6 +53,12 @@ var exchange := []
 var trade_rank := -1
 var trade_stop := -1
 var return_goods := []
+var depot_loads := []
+const DEPOT_TALK := [
+	["Marta gave each crew a key.", "Which one opens the new freight house?", "Either. We filed both from the same blank."],
+	["We laid two long tables by the orchard.", "Which one is ours?", "We pushed them together. Mind the gap with your cup."],
+	["The first train brought half the band.", "And the second?", "The other half, still playing the same tune."]
+]
 const RETURN_TALK := [
 	["Both wagons came back empty.", "Look under the seats.", "Three little iron horses, one for each of us."],
 	["Inés counted the crates twice.", "Did she find the missing one?", "It’s full of orchard cuttings for the ride back."],
@@ -265,7 +271,10 @@ func build(roster: Array):
 			else: relief_sill(x,destinations[i],return_base)
 		if pioneer>=0: pioneer_sill(x,destinations[i])
 		if relief_base>=0:
-			if return_goods and destinations[i]==relief_base:
+			if depot_loads and destinations[i]==relief_base:
+				var load_in: Array = depot_loads[destinations.slice(0,i).count(relief_base)]
+				preload("res://loading_sill.gd").mount(self,x,load_in[0],load_in[1],load_in[0],true)
+			elif return_goods and destinations[i]==relief_base:
 				var slot := destinations.slice(0,i).count(relief_base)
 				preload("res://loading_sill.gd").mount(self,x,trade_stop,return_goods[slot],trade_stop,true)
 			elif trade_rank>=0 and destinations[i]!=relief_base:
@@ -542,7 +551,12 @@ func visit(owner_cab,roster: Array):
 		if thanks<0 and destinations.count(relief_base)==2:
 			var c = g.service.council
 			trade_rank = c.orders.sent[relief_base].find(other,c.tour.linked[relief_base])
-			if trade_rank>=0:
+			if c.orders.shared_depot(c,relief_base):
+				for source in [other,3-relief_base-other]:
+					depot_loads.append([source,c.orders.sent[source].find(relief_base,c.tour.linked[source])])
+				exchange = DEPOT_TALK[relief_base]
+				trade_rank = -1
+			elif trade_rank>=0:
 				trade_stop = other
 				exchange = TRADE_TALK[relief_base][trade_rank]
 			else:
@@ -1018,6 +1032,7 @@ func look(index: int,dialogue := false,inspecting := false):
 		elif relief_base>=0:
 			var name: String = g.service.TOWNS[relief_base]+(" thank-you train" if thanks>=0 else " relief coach")
 			if trade_rank>=0: name = g.service.council.orders.shipment(relief_base,trade_rank)+" to "+g.service.TOWNS[trade_stop]
+			if depot_loads: name = g.service.TOWNS[relief_base]+" shared depot"
 			if return_goods: name = "Return coach to "+g.service.TOWNS[relief_base]
 			if whole:
 				driver.label.text = name+"    /    Choose 1, 2, 3 to hear the story"

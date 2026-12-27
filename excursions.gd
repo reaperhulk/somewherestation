@@ -139,6 +139,7 @@ const HOMEWARD := 48 # 42–48 are breakfast cars. Masks start at one.
 
 static func relief_links(c,base: int,relays := -1) -> int:
 	# Relays and repeat orders from a four-work town run both ways.
+	if c.orders.shared_depot(c,base): return 7^(1<<base)
 	var links: int = c.orders.winter_stops(c,base)
 	for source in 3:
 		if c.orders.return_orders(c,source,base).size()==2: links |= 1<<source

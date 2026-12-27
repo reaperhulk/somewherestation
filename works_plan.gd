@@ -200,6 +200,7 @@ func page(ui):
 	ui.sheet.add_child(table)
 	for title in ["Town","Works","Trade per work","Peddler runs","Mesa stop","Winter wagons","Spring parties per local"]:
 		ui.label(table,title,16,ui.GREEN,true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var depots := []
 	for town in 3:
 		ui.label(table,c.NAMES[town],16,ui.INK,true)
 		ui.label(table,str(counts[town]),16,ui.INK)
@@ -210,6 +211,11 @@ func page(ui):
 		var stop := line.find(town)+1
 		ui.label(table,str(stop) if stop else "—",16,ui.INK).tooltip_text = "Each second work extends High Mesa. The stop number is the amount one collection brings back."
 		var wagons = ui.label(table,str(v.winter.wagons(counts[town]))+("   + engine" if town==v.winter.engine_home(draft) else ""),16,ui.INK)
+		if road>=0 and c.orders.sent[(town+1)%3].size()<3 and c.orders.sent[(town+2)%3].size()<3:
+			depots.append(c.NAMES[town])
+			wagons.text += "   / depot"
+			wagons.mouse_filter = Control.MOUSE_FILTER_STOP
+			wagons.tooltip_text = "After the ninth opening, send one order from each neighbour to this town. Its winter crew can pull at any siding. Supply it first to open both spring lines."
 		if counts[town]>=4:
 			wagons.text += "  ◆"
 			wagons.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -228,6 +234,8 @@ func page(ui):
 		var sender: int = c.plans.loan_from
 		var benefit := "3 or 6 wagons" if counts[sender]>=3 else "3 wagons"
 		summary = "%d shared letters    •    Winter bay at %s    /    %s    •    Spring    /    %s"%[shared,c.NAMES[sender],benefit,"2 groups" if counts[sender]>=3 else "1 group" if counts[sender] else "no bay"]
+	if depots and c.plans.loan_from<0:
+		summary = "%d shared letters    •    Save an order from each neighbour until work nine for all sidings and both spring lines."%shared
 	ui.label(ui.sheet,summary,16,ui.RED,true)
 	var actions := HBoxContainer.new()
 	ui.sheet.add_child(actions)

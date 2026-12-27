@@ -196,6 +196,7 @@ run_suite fiddle Fiddle --verbose -- --integration
 run_suite stories Stories -- --integration
 run_suite trade_coach "Trade coach" -- --integration
 run_suite return_coach "Return coach" -- --integration
+run_suite shared_depot "Shared depot" -- --integration
 run_suite spring_thanks "Spring thanks" -- --integration
 run_suite store_stage "Store stage" -- --integration
 run_suite overland_coach "Overland coach" -- --integration

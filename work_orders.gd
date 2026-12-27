@@ -58,6 +58,28 @@ func winter_stops(c,town: int) -> int:
 		mask |= 1<<sent[town][rank]
 	return mask
 
+# A balanced railway can pool two independent inbound orders. Derive
+# the depot from the dated freight ledger so old bookings need no new flag.
+func shared_depot(c,buyer: int,pending := -1) -> bool:
+	if c.outings.stage(c)<0: return false
+	for source in 3:
+		if source==buyer or source==pending: continue
+		if not winter_stops(c,source)&(1<<buyer): return false
+	return true
+
+func engine_sidings(c,town: int) -> int:
+	return 7 if shared_depot(c,town) else winter_stops(c,town)
+
+func opens_depot(c,source: int,buyer: int) -> bool:
+	return shared_depot(c,buyer,source) and not shared_depot(c,buyer)
+
+func depot_reward(c,buyer: int) -> String:
+	var effects := []
+	var w = c.winter
+	if buyer not in w.supplied and (w.job!=buyer or not w.engine_used): effects.append("engine at any siding")
+	if spring_invite(c,buyer): effects.append("both spring lines" if w.supplied else "both spring lines if first")
+	return c.NAMES[buyer]+" depot    •    "+" + ".join(effects) if effects else ""
+
 # A fourth workplace can charter the buyer's return train. Only count
 # orders placed after the tour schedule closed. Keep the two original
 # ranks so a third delivery cannot replace the goods on the coach.
@@ -81,7 +103,7 @@ func spring_invite(c,town: int) -> bool:
 func winter_offer(c,town: int,other: int) -> String:
 	var w = c.winter
 	if town in w.supplied: return ""
-	var stops: int = winter_stops(c,town) | (1<<w.engine_home(c.built))
+	var stops: int = engine_sidings(c,town) | (1<<w.engine_home(c.built))
 	if c.tour.relay_stops: stops |= c.tour.relay_stops | (1<<c.built[0])
 	if stops&(1<<other): return "Engine already serves this siding"
 	if w.job==town and w.engine_used: return "Engine loan already used"
@@ -107,6 +129,7 @@ func settle(s,town: int,other: int,rank: int,guest := false) -> String:
 		if not crew_link(c,town,other) or c.built.size()>=9: return ""
 		returns[town] |= 1<<rank
 	var invitation: bool = spring_invite(c,town) and not (c.outings.relief_links(c,town)&(1<<other))
+	var depot := depot_reward(c,other) if opens_depot(c,town,other) else ""
 	var returning := opens_return(c,town,other)
 	sent[town].append(other)
 	var reward: String = c.NAMES[corridor(c,town,other)]+"    "+unit(c,town if guest else other)+" per run"
@@ -120,6 +143,7 @@ func settle(s,town: int,other: int,rank: int,guest := false) -> String:
 	if invitation:
 		var hint: String = "Supply "+c.NAMES[town]+" first" if not c.winter.supplied else "Winter freight → T"
 		entry.notes.append(c.NAMES[other]+" joins the spring coach    •    "+hint)
+	if depot: entry.notes.append(depot)
 	if returning:
 		entry.notes.append("Return coach    •    Two home to "+c.NAMES[other]+". "+("Supply it first in winter." if not c.winter.supplied else "Winter freight → T"))
 	entry.notes.append(result)
@@ -260,6 +284,8 @@ func details(ui):
 		ui.copy("For "+c.winter.TARGETS[town]+", you can use your one free engine pull at your partner’s siding.")
 	if c.built.size()==9 and c.built.count(town)>=4 and not c.winter.supplied:
 		ui.copy("Four works    •    Two orders to one buyer after opening nine put a return coach on that line.").custom_minimum_size.x = 845
+	if c.outings.stage(c)>=0:
+		ui.copy("Three works each    •    After the ninth opening, send orders from both neighbours to one depot.").custom_minimum_size.x = 880
 	if compare: ui.copy("Trains if you supply "+c.NAMES[town]+" next. ★ Fewest with all crews. Press A to try both routes.")
 	var invite := spring_invite(c,town)
 	if invite:
@@ -279,7 +305,9 @@ func details(ui):
 		if c.built.size()==9:
 			var access := winter_offer(c,town,other)
 			if access: reward += "\n"+access
-			if opens_return(c,town,other):
+			var depot := depot_reward(c,other) if opens_depot(c,town,other) else ""
+			if depot: reward += "\n"+depot
+			elif opens_return(c,town,other):
 				reward += "\nReturn coach    •    "+preload("res://town_stories.gd").TITLES[other]+" if "+c.NAMES[other]+" first"
 			elif invite and town in c.winter.supplied:
 				reward += "\n"+("Spring seat already open" if c.outings.relief_links(c,town)&(1<<other) else "Open a spring seat")+" on "+c.NAMES[line]
