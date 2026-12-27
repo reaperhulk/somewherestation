@@ -1073,6 +1073,7 @@ func open(which: String,trade_preview := {}):
 		"brigade_coach": s.council.coach.shuttle.page(self,true)
 		"garden_shuttle": s.council.coach.shuttle.page(self)
 		"lantern_fair": s.council.coach.fair.page(self)
+		"works_evenings": s.council.coach.works.page(self)
 		"last_coach": s.council.coach.page(self)
 		"garden_letters": s.council.ditch.letters(self)
 		"transfer_yard": s.council.yard.page(self)

@@ -1433,6 +1433,17 @@ Look for a different miniature on each evening’s sill, from schoolbooks and a 
 
 Press **H** to highlight a shortest next move from your current position, then **Return** to drive it. There is no time limit. Finishing each evening raises passenger fares by $1 permanently, up to $6 total. Replay to beat your train count. Restarting or abandoning an evening keeps your records.
 
+#### Works evenings
+
+Between evenings in **Last coach**, press **T** to see [invitations from your freight partners](docs/works-invites.jpg). Press **O** to check which orders are still needed. Only shipments made after opening the ninth workplace count. Each buyer offers a different story depending on who supplied it. A single railway can open up to two specialist stories or three shared stories from the nine possible evenings.
+
+* **Specialist town** — Send two orders from the leading town to the same neighbour. The [extra coach](docs/works-extra.jpg) waits at the supplier. Run between those partners with it to seat three. Leave the line and the coach stays behind. For example, on Night supper you can gather [all three gardeners](docs/works-passengers.jpg) in Cottonwood and take them to Red Bluff together. To carry three back, pick up the coach at Red Bluff.
+* **Three works in each town** — Have both neighbours supply the same buyer to open a [shared depot evening](docs/works-shared.jpg). The [three-seat service](docs/works-rotate.jpg) rotates between that buyer’s two neighbours and the depot. Even an empty trip advances the timetable. You can use that to set up the next departure.
+
+Choose the buyer with **1–3**. All other departures seat one. Press **P** to [plan ahead](docs/works-timetable.jpg) and **H** for a hint. Green tickets mark three-seat trips. Gold takes 13–16 trips depending on the story. Finish or abandon the evening to get your regular fleet back.
+
+Getting everyone home earns [season tickets](docs/works-earned.jpg). Future through bookings in either direction pay an extra $2 on a specialist line or $1 on each shared line. Gold doubles that evening’s bonus. Replaying improves your record without paying the same bonus twice.
+
 #### Plan an evening
 
 Choose an evening and press **P** to [plan up to 18 trips](docs/coach-plan.jpg). Number keys add trips without running a train. Each ticket shows its destination, coach and riders’ initials. A dash marks an empty trip. Hover for the full names and route. The passenger list shows where everyone will be after the planned trips. With two coaches, **R** switches which one you plan for next.

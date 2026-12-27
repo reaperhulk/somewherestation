@@ -2890,7 +2890,10 @@ func _unhandled_input(event):
 		if desk.page=="lantern_fair" and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.coach.fair.key(desk,event.keycode)
 			return
-		if desk.page=="last_coach" and (event.keycode in range(KEY_1,KEY_6+1) or event.keycode in [KEY_F,KEY_B,KEY_G,KEY_H,KEY_R,KEY_P,KEY_C,KEY_Z,KEY_X,KEY_D]) and not event.is_command_or_control_pressed() and not event.alt_pressed:
+		if desk.page=="works_evenings" and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			service.council.coach.works.key(desk,event.keycode)
+			return
+		if desk.page=="last_coach" and (event.keycode in range(KEY_1,KEY_6+1) or event.keycode in [KEY_T,KEY_F,KEY_B,KEY_G,KEY_H,KEY_R,KEY_P,KEY_C,KEY_Z,KEY_X,KEY_D]) and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.coach.key(desk,event.keycode)
 			return
 		if desk.page=="builders_train" and not event.is_command_or_control_pressed() and not event.alt_pressed:

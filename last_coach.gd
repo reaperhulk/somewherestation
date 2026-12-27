@@ -2,7 +2,8 @@ extends RefCounted
 
 const GUESTS := preload("res://garden_visitors.gd").PEOPLE
 const STOPS := preload("res://water_trains.gd").NAMES
-const TITLES := ["School supper","The foundry bell","Matinee","Peach auction","A new bridge","Lantern night","The songbook","Bells together","A missing star","The pie judges","Lantern arch","Windows alight"]
+const TITLES := ["School supper","The foundry bell","Matinee","Peach auction","A new bridge","Lantern night","The songbook","Bells together","A missing star","The pie judges","Lantern arch","Windows alight",
+	"The directory","Night supper","A brass bell","Harvest tables","Orchard moon","Across the ditch","River lights","The hand press","Front row"]
 const LETTERS := [
 	"Nell brings the empty dishes back. Someone has tucked a spelling book inside.",
 	"Tomás hears the new bell from the orchard. He sets his watch by it.",
@@ -15,7 +16,16 @@ const LETTERS := [
 	"The little star winks over the painted moon. A boy in the wings pulls the string.",
 	"Each pie wins a ribbon. The judges ask for the recipe for the crust.",
 	"The first lantern clears the bridge with a thumb’s breadth to spare.",
-	"From the cab you can trace the whole line by the lights in the windows."
+	"From the cab you can trace the whole line by the lights in the windows.",
+	"Nell finds the forge listed under Home. She leaves it that way.",
+	"The whistle blows for supper. Every hand on the night shift lifts a peach in salute.",
+	"The smallest bell on stage rings clear to the foundry.",
+	"They fold up the last table. There is a whole pie underneath it.",
+	"Ada hangs the moon in a pear tree. The children find it there at breakfast.",
+	"The bridge holds all three gardeners and a wheelbarrow full of windfalls.",
+	"The singers lose their place when the river doubles every light.",
+	"The press rattles through the first act. By the interval every seat has a playbill.",
+	"Tomás stands up to applaud and spills a dozen peaches down the aisle."
 ]
 # Each column is a passenger. The last stop is always their own town.
 const ROUTES := [
@@ -30,8 +40,19 @@ const ROUTES := [
 	[[3,2,0,3,2,0],[3,0,2,0,1],[3,2,3,0,2]],
 	[[3,1,2,1,3,0],[3,2,1,3,2,1],[3,1,3,2,1,2]],
 	[[3,1,0,1,3,0],[3,0,3,1,0,1],[3,1,0,3,1,2]],
-	[[3,2,1,0,2,3,0],[3,2,0,3,1,2,1],[3,0,1,2,3,0,2]]
+	[[3,2,1,0,2,3,0],[3,2,0,3,1,2,1],[3,0,1,2,3,0,2]],
+	# Each group of three follows the buyer, then its two possible suppliers.
+	[[3,1,0,2,3,0],[3,1,0,2,0,1],[3,2,0,1,0,2]],
+	[[3,1,0,1,3,0],[3,1,0,2,0,1],[3,1,0,1,2]],
+	[[3,0,2,1,0],[3,2,0,2,0,1],[3,0,2,0,3,2]],
+	[[3,2,0,1,0],[3,0,1,2,3,1],[3,0,1,3,2]],
+	[[3,2,1,0,1,0],[3,0,2,1,2,1],[3,2,1,0,3,2]],
+	[[3,0,1,0,2,0],[3,0,1,0,2,1],[3,2,1,0,1,2]],
+	[[3,0,2,1,3,0],[3,0,2,1,2,1],[3,0,2,1,3,2]],
+	[[3,0,2,1,3,0],[3,1,2,0,1],[3,0,2,1,0,2]],
+	[[3,1,2,1,0],[3,0,2,1,2,1],[3,1,0,2,1,2]]
 ]
+var works := preload("res://works_evenings.gd").new()
 const START := [3,0,0,0]
 var best := [0,0,0,0,0,0]
 var gold := [false,false,false,false,false,false]
@@ -74,7 +95,7 @@ func choices(c,at: Array) -> Dictionary:
 	var groups := {}
 	add_choices(c,at,0,groups)
 	if fleet>=6: add_choices(c,at,0,groups,true)
-	if at.size()==5 and fleet<3: add_choices(c,at,4,groups)
+	if at.size()==5 and fleet in [1,2]: add_choices(c,at,4,groups)
 	return groups
 
 # Bit 4 identifies the relief coach. Old histories still identify the
@@ -97,9 +118,11 @@ func add_choices(c,at: Array,coach: int,groups: Dictionary,back := false):
 			if not bus&(1<<i) and path[index]==origin and index+1<path.size() and path[index+1]==to:
 				queue.append(i+1)
 		var room := seats(c,origin,to) if coach==0 else relief_seats(c)
+		if job>=works.FIRST: room = 3 if works.carries(job,at[4],origin,to) else 1
 		for offset in (queue.size() if queue.size()>room else 1):
 			var result := base.duplicate()
 			result[coach] = to
+			if job>=works.FIRST: result[4] = works.advance(job,at[4],origin,to)
 			for j in mini(room,queue.size()):
 				result[queue[(j+offset)%queue.size()]] += 1
 			groups[to+4*offset+4*coach+(REVERSE if back else 0)] = result
@@ -134,10 +157,15 @@ func departures(c) -> Dictionary:
 func begin(c,index: int):
 	plan.clear()
 	shuttle.reverse = false
+	if job>=works.FIRST: fleet = works.previous_fleet
 	job = index
 	current = 0
 	state = START.duplicate()
-	if job>=0 and fleet>=3:
+	if job>=works.FIRST:
+		works.previous_fleet = fleet
+		fleet = 0
+		state.append(works.initial(job))
+	elif job>=0 and fleet>=3:
 		shuttle.configure(c,fleet-3)
 		state.append(shuttle.route[0])
 	elif job>=0 and fleet: state.append(c.winter.supplied[fleet-1])
@@ -162,18 +190,33 @@ func record(n: int):
 	if n==par: gold[job] = true
 
 func pack() -> Array:
-	if not scores: return [best,job,history]
-	var data := [scores[0],job,history,fleet,scores[1],scores[2],current]
-	var festival: bool = job>=6 or fair.nights or fair.best
-	var extra: bool = festival or fleet>=6 or scores[6].max() or scores[7].max() or scores[8].max()
-	if extra or fleet>=3 or scores[3].max() or scores[4].max() or scores[5].max():
+	var active := job>=works.FIRST
+	var base := pack_regular(-1 if active else job,[] if active else history,works.previous_fleet if active else fleet)
+	if active or works.best.max(): return [base,job if active else -1,history if active else [],works.best]
+	return base
+
+func pack_regular(evening: int,runs: Array,mode: int) -> Array:
+	if not scores: return [best,evening,runs]
+	var data := [scores[0],evening,runs,mode,scores[1],scores[2],current]
+	var festival: bool = evening>=6 or fair.nights or fair.best
+	var extra: bool = festival or mode>=6 or scores[6].max() or scores[7].max() or scores[8].max()
+	if extra or mode>=3 or scores[3].max() or scores[4].max() or scores[5].max():
 		data.append_array(scores.slice(3,6))
-	if extra:
-		data.append_array(scores.slice(6))
+	if extra: data.append_array(scores.slice(6))
 	if festival: data.append(fair.pack())
 	return data
 
 func restore(c,data):
+	if not data is Array or c.ditch.count()!=9: return
+	if data.size()==4:
+		works.restore(c,self,data[3])
+		restore_regular(c,data[0])
+		if job<0 and data[1] is int and works.unlocked(c,data[1]) and data[2] is Array:
+			begin(c,data[1])
+			replay(c,data[2])
+	else: restore_regular(c,data)
+
+func restore_regular(c,data):
 	if c.ditch.count()!=9 or not data is Array or data.size() not in [3,7,10,13,14]: return
 	if not data[1] is int or data[1] not in range(-1,12 if data.size()==14 else 6) or not data[2] is Array: return
 	var extended: bool = data.size()>=7
@@ -201,7 +244,10 @@ func restore(c,data):
 	begin(c,data[1])
 	if job<0: return
 	if fleet in [1,2] and data[6] is int and data[6]==4: current = 4
-	for to in data[2]:
+	replay(c,data[2])
+
+func replay(c,runs: Array):
+	for to in runs:
 		var groups := choices(c,state)
 		if not to is int or not groups.has(to):
 			begin(c,-1)
@@ -248,11 +294,15 @@ func arrive(c,actual: int,notes: Array):
 	history.append(to)
 	hint = -1
 	if home(state):
-		if job>=6: fair.record(fleet-6,history.size())
+		if job>=works.FIRST:
+			works.record(job,history.size(),par)
+			var extra := works.premium(job-works.FIRST)
+			notes.append("Season tickets    •    +$%d "%extra+("on the partner line" if job%3 else "on each partner line"))
+		elif job>=6: fair.record(fleet-6,history.size())
 		else: record(history.size())
 		notes.append(LETTERS[job])
 		c.report = TITLES[job]+"    /    %d trains    •    "%history.size()+("Gold" if history.size()==par else "All home")
-		if job>=6:
+		if job in range(6,works.FIRST):
 			c.report += "    /    Fair %d of 6"%fair.nights.size()
 			if fair.nights.size()==6: notes.append("Lantern Fair    /    %d trains    •    +$%d passenger fares"%[fair.total(),fair.fee()])
 		begin(c,-1)
@@ -260,12 +310,14 @@ func arrive(c,actual: int,notes: Array):
 
 func start(ui,index: int):
 	if not available(ui.s.council): return
-	if index>=6 and not fair.permits(ui.s.council,index,fleet): return
-	var leaving := job>=6 and index<0
+	if index>=works.FIRST and not works.unlocked(ui.s.council,index): return
+	if index in range(6,works.FIRST) and not fair.permits(ui.s.council,index,fleet): return
+	var leaving := job in range(6,works.FIRST) and index<0
+	var leaving_works := job>=works.FIRST and index<0
 	begin(ui.s.council,index)
 	ui.game.store_progress()
 	ui.game.refresh()
-	ui.open("lantern_fair" if leaving else "last_coach")
+	ui.open("works_evenings" if leaving_works else "lantern_fair" if leaving else "last_coach")
 
 func send(ui,action: int):
 	var c = ui.s.council
@@ -281,6 +333,9 @@ func orient(action: int):
 func key(ui,code: int):
 	var c = ui.s.council
 	if not available(c): return
+	if code==KEY_T and job<0:
+		ui.open("works_evenings")
+		return
 	if code==KEY_F and job<0:
 		ui.open("lantern_fair")
 		return
@@ -324,7 +379,7 @@ func key(ui,code: int):
 func page(ui):
 	var c = ui.s.council
 	ui.sheet.add_theme_constant_override("separation",6)
-	ui.heading(("Lantern Fair    /    "+STOPS[fleet-6]+"    /    " if job>=6 else "Last coach    /    ")+("Six evenings" if job<0 else TITLES[job]))
+	ui.heading(("Works evening    /    " if job>=works.FIRST else "Lantern Fair    /    "+STOPS[fleet-6]+"    /    " if job>=6 else "Last coach    /    ")+("Six evenings" if job<0 else TITLES[job]))
 	if not available(c):
 		ui.copy("Finish the garden and any active service to take the visitors home.")
 	elif job<0:
@@ -368,6 +423,7 @@ func page(ui):
 		ui.button(row,"Abandon evening",start.bind(ui,-1),ui.INK)
 	var links := HBoxContainer.new()
 	ui.sheet.add_child(links)
+	if job<0 and available(c): ui.button(links,"T    Works evenings",key.bind(ui,KEY_T),ui.GREEN)
 	if c.markets.available(c):
 		ui.button(links,"Market days",ui.open.bind("market_days"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if ui.game.headgate and ui.game.headgate.cabinet.selected>=0:
@@ -390,6 +446,8 @@ func show_tickets(ui,at: Array,editable: bool):
 	elif editable and fleet:
 		var other: String = "Main" if current else "Relief"
 		ui.button(ui.sheet,(("Relief" if current else "Main")+" at "+STOPS[origin]+"    /    " if plan.editing else "")+"R    Switch to "+other+" at "+STOPS[at[4-current]],key.bind(ui,KEY_R),ui.INK)
+	elif job>=works.FIRST:
+		ui.label(ui.sheet,works.rule(self,at[4]),17,ui.GREEN,true)
 	elif not plan.editing:
 		ui.copy("Each ticket starts where its owner waits. Choose who boards for the next stop or run empty to fetch someone.")
 	for i in 3:
@@ -401,6 +459,7 @@ func show_tickets(ui,at: Array,editable: bool):
 	if not editable: return
 	if plan.editing:
 		if not fleet or fleet>=3: ui.label(ui.sheet,"Add a train from "+STOPS[origin],17,ui.GREEN,true)
+	elif job>=works.FIRST: ui.copy("Other trips seat one. "+("The timetable advances even when you run empty." if job%3==0 else "The extra coach moves only when you drive it between the partners."))
 	elif fleet>=6: ui.copy("The brigade boards first. Choose your train below. Both leave at once.")
 	elif fleet>=3: ui.copy("The shuttle boards first and reverses each trip. Choose the train’s destination below.")
 	elif fleet: ui.copy("Both coaches stay where you leave them. Three works in the lending town give the relief coach a third seat.")
@@ -417,6 +476,7 @@ func show_tickets(ui,at: Array,editable: bool):
 	for to in 4:
 		if to==origin: continue
 		var count := relief_seats(c) if current else seats(c,origin,to)
+		if job>=works.FIRST: count = 3 if works.carries(job,at[4],origin,to) else 1
 		var line_row := HBoxContainer.new()
 		ui.sheet.add_child(line_row)
 		var title = ui.label(line_row,STOPS[to]+"   /   %d "%count+("seat" if count==1 else "seats"),16,ui.INK)

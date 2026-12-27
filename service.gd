@@ -403,6 +403,9 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 		var links: int = council.orders.FARE*(sent[passenger].count(freight)+sent[freight].count(passenger))
 		tickets += links
 		if links and receipt!=null: receipt["Work orders"] = links
+		var season: int = council.coach.works.fee(passenger,freight)
+		tickets += season
+		if season and receipt!=null: receipt["Works evenings"] = season
 	if district.pledge<0 and album.selected<0 and freight==council.plans.partner and freight>=0 and passenger in range(3) and passenger!=freight:
 		tickets += council.plans.FEE
 		if receipt!=null: receipt["Freight partner"] = council.plans.FEE
@@ -941,7 +944,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 			var mixed = council.markets.mixed
 			if mixed.lanterns: data.set_value("station","hospital_lanterns",mixed.lanterns)
 			if mixed.number>1 or mixed.history or mixed.plan or mixed.pupils or mixed.sidings or mixed.night_stage or mixed.visiting: data.set_value("station","mixed_shift",mixed.pack())
-		if council.coach.job>=0 or council.coach.best.count(0)<6 or council.coach.fleet>=3:
+		if council.coach.job>=0 or council.coach.best.count(0)<6 or council.coach.fleet>=3 or council.coach.works.best.max():
 			data.set_value("station","last_coach",council.coach.pack())
 			if council.coach.plan.steps: data.set_value("station","coach_plan",council.coach.plan.steps)
 		if council.ditch.hub>=0:

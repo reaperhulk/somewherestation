@@ -34,8 +34,9 @@ func solve(c,w,start: Array) -> Array:
 		hints.clear()
 		context = rules
 	var bus: bool = w.fleet>=3
-	var double: bool = start.size()==5 and not bus
-	var first: int = start[0]|(start[4]<<2 if double or bus else 0)|(start[1]<<4)|(start[2]<<7)|(start[3]<<10)
+	var special: bool = w.job>=w.works.FIRST
+	var double: bool = start.size()==5 and not bus and not special
+	var first: int = start[0]|(start[4]<<2 if double or bus or special else 0)|(start[1]<<4)|(start[2]<<7)|(start[3]<<10)
 	if hints.has(first): return hints[first]
 	var paths: Array = w.ROUTES[w.job]
 	var goal := 0
@@ -50,7 +51,14 @@ func solve(c,w,start: Array) -> Array:
 	if first&~15==goal: return [0,-1]
 	# Seat counts depend on the network, not on the queue or the path.
 	var capacity := PackedByteArray()
-	for edge in 16: capacity.append(8*w.seats(c,edge/4,edge%4))
+	var bench := PackedByteArray()
+	if special:
+		for phase in 3:
+			for edge in 16:
+				capacity.append(24 if w.works.carries(w.job,phase,edge/4,edge%4) else 8)
+				bench.append(w.works.advance(w.job,phase,edge/4,edge%4)<<2)
+	else:
+		for edge in 16: capacity.append(8*w.seats(c,edge/4,edge%4))
 	var loan: int = 8*w.relief_seats(c) if double else 0
 	# Only two possible directions and eight passenger groups. Resolve
 	# the stops and seat priority once, outside the search loop.
@@ -97,8 +105,10 @@ func solve(c,w,start: Array) -> Array:
 					var edge := 4*origin+to
 					var mask := int(a==edge)+2*int(b==edge)+4*int(d==edge)
 					mask &= ~boarded
+					if special: edge += ((node>>2)&3)*16
 					var moves: PackedInt32Array = groups[(loan if coach else capacity[edge])+mask]
 					var moved := parked|(to<<shift)
+					if special: moved = (moved&~12)|bench[edge]
 					for offset in moves.size():
 						var after := moved+moves[offset]
 						if previous[after]>=0: continue

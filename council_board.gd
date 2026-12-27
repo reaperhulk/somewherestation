@@ -523,7 +523,9 @@ func sync(ui):
 						h.keys = [-14,-1]
 						ui.left.text = "Last coach    /    %d of 6 evenings"%(6-c.coach.best.count(0))
 						captions = ["Last coach\n"+("Take the gardeners home" if c.coach.job<0 else c.coach.TITLES[c.coach.job]+" from "+c.coach.STOPS[c.coach.state[c.coach.current]]),"Valley council\nRevisit the garden or seasons"]
-						if c.coach.job>=6:
+						if c.coach.job>=c.coach.works.FIRST:
+							ui.left.text = "Works evening    /    %d trains"%c.coach.history.size()
+						elif c.coach.job>=6:
 							ui.left.text = "Lantern Fair    /    Night %d of 6"%(c.coach.job-5)
 						if c.markets.available(c):
 							var market = c.markets

@@ -13,7 +13,16 @@ const OUT := [
 	["Someone borrowed my smallest file.", "I found gold paint on a peach.", "We’re one star short of the Dipper."],
 	["I’m saving room for the third pie.", "That’s my mother’s dish under the cloth.", "They’ve picked me to break the tie."],
 	["I measured it twice with this string.", "We bent the willow while it was green.", "The arch needs one more light."],
-	["I’m going to count the windows.", "We saved the last wick for the depot.", "I’ve brought the children’s lanterns."]
+	["I’m going to count the windows.", "We saved the last wick for the depot.", "I’ve brought the children’s lanterns."],
+	["Please spell my name with two Ls.", "Do we put the orchard under O or P for peaches?", "I drew a little map for the back."],
+	["Can you smell them through the paper?", "I picked these before the sun got hot.", "Save the softest one for the foreman."],
+	["I brought three files and my best ear.", "They need a note that carries past the trees.", "My cue is the little brass bell."],
+	["Six tables. I hope I counted the legs right.", "We set a place for every picker.", "I lent them the stage for a table."],
+	["I made a hook for the moon.", "The front row sits on peach boxes.", "We’ll hang the moon from that low branch."],
+	["Wait till you see the rivets shine.", "The old plank washed away in May.", "I’ll take the first basket across."],
+	["I put a candle in every jar.", "We’ll sing as soon as the river turns gold.", "Three verses, one for each town."],
+	["The press still smells of oil.", "I brought paper to wrap the playbills.", "I hope they kept my name above the fold."],
+	["I saved three chairs by the aisle.", "The children said to wear my good hat.", "The sellers have never seen the show."]
 ]
 const HOME := [
 	["One of them wrote my name in the book. In ink!", "Forty boots. Twenty children. Plenty of supper.", "I lost my place and they finished it for me."],
@@ -27,7 +36,16 @@ const HOME := [
 	["The teeth are full of brass dust.", "The little thief had stars in his pockets.", "There’s the seventh. Pull once for a twinkle."],
 	["I’ve saved you a slice of the third.", "I knew that crimp along the edge.", "I gave the blue ribbon to the oven."],
 	["The string shrank. Good thing I wrote it down.", "Every branch has taken the bend.", "My dressing room can spare one."],
-	["I lost count at the bend.", "See that flicker by the clock?", "They’ve put my name under every one."]
+	["I lost count at the bend.", "See that flicker by the clock?", "They’ve put my name under every one."],
+	["Two Ls, just as I asked.", "They printed both. Now we have two orchards.", "Someone drew our train on the map."],
+	["The juice ran right down my sleeve.", "The night hands saved me a place.", "He took the pit home to plant."],
+	["Only took two strokes of the file.", "I heard it from the far fence.", "The audience rang it for an encore."],
+	["Twenty-four legs and a spare.", "Nobody went home hungry.", "They swept the crumbs into my hat."],
+	["The hook held through the wind.", "Our youngest fell asleep in a box.", "We forgot to take the moon down."],
+	["The rivets held. I knew they would.", "You can wheel a cart right over it.", "I carried a basket back as well."],
+	["Every candle stayed alight.", "Even the ferryman sang along.", "We wrote a fourth verse on the train."],
+	["I’ll bring quieter gears next time.", "The children folded paper boats.", "My name went clear across the page."],
+	["They stood on the chairs to cheer.", "I lost my hat when I stood to clap.", "They knew the whole last song."]
 ]
 
 static func line(ticket: Array) -> String:
@@ -37,7 +55,7 @@ static func line(ticket: Array) -> String:
 # the waving arm. Reuse the carriage's existing material batches.
 static func keepsake(m,x: float,evening: int):
 	var p := Vector3(x-.047,1.344,.627)
-	match evening%6:
+	match ([0,3,1,3,2,4,5,0,3][evening-12] if evening>=12 else evening%6):
 		0:
 			for i in 2:
 				var book := p+Vector3(.013*i,.029*i,0)
