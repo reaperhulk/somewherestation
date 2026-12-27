@@ -104,6 +104,16 @@ func run():
 	var book = p.loans
 	assert(book.offers.size()==8)
 	verify(c,book)
+	assert(p.winter_costs==book.forecast)
+	case_key(KEY_W)
+	case_key(KEY_1)
+	case_key(KEY_W)
+	assert(p.loans.offers.all(func(o): return o.mail&1))
+	assert(p.winter_costs==book.forecast)
+	case_key(KEY_W)
+	case_key(KEY_X)
+	case_key(KEY_W)
+	book = p.loans
 	await shot("crew-loans")
 	# The same pilot line and same length can earn a different pull.
 	var best: Dictionary = book.offers.front()
@@ -127,9 +137,22 @@ func run():
 	assert(reload_game(s).council.tour.plan==t.plan)
 	case_key(KEY_X)
 	case_key(KEY_F)
+	assert(p.winter_costs.is_empty())
 	case_key(KEY_W)
 	case_key(KEY_1)
 	assert(t.plan==best.path)
+	var board = ui.sheet.get_node("TourBoard")
+	var tags := []
+	for ticket in board.rewards:
+		tags.append(board.rewards[ticket][0])
+		for row in 2:
+			var col: int = board.numbers[row].find(ticket)
+			assert(col>=0)
+			var cell := row*9+col
+			assert(board.rewards[ticket][1] in board._get_tooltip(board.origin(cell)+Vector2(20,20)))
+			if board.rewards[ticket][0]=="CREW": board.hover(cell)
+	assert("LOAN" in tags and "CREW" in tags)
+	await shot("crew-tickets")
 	ui.close()
 	while not c.finished(): dispatch(s,t.plan.front())
 	var saved = reload_game(s).council

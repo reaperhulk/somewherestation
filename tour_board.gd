@@ -15,6 +15,7 @@ var c
 var t
 var at := []
 var numbers := [[],[]]
+var rewards := {}
 var future := 0
 var loans := 0
 var status: Label
@@ -62,11 +63,21 @@ func refresh():
 		row.fill(0)
 	future = t.post
 	loans = t.relay_stops
+	rewards.clear()
+	var crews: int = t.loading_stops(t.freight_stars)
 	for step in t.plan.size():
 		var line: int = t.plan[step]
 		future |= t.connection(at,line)
 		var endpoint: int = t.relay_stop(at,line)
-		if endpoint>=0: loans |= 1<<endpoint
+		if endpoint>=0 and not loans&(1<<endpoint):
+			loans |= 1<<endpoint
+			rewards[step+1] = ["LOAN","Winter engine at "+c.NAMES[c.built[0]]+" and "+c.NAMES[endpoint]]
+		var star: int = t.star_at(at,line)
+		if star:
+			var stop: int = t.loading_stops(star)
+			if stop and not crews&stop:
+				crews |= stop
+				rewards[step+1] = ["CREW","Extra winter pull at "+c.winter.stop_names(c,stop)]
 		for row in 2:
 			if t.carries(at,row,line): numbers[row][at[row]] = step+1
 		at = t.advance(at,line)
@@ -168,8 +179,10 @@ func _get_tooltip(p: Vector2) -> String:
 	if i<0: return ""
 	var call: Array = t.queues[i/9][i%9]
 	var partner := ""
+	var number: int = numbers[i/9][i%9]
+	if rewards.has(number): partner = "\nTrain %d    /    "%number+rewards[number][1]
 	if call[2]<t.linked[call[1]]:
-		partner = "\nTrade partner    /    "+c.NAMES[c.orders.sent[call[1]][call[2]]]
+		partner += "\nTrade partner    /    "+c.NAMES[c.orders.sent[call[1]][call[2]]]
 	if i>=9 and t.feeders[call[1]]>=0:
 		partner += "\nFeeder    /    Collect on any coach calling at "+c.NAMES[t.feeders[call[1]]]
 	if i>=9 and t.meeting_line(call)>=0:
@@ -207,6 +220,7 @@ func _draw():
 	if not at: return
 	var font := get_theme_default_font()
 	var selected: int = t.queues[active/9][active%9][0] if active>=0 else -1
+	var ticket: int = numbers[active/9][active%9] if active>=0 else 0
 	for i in 18:
 		var row := i/9
 		var col := i%9
@@ -220,7 +234,7 @@ func _draw():
 			if row==1 and t.meeting_line(call)>=0:
 				draw_circle(mark,4,tint,false,2.)
 			else: draw_circle(mark,3,tint)
-		if selected==call[0]:
+		if (ticket and ticket==numbers[row][col]) or (not ticket and selected==call[0]):
 			draw_rect(Rect2(pos+Vector2(3,45),Vector2(PITCH-11,3)),Color.WHITE)
 	for row in 2:
 		draw_string(ui.title_font,Vector2(1,row*HEIGHT+31),["1   Coach","2   Freight"][row],HORIZONTAL_ALIGNMENT_LEFT,LEFT,17,INK)
@@ -231,6 +245,10 @@ func _draw():
 		var ink := INK if col<at[row] else PAPER
 		if col>at[row]: continue
 		var tag := "DONE" if col<t.cursor[row] else ("#"+str(numbers[row][col]) if col<at[row] else "+ ADD")
+		var number: int = numbers[row][col]
+		if rewards.has(number):
+			tag += " "+rewards[number][0]
+			ink = RED
 		if col==at[row] and t.transfer(at): tag = ("+ CREW" if t.meeting(at) else "+ PACT" if t.pact(at) else "+ FEED" if t.feeder(at)>=0 else "+ FREE" if t.pilot(at) else "+ BOTH") if row==0 else "+ SOLO"
 		draw_string(font,pos+Vector2(0,17),tag,HORIZONTAL_ALIGNMENT_CENTER,PITCH-5,12,ink)
 	for i in 18:

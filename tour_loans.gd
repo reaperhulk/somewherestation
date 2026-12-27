@@ -2,7 +2,7 @@ extends RefCounted
 
 # A through line always has the first workplace at one end. The other
 # endpoint fits in three bits above the three autumn mail connections.
-const Guide = preload("res://engine_route.gd")
+const Costs = preload("res://loan_costs.gd")
 var offers := []
 var offset := 0
 var per_page := 4
@@ -13,7 +13,7 @@ var spent := 0
 var start := 0
 var forecast := {}
 
-func compare(c,planner):
+func compare(c,planner,previous := {}):
 	var t = c.tour
 	var prefix: Array = t.cursor
 	var stars: int = t.freight_stars
@@ -46,16 +46,20 @@ func compare(c,planner):
 	compare_crews = not t.meetings.is_empty()
 	per_page = 3 if compare_crews else 4
 	offers.sort_custom(func(a,b): return [a.score,a.stops]<[b.score,b.stops])
+	# Repinning mail on the same sheet cannot change the winter yard.
+	# A new visit starts with an empty cache, even after a single move.
+	forecast = previous.duplicate()
 	price(c)
+	previous.merge(forecast)
 	rank_offers()
 
 func price(c):
 	var live = c.winter
 	destinations.clear()
-	forecast.clear()
 	for town in 3:
 		if town not in live.supplied and live.job in [-1,town]: destinations.append(town)
 	focus = destinations[0]
+	if offers.all(func(offer): return forecast.has(offer.key)): return
 	# Use a private graph. The pending winter timetable, the clock and
 	# numbered wagons must be untouched when comparing charter finishes.
 	var model = c.get_script().new()
@@ -71,6 +75,8 @@ func price(c):
 		w.engine_used = live.engine_used
 		w.clock_used = live.clock_used
 		w.star_used = live.star_used
+	var costs := Costs.new()
+	costs.prepare(model)
 	for offer in offers:
 		if forecast.has(offer.key): continue
 		w.reach = offer.stops
@@ -79,9 +85,7 @@ func price(c):
 		for town in destinations:
 			w.job = town
 			w.tracks = live.tracks.duplicate() if live.job>=0 else w.initial(model,town)
-			var guide = Guide.new()
-			guide.find(model)
-			totals[town] = guide.trains
+			totals[town] = costs.trains(model)
 		forecast[offer.key] = totals
 
 func total(offer) -> int:

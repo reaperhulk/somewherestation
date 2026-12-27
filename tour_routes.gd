@@ -9,6 +9,7 @@ var choices := []
 var all := {}
 var selected := []
 var loans
+var winter_costs := {}
 
 func via(t,pos: Array,line: int,memo: Dictionary,with_loans := false) -> Dictionary:
 	var bit: int = t.connection(pos,line)
@@ -54,6 +55,7 @@ func best_for(paths: Dictionary,required: int,collect := false) -> Array:
 func begin(ui,pos: Array,future: int):
 	var t = ui.s.council.tour
 	loans = null
+	winter_costs.clear()
 	at = pos.duplicate()
 	known = future
 	wanted = 0
@@ -70,7 +72,7 @@ func key(ui,code: Key):
 	var c = ui.s.council
 	if code==KEY_W and c.tour.pilots and c.winter.supplied.size()<3:
 		loans = preload("res://tour_loans.gd").new()
-		loans.compare(c,self)
+		loans.compare(c,self,winter_costs)
 		ui.open("tour_routes")
 		return
 	if code==KEY_ESCAPE:
