@@ -36,10 +36,15 @@ func running_parts():
 	# Keep moving parts ahead of the optional detail in both batches.
 	simple = Vector2i(groups[0].size(),groups[1].size())
 	trucks()
+	stake_bolts()
+
+# Square carriage hardware shares the truck timber batch. Keep it after
+# the cutoff so the distant car never submits individual bolt heads.
+func stake_bolts():
 	for side in [-1,1]:
 		for x in [-1.54,-.68,.31,1.11]:
 			for y in [.785,.912]:
-				part(Vector3(x,y,side*.577),Vector3(.028,.028,.018),BRASS,Vector3(PI/2,0,0),1)
+				part(Vector3(x,y,side*.577),Vector3(.025,.025,.018),BRASS)
 
 func select_detail(depth: float,pixels: float):
 	var small := depth*(24. if reduced else 20.)>pixels*.48

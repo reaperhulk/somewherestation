@@ -950,7 +950,9 @@ Open **Council → [town] yard → [Inspect wagon](docs/car-offer.jpg)** to [loo
 
 Allow more room to brake with a full car. For equal loads, [Red Bluff iron](docs/car-load-0.jpg) takes the longest to stop, followed by [Cottonwood apples](docs/car-load-1.jpg) and the [Silver Bend crew](docs/car-wave.jpg). Stop on gold at the **last** platform to add one extra unit of that supply to the council store. An ordinary delivery still brings in the whole load.
 
-Run `godot --headless -s tests/transfer_car.gd -- --integration` to check all 18 loads, rerouting, clearance and the saved delivery bonus. At a distance the wagon drops 1,472 triangles of running gear and fittings before any further distance culling. That measures geometry, not Mac frame time.
+Run `godot --headless -s tests/transfer_car.gd -- --integration` to check all 18 loads, rerouting, clearance and the saved delivery bonus. At a distance the wagon drops 960 triangles of running gear and fittings before any further distance culling.
+
+The flatcar now uses square brass bolt heads on its eight stake pockets. Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/flatcar_budget.gd -- --integration --pictures` on a Vulkan display to compare the round and square fittings. Nine fixed-camera comparisons across Eco, Balanced and Ultra with five loads of iron, five apple crates or [five waving crew](docs/flatcar-crew.jpg) saved 512 visible triangles per close-up and 320–512 shadow triangles. Draw counts were unchanged. These Linux software Vulkan measurements cover submitted geometry. Apple GPU frame times remain unmeasured.
 
 The wagon now keeps the fruit and wooden heads visible when you pull back. [Compare the old view on the left with the new one on the right](docs/transfer-wide.png). These are enlarged crops of the Balanced preset at 720p. Zoom in for the full [iron load](docs/transfer-0-close.jpg), [orchard crates](docs/transfer-1-close.jpg) and [painted crew](docs/transfer-2-close.jpg). At fewer than 28 internal pixels per model unit, the car switches to simpler load geometry. It switches back above 34 to avoid flicker. Both bodies share the moving drawbar’s position.
 
@@ -4375,9 +4377,9 @@ The market wagon drops crate trim and truck fittings at middle distance, then si
 
 | Five crates | Close | Middle | Wide |
 |---|---:|---:|---:|
-| Tin | 3,920 | 1,248 | 1,104 |
-| Fruit | 4,780 | 2,588 | 1,294 |
-| Cloth | 4,700 | 1,628 | 1,324 |
+| Tin | 3,408 | 1,248 | 1,104 |
+| Fruit | 4,268 | 2,588 | 1,294 |
+| Cloth | 4,188 | 1,628 | 1,324 |
 
 All three brake plates on both sides add 1,112 triangles up close. They share the wagon’s existing mesh batches and add zero triangles at middle and wide distances. The wide view keeps five apples on every fruit crate in a staggered pattern, saving 250 triangles on a full wagon. These are geometry counts for the wagon alone.
 
