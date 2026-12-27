@@ -1942,6 +1942,12 @@ Check the town beside each group’s name. The special seats up to three groups 
 
 For example, [the packers and track hands](docs/special-board.jpg) both need Silver Bend. The packers work in Cottonwood, so both groups can ride the Orchard wagon there. Run the Orchard Flyer and the school gardeners can ride with them to Cottonwood. On the [passenger timetable](docs/special-plan.jpg), the Flyer is the only first departure that can earn gold in seven trains.
 
+**Paintings at the depot.** Finish a town special for the picnic, blossom day or dance. Each host sends [one enamel painting](docs/enamel-earned.jpg) and adds $1 to its passenger booking bonus. You can take your time. A slower special keeps your existing gold ticket and still earns the painting. Repeating the same outing pays the bonus once per booking.
+
+From Spring excursions press **C → T → V** to see [the depot wall](docs/enamel-depot.jpg). **1** moves between [the hosts’ notes](docs/enamel-seeds.jpg) and the full set. **2** or **Esc** returns to the timetable. The panels follow your construction choices. Red Bluff paints the bridge, Cottonwood follows an apple harvest, Silver Bend puts on a show and the Valley fair brings a panel from each town.
+
+Older saves receive paintings for specials still listed as the best train for an outing. If another train replaced that record before this update, run the special again. The three panels share one mesh surface and the carriage enamel texture. They cast no extra shadows and disappear beyond 16 world units.
+
 **The three painted windows.** Fill all three seats on a town special. Press **P** aboard, then **1**, **2** and **3** to follow the [conversation](docs/orchard-reply.jpg) across the coach. Click a painting or press **F** to see it up close. Use **←** and **→** to page through the pictures. **F** returns to the passengers and **P** resumes the train. **R** still inspects the workplace badge.
 
 * [First shift](docs/special-sequence-0.jpg) follows a sunrise over the cut, the new truss bridge and the engine crossing it.

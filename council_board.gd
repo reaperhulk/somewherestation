@@ -757,6 +757,13 @@ func sync(ui):
 	if ui.game.at_route_sign():
 		ui.instruction.text = "Shift Return    •    Freight pair"+("    /    Return    •    Pickup" if c.orders.ready(c,site) else "")
 		if ui.game.landmarks[site].evening>=0: ui.instruction.text += "    /    Shift E    •    Carving"
+	if ui.game.enamel and ui.game.enamel.here(ui.game):
+		var art = ui.game.enamel
+		var next: int = art.next()
+		h.keys = [-31,-32]
+		captions = [("Read "+c.NAMES[next]+"’s note" if next>=0 else "See all paintings"),"Back to spring specials"]
+		ui.left.text = "Depot paintings" if art.chosen<0 else c.NAMES[art.chosen]+"    •    +$1 per booking"
+		ui.instruction.text = "Each painting earns $1 more per passenger booking in its town." if art.chosen<0 else art.NOTES[c.outings.Special.kind(c)][art.chosen]
 	for i in 2:
 		h.shunts[i].hide()
 		h.trains[i].get_parent().visible = i<captions.size()
@@ -768,6 +775,11 @@ func choose(ui,line: int,recipient := -1,guest := false):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-31: ui.game.enamel.visit(ui.game,ui.game.enamel.next())
+	elif line==-32:
+		ui.game.reset_view()
+		ui.game.update_view()
+		ui.open("town_special")
 	elif line==-30: ui.game.night_office.letters.cycle(ui.game)
 	elif line==-28:
 		if ui.game.cistern_visit>=0: ui.game.cisterns[ui.game.cistern_visit].turn(ui.game)

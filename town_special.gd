@@ -73,6 +73,8 @@ static func page(ui,practice: bool):
 		ui.label(row,("◆  " if i==city else "     ")+(c.NAMES[i] if i<3 else "All towns"),16,color,true).custom_minimum_size.x = 155
 		ui.label(row,RULES[i],16,color).custom_minimum_size.x = 618
 	ui.copy("When the rule applies, take up to three groups bound for stops on your train. Otherwise, ordinary seats apply. Compare gold targets below.").custom_minimum_size.x = 775
+	if not practice:
+		ui.copy("Finish a special to hang its painting at the depot and earn $1 more per booking in the host town.").custom_minimum_size.x = 775
 	var sample = o.get_script().new()
 	sample.sponsor = planner.preview_host if practice else o.sponsor
 	for host in 3:
@@ -80,6 +82,10 @@ static func page(ui,practice: bool):
 		var normal: int = sample.target
 		sample.prepare(c,host,ID)
 		var summary: String = o.EVENTS[host]+"    /    Ordinary %d    •    "%normal+TITLES[city]+" %d trains"%sample.target
+		if not practice and o.panels&(1<<host): summary += "    ★    +$1"
 		if practice: ui.label(ui.sheet,summary,18,ui.GREEN,true)
 		else: ui.button(ui.sheet,str(host+1)+"    "+summary,o.start.bind(ui,host,ID),ui.GREEN if sample.target<normal else ui.INK)
-	ui.button(ui.sheet,"Esc    Back to coaches",ui.open.bind("coach_forecast" if practice else "spring_coaches"),ui.INK)
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	if not practice and o.panels: ui.button(row,"V    Depot paintings",ui.game.enamel_view,ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(row,"Esc    Back to coaches",ui.open.bind("coach_forecast" if practice else "spring_coaches"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

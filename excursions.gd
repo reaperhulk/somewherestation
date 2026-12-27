@@ -27,6 +27,14 @@ var feeder_base := -1
 const Special := preload("res://town_special.gd")
 var special := -1
 var special_ride := -1
+var panels := 0
+
+func restore_panels(mask: Variant):
+	panels = 0
+	for i in 3:
+		if best[i] and (records[i]==Special.ID or (mask is int and mask in range(8) and mask&(1<<i))):
+			panels |= 1<<i
+
 const PIONEER := 13
 var pioneer_stops := []
 var invitation := {}
@@ -333,7 +341,7 @@ func count() -> int:
 
 func fee(town: int) -> int:
 	if town not in range(3) or best[town].is_empty(): return 0
-	return (4 if town==sponsor else 2)+(2 if gold[town] else 0)+cards.count(cards.mailed[town])
+	return (4 if town==sponsor else 2)+(2 if gold[town] else 0)+cards.count(cards.mailed[town])+int(bool(panels&(1<<town)))
 
 # Each round of building fills one queue. Each party visits its workplace
 # and the outing. Local hosts exchange visits with the other two towns.
@@ -781,6 +789,9 @@ func arrive(c,line: int,notes: Array):
 		c.report = guests+"    •    "+c.NAMES[line]
 		return
 	if sponsor<0: sponsor = host
+	if charter==Special.ID and not (panels&(1<<host)):
+		panels |= 1<<host
+		notes.append(c.NAMES[host]+" sent a painting for the depot. +$1 per passenger booking here. Spring specials → V to visit.")
 	var won := history.size()==target
 	# Keep an earned ticket even if a faster charter misses its stricter par.
 	if not best[host] or (won and not gold[host]) or (won==gold[host] and history.size()<best[host].size()):

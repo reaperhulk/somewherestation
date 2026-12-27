@@ -74,6 +74,30 @@ func survey():
 	print("Spring specials ",wins," faster, ",longer," slower of ",totals," triples ",triples," verified ",positions," positions")
 	assert(wins.min()>0 and triples.min()>0)
 
+# Keep a gold ordinary record while a leisurely special earns the panel.
+func late_special(s):
+	var c = s.council
+	var o = c.outings
+	o.begin(c,0)
+	while o.host>=0: dispatch(s,o.suggest(c))
+	assert(o.panels==2 and o.gold[0])
+	var price: int = o.fee(0)
+	o.begin(c,0,o.Special.ID)
+	while o.host>=0:
+		var line: int = o.suggest(c)
+		for i in 6:
+			var seats: Array = o.riders(c,o.at,i)
+			if seats and o.distance(c,o.step(o.at,seats))>=o.distance(c,o.at):
+				line = i
+				break
+		dispatch(s,line)
+	assert(o.records[0]==-1 and o.gold[0] and o.fee(0)==price+1)
+	var saved = reload_game(s).council.outings
+	assert(saved.panels==3 and saved.fee(0)==price+1)
+	for bad in [-1,8,"3",null]:
+		saved.restore_panels(bad)
+		assert(saved.panels==2)
+
 func run():
 	if not render: survey()
 	game = preload("res://station.tscn").instantiate()
@@ -148,6 +172,39 @@ func run():
 		assert(saved.host==o.host and saved.charter==o.charter)
 		if o.host>=0: assert(saved.at==o.at and saved.target==o.target)
 		else: assert(saved.records[1]==o.Special.ID and saved.gold[1])
+	assert(o.panels==2 and reload_game(s).council.outings.panels==2)
+	if not render: late_special(reload_game(s))
+	var quote: int = s.pair_quote(1,0)
+	o.restore_panels(0)
+	assert(o.panels==2)
+	o.panels = 0
+	assert(s.pair_quote(1,0)==quote-1)
+	o.restore_panels(7)
+	assert(o.panels==2)
+	game.refresh()
+	assert(game.enamel.displayed==2)
+	for host in [0,2,1]:
+		o.begin(c,host,o.Special.ID)
+		while o.host>=0: dispatch(s,o.suggest(c))
+		assert(o.panels&(1<<host))
+	assert(o.panels==7 and reload_game(s).council.outings.panels==7)
+	assert(o.fee(1)==7+o.cards.count(o.cards.mailed[1]))
+	game.refresh()
+	assert(game.enamel.displayed==7 and game.enamel.mesh.get_surface_count()==1)
+	ui.open("town_special")
+	await shot("enamel-earned")
+	case_key(KEY_V)
+	assert(ui.page=="" and game.focus==game.Enamel.FOCUS)
+	await capture("enamel-depot")
+	for i in 3:
+		case_key(KEY_1)
+		assert(game.enamel.chosen==i and ui.instruction.text==game.enamel.NOTES[1][i])
+		if i==1: await capture("enamel-seeds")
+	case_key(KEY_1)
+	assert(game.enamel.chosen==-1)
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="town_special" and not game.enamel.here(game) and not game.enamel_hint)
+	assert(game.camera.fov==37. and -31 not in ui.chapter.keys)
 	DirAccess.remove_absolute(slot)
 	if render:
 		for frame in 12: await RenderingServer.frame_post_draw

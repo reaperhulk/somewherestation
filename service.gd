@@ -954,6 +954,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if council.orders.returns.max(): data.set_value("station","return_wagons",council.orders.returns)
 		if council.outings.host>=0 or council.outings.sponsor>=0:
 			data.set_value("station","excursions",council.outings.pack())
+			if council.outings.panels: data.set_value("station","depot_enamel",council.outings.panels)
 			if council.mail.seals.max(): data.set_value("station","spring_seals",council.mail.seals)
 			if council.outings.signers.max(): data.set_value("station","spring_signers",council.outings.signers)
 			if council.markets.school_routes: data.set_value("station","school_routes",council.markets.school_routes)
@@ -1481,6 +1482,7 @@ func try_restore(path: String) -> int:
 	council.winter.restore_roster(data.get_value("station","builder_roster",[]))
 	council.clocks.restore(council,data.get_value("station","town_clocks",[]))
 	council.outings.restore(council,data.get_value("station","excursions",[]),self)
+	council.outings.restore_panels(data.get_value("station","depot_enamel",0))
 	council.outings.Returns.restore(self,data.get_value("station","spring_signers",[]))
 	council.markets.restore_roads(council,data.get_value("station","school_routes",0))
 	council.outings.cards.restore(council.outings,data.get_value("station","spring_cards",[]))

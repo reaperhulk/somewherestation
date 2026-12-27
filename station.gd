@@ -2042,6 +2042,16 @@ func bluff_table_view(town: int):
 	desk.instruction.text = service.parcels.supper(service)
 	update_view()
 
+var enamel
+var enamel_hint := false
+const Enamel = preload("res://depot_enamel.gd")
+
+func enamel_view():
+	if not enamel or moving: return
+	desk.close()
+	reset_view()
+	enamel.visit(self,-1)
+
 var wire_lamps
 var headgate
 
@@ -2079,6 +2089,13 @@ func refresh():
 		headgate = preload("res://headgate.gd").new()
 		headgate.build(ditch,service.council.coach,service.council.markets)
 		add_child(headgate)
+	if not moving and service.council.outings.panels:
+		if not enamel:
+			enamel = Enamel.new()
+			scenery.add_child(enamel)
+			scenery.depot_only.append(enamel)
+			enamel.visible = not scenery.cut_open
+		enamel.mount(service.council)
 	if not moving and service.council.midnight.visits:
 		if not wire_lamps:
 			wire_lamps = preload("res://wire_lamps.gd").new()
@@ -2596,6 +2613,9 @@ func _unhandled_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if desk.page=="" and enamel and enamel.here(self) and event.keycode==KEY_ESCAPE:
+				desk.chapter.board.choose(desk,-32)
+				return
 			if desk.page=="evening_carving":
 				if event.keycode==KEY_ESCAPE: desk.close()
 				return
@@ -2947,6 +2967,9 @@ func _unhandled_input(event):
 		if desk.page in ["town_special","special_forecast"] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			if event.keycode==KEY_ESCAPE:
 				desk.open("spring_coaches" if desk.page=="town_special" else "coach_forecast")
+				return
+			if desk.page=="town_special" and event.keycode==KEY_V:
+				enamel_view()
 				return
 			if desk.page=="town_special" and event.keycode in range(KEY_1,KEY_3+1):
 				var spring = service.council.outings
@@ -5279,6 +5302,12 @@ func update_view():
 		desk.update()
 	var stage_wide: bool = stage_stop and stage_stop.watching and not stage_stop.close and not stage_stop.reading
 	camera.fov = 54. if stage_wide else 37.
+	# Stay inside the platform crowd while reading the depot panels.
+	var viewing_enamel: bool = enamel!=null and enamel.here(self)
+	if viewing_enamel: camera.fov = 105. if enamel.chosen<0 else 76.
+	if viewing_enamel!=enamel_hint:
+		enamel_hint = viewing_enamel
+		desk.chapter.sync()
 	# Fit two waving guests between the platform and the parked coach.
 	if not follow and moving and bluff and bluff.juniper and bluff.companion>=0 and is_equal_approx(focus.x,-34.76) and distance<1.:
 		camera.fov = 101.
