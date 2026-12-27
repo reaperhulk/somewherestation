@@ -304,7 +304,7 @@ func refresh():
 	shunt.tooltip_text = ""
 	engine.visible = not yard.plan and (yard.free_pulls(c) or yard.credit)
 	engine.tooltip_text = "Pull one wagon to the front before planning. "+c.NAMES[yard.engine_home(c.built)]+" lends its engine once per job."
-	if yard.reach: engine.tooltip_text = "One free pull per delivery. Choose "+yard.engine_names(c)+"."
+	if yard.shared_stops(): engine.tooltip_text = "One free pull per delivery. Choose "+yard.engine_names(c)+"."
 	shunt.visible = yard.credit or yard.siding>=0
 	shunt.disabled = not yard.can_shunt(c)
 	shunt.text = "S    Shunt at "+c.NAMES[yard.plan.front()]+"    •    Free, no departure" if yard.can_shunt(c) else "Free shunt saved    •    Use when a local is first in your plan"
@@ -340,7 +340,7 @@ func refresh():
 	schedule.text = "Plan with 1–6. Drive the first train to move wagons. Other routes leave them in place."
 	if not numbers and engine.visible:
 		schedule.text = "W    "+c.NAMES[yard.engine_home(c.built)]+" lends the engine. Open it and press H for a freight route." if not yard.engine_used else "W    Gold shunt available. Open the switch engine and press H for a freight route."
-		if yard.reach and not yard.engine_used:
+		if yard.shared_stops() and not yard.engine_used:
 			schedule.text = "W    One free engine pull    /    "+yard.engine_names(c)
 		elif yard.clock_ready(c):
 			schedule.text = "W    Free clock pull at "+c.NAMES[c.plans.host]+"    •    H inside the switch engine finds a freight route."

@@ -33,6 +33,7 @@ var star_used := false
 var loading_stops := 0
 const Guide = preload("res://engine_route.gd")
 var reach := 0
+var trade_stops := [0,0,0]
 var clock_used := false
 var reserve_gold := false
 var workshop_used := false
@@ -407,12 +408,16 @@ static func engine_home(sites: Array) -> int:
 
 # A relay lets both ends borrow the same engine once per consignment.
 func fit_engine(c):
+	for town in 3: trade_stops[town] = c.orders.winter_stops(c,town)
 	loading_stops = c.tour.loading_stops(c.tour.freight_stars)
 	reach = c.tour.relay_stops
 	if reach: reach |= 1<<c.built[0]
 
+func shared_stops() -> int:
+	return reach | (trade_stops[job] if job>=0 else 0)
+
 func engine_stops(sites: Array) -> int:
-	return reach | (1<<engine_home(sites))
+	return shared_stops() | (1<<engine_home(sites))
 
 func engine_names(c) -> String:
 	return stop_names(c,engine_stops(c.built))
@@ -844,6 +849,8 @@ func page(ui):
 			if c.peddler.partners[town]>=0: extra += "    •    Pact with "+c.NAMES[c.peddler.partners[town]]
 			if c.plans.school_town()==town and not credit: extra += "    •    Free shunt"
 			if town not in c.built and supplied.size()<2: extra += "    •    Teamsters for later jobs"
+			var sidings: int = c.orders.winter_stops(c,town)
+			if sidings: extra += "\nTrade sidings    /    "+stop_names(c,sidings)
 			if town==next: extra += "    ★    Planned next"
 			ui.button(ui.sheet,c.NAMES[town]+"    /    "+TARGETS[town]+extra,accept.bind(ui,town),ui.RED if town==next else ui.GREEN)
 	var links := HBoxContainer.new()

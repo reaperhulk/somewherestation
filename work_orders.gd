@@ -50,6 +50,45 @@ func bonus(c,line: int) -> Array:
 					out[town if returns[town]&(1<<rank) else other] += 1
 	return out
 
+# The printed tour fixes the cutoff for each town. Later shipments
+# give the existing engine access to the receiving partner's siding.
+func winter_stops(c,town: int) -> int:
+	var mask := 0
+	for rank in range(c.tour.linked[town],sent[town].size()):
+		mask |= 1<<sent[town][rank]
+	return mask
+
+# Quote the same engine-only routes as W → H. Never spend the player's
+# credit, stamp a manifest or disturb an active yard to compare partners.
+func winter_costs(c,town: int) -> Dictionary:
+	var live = c.winter
+	if c.built.size()!=9 or live.job>=0 or town in live.supplied: return {}
+	var w = live.get_script().new()
+	w.supplied = live.supplied.duplicate()
+	w.job = town
+	w.credit = live.credit or c.plans.school_town()==town
+	w.prepare(c)
+	w.tracks = w.initial(c,town)
+	var model := {"winter":w,"plans":c.plans,"built":c.built}
+	var costs := {}
+	var existing: int = w.trade_stops[town]
+	for partner in 3:
+		if partner==town: continue
+		w.trade_stops[town] = existing | (1<<partner)
+		var guide = w.Guide.new()
+		guide.find(model)
+		costs[partner] = guide.trains
+	return costs
+
+func winter_offer(c,town: int,other: int) -> String:
+	var w = c.winter
+	if town in w.supplied: return ""
+	var stops: int = winter_stops(c,town) | (1<<w.engine_home(c.built))
+	if c.tour.relay_stops: stops |= c.tour.relay_stops | (1<<c.built[0])
+	if stops&(1<<other): return "Engine already serves this siding"
+	if w.job==town and w.engine_used: return "Engine loan already used"
+	return w.TARGETS[town]+"    •    Add "+c.NAMES[other]+" siding"
+
 func shipment(town: int,rank: int) -> String:
 	return preload("res://closing_tour.gd").FREIGHT[town][rank]
 
@@ -74,7 +113,9 @@ func settle(s,town: int,other: int,rank: int,guest := false) -> String:
 	if c.built.size()<9:
 		c.stock[other] += 2
 		reward = "+2 "+c.GOODS[other]+"    •    "+reward
-	else: reward = c.NAMES[corridor(c,town,other)]+"    +$2 per paid trip"
+	else:
+		reward = c.NAMES[corridor(c,town,other)]+"    +$2 per paid trip"
+		c.winter.fit_engine(c)
 	var result: String = shipment(town,rank)+" to "+c.NAMES[other]+"    •    "+reward
 	entry.notes.append(result)
 	c.report = result
@@ -127,7 +168,10 @@ func page(ui):
 			var perk: String = c.PERKS[rank] if c.built.size()<8 else c.ENDINGS[c.home]
 			if c.built.size()<8: perk += "    •    "+c.Bids.TERMS[i]
 			ui.button(ui.sheet,title+"\n"+perk+"    •    "+JOBS[i]+" for "+shipment(i,rank).to_lower(),plan.bind(ui,i),ui.RED if i==c.goal() else ui.INK)
-	else: ui.copy("Every completed order earns $2 on future paid trips between those towns. Pickup jobs are still open after the last work.")
+	else:
+		var tip := "Each order earns $2 per paid trip between the towns."
+		if c.winter.supplied.size()<3: tip += " A new partner can also open a siding for the sender’s winter delivery."
+		ui.copy(tip)
 	if count(c): ui.label(ui.sheet,"Orders waiting    /    Pick a workplace",18,ui.RED,true)
 	for town in 3:
 		if ready(c,town):
@@ -204,7 +248,11 @@ func details(ui):
 	ui.copy(c.STORY[town][rank])
 	ui.label(ui.sheet,"Drive "+c.NAMES[town]+"    •    "+JOBS[town],19,ui.GREEN,true)
 	ui.copy(BRIEF[town]+" Brake on gold to sign. You can retry missed orders.")
-	ui.copy("Your partner sets the route for these guests and goods on tour." if c.built.size()<9 else "Choose a permanent trade partner. The closing timetable is already printed.")
+	ui.copy("Your partner sets the route for these guests and goods on tour." if c.built.size()<9 else "Choose a permanent partner. The tour stays as printed.")
+	var costs := winter_costs(c,town)
+	if c.built.size()==9 and town not in c.winter.supplied and not (c.winter.job==town and c.winter.engine_used):
+		ui.copy("For "+c.winter.TARGETS[town]+", you can use your one free engine pull at your partner’s siding.")
+	if costs: ui.copy("Train counts assume you supply "+c.NAMES[town]+" next with today’s crews and no workshop moves.")
 	var pairs := {}
 	for pair in Pairs.notes(c).values():
 		if not pair.has("met") and pair.ready and pair.source==town: pairs[pair.recipient] = pair
@@ -215,6 +263,10 @@ func details(ui):
 		if c.built.size()<9 and crew_link(c,town,other): guests.append(other)
 		var line := corridor(c,town,other)
 		var reward := terms(c,line,other,other)
+		if c.built.size()==9:
+			var access := winter_offer(c,town,other)
+			if access: reward += "\n"+access
+			if costs: reward += "    •    "+("1 train" if costs[other]==1 else "%d trains"%costs[other])
 		if other in guests: reward += "\n"+forecast(c,town,other,false)
 		var label: String = "Send to "+c.NAMES[other]+"    /    "+reward
 		if pairs.has(other): label += "\n★ Pair    /    "+pairs[other].reward

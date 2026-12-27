@@ -60,7 +60,7 @@ func show_yard(desk):
 	ui.heading("Switch engine    /    "+yard.TARGETS[yard.job])
 	var home: String = c.NAMES[yard.engine_home(c.built)]
 	var offer := home+" opened three works first. Its first pull each job is free."
-	if yard.reach: offer = "Tour crews share one free pull per delivery. Choose "+yard.engine_names(c)+"."
+	if yard.shared_stops(): offer = "Crews share one free pull per delivery. Choose "+yard.engine_names(c)+"."
 	if yard.engine_used: offer = "The engine loan is used for this job."
 	if c.plans.host>=0:
 		offer += " "+c.NAMES[c.plans.host]+(" used its clock pull." if yard.clock_used else " has an extra free clock pull.")

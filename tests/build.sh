@@ -154,6 +154,7 @@ run_suite winter Winter -- --integration
 run_suite yard_drag "Yard drag" -- --integration
 run_suite wagon_tags "Wagon tag" -- --integration
 run_suite switch_engine "Switch engine" -- --integration
+run_suite late_trade "Late trade" -- --integration
 run_suite winter_workshop "Winter workshop" -- --integration
 run_suite teamsters "Teamsters" -- --integration
 run_suite winter_bay "Winter bay" -- --integration

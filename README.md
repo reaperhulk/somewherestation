@@ -1010,6 +1010,16 @@ Finish by braking on gold at the main platform. Missing a cue or using **Esc** f
 
 A delivery gives two supplies from the partner immediately. With the local crew loading, every future two-stop train connecting the towns brings one extra supply from that partner until the ninth work opens. For example, forge tongs sent to Cottonwood bring food on the Valley Limited. Send them to Silver Bend instead for extra hands on the Canyon Mail. See the running totals in [Orders](docs/trading-links.jpg). After nine works, each link earns $2 on matching paid passenger and freight pairs in either direction. Unfinished orders remain available.
 
+#### Choose a winter trade partner
+
+Once the ninth workplace opens, each new delivery lets the switch engine use the receiving town’s siding for the sending town’s winter job. Send Red Bluff’s tongs to Silver Bend and you can pull a wagon forward there while building Red Bluff’s snow fences. When you move on to Cottonwood’s pantry, Cottonwood’s own trade partners take over.
+
+[Compare both partners](docs/late-choice.jpg) before driving. When the yard is idle, each button shows the freight trains needed if you supply the sending town next. The estimates use the current crews, switch engine and available shunts. Workshop moves can shorten the route further. Look for **Trade sidings** on the [winter delivery](docs/late-winter.jpg), then press **W → H** in the yard for a route. In the example, [pulling wagon 8 at Silver Bend](docs/late-engine.jpg) saves one departure.
+
+The engine still lends one pull per delivery. Another order can open a siding during a job, even after you reload. It cannot restore a spent pull. Earlier orders keep their printed tour tickets. Orders after winter still earn the fare bonus.
+
+Run `godot --headless -s tests/late_trade.gd -- --integration` to compare the two partners for every town with a workplace across 192 construction paths. With only the switch engine available, changing partners changed the minimum first-job train count in 192 of 570 comparisons (68 Red Bluff, 66 Cottonwood and 58 Silver Bend).
+
 #### Invite a loading crew
 
 A crew badge unlocks [**Invite** on work orders](docs/guest-loader.jpg) in either direction between your first workplace and the qualified town. Before the ninth opening, choose who loads each order. Both choices keep the same trade partner, immediate payment and booked route. The loading crew changes the driving task and the extra supply on every later connecting train during construction.

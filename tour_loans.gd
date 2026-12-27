@@ -63,6 +63,7 @@ func price(c):
 	var w = model.winter
 	w.supplied = live.supplied.duplicate()
 	w.prepare(model)
+	for town in 3: w.trade_stops[town] = c.orders.winter_stops(c,town)
 	if live.job>=0:
 		w.engine_used = live.engine_used
 		w.clock_used = live.clock_used
@@ -124,7 +125,7 @@ func page(ui,planner):
 		var offer: Dictionary = offers[i]
 		var names := []
 		for town in 3:
-			if offer.stops&(1<<town): names.append(c.NAMES[town])
+			if (offer.stops | c.orders.winter_stops(c,focus))&(1<<town): names.append(c.NAMES[town])
 		var title := "%d    %s    "%[i+1,"Engine serves" if used else "Free pull at"]+" / ".join(names)
 		var n: int = spent+offer.path.size()
 		var cost := total(offer)

@@ -12,6 +12,8 @@ func prepare(c):
 	if c.built.size()==9:
 		model = c.get_script().new()
 		model.home = c.home
+		model.orders.sent = c.orders.sent.duplicate(true)
+		model.tour.linked = c.tour.linked.duplicate()
 		model.tour.relay_stops = c.tour.relay_stops
 		model.built = c.built.duplicate()
 		model.plans.partner = c.plans.partner
