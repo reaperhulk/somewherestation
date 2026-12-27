@@ -1,6 +1,6 @@
 extends HBoxContainer
 
-# Either keep the teacher's full load or coast four yards to trade.
+# Coasting earns the option to trade. The driver must opt in.
 # The choice becomes permanent only when the player brakes on gold.
 const TRADE := 3
 const DISTANCE := 4.
@@ -15,6 +15,8 @@ var button: Button
 var sheet: GridContainer
 var lift := 0.
 var coupled := false
+var requested := false
+var exchange: Button
 
 static func contents(kind: int) -> Array:
 	if kind==TRADE: return [1,1,1]
@@ -41,21 +43,25 @@ static func offer(cab):
 	stack.move_child(box,0)
 	cab.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	cab.offset_top -= 40
-	box.add_theme_constant_override("separation",16)
+	box.add_theme_constant_override("separation",10)
 	box.crate = ui.label(box,"",17,ui.HONEY,true)
 	box.meter = ProgressBar.new()
 	box.meter.show_percentage = false
 	box.meter.max_value = DISTANCE
 	box.meter.step = .01
-	box.meter.custom_minimum_size = Vector2(120,10)
+	box.meter.custom_minimum_size = Vector2(78,10)
 	box.meter.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	box.meter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.meter.add_theme_stylebox_override("background",ui.box("3a5756",5,0))
 	box.meter.add_theme_stylebox_override("fill",ui.box(ui.HONEY,5,0))
 	box.add_child(box.meter)
 	box.cue = ui.label(box,"",16,ui.CREAM)
+	box.exchange = ui.button(box,"",box.toggle.bind(cab))
+	box.exchange.custom_minimum_size = Vector2(164,32)
+	box.exchange.focus_mode = Control.FOCUS_NONE
+	box.exchange.tooltip_text = "Coast four yards to unlock the exchange. Press T to request it or cancel before the bar fills."
 	if cab.speed==0. and cab.lever==cab.Lever.BRAKE:
-		box.button = ui.button(box,"B    Compare loads",box.compare.bind(cab))
+		box.button = ui.button(box,"B    Compare",box.compare.bind(cab))
 		box.button.custom_minimum_size.y = 32
 		box.button.focus_mode = Control.FOCUS_NONE
 	box.refresh(cab)
@@ -86,7 +92,28 @@ func pack(cab):
 		cab.wagon_button.text = "W    "+cab.wagon_title()
 
 func choice() -> int:
-	return TRADE if coast>=DISTANCE else town
+	return TRADE if requested and coast>=DISTANCE else town
+
+func toggle(cab):
+	if exchange.disabled or choice()==TRADE or cab.game.driver!=cab or cab.crew_braking: return
+	requested = not requested
+	if choice()==TRADE and coupled: pack(cab)
+	refresh(cab)
+	cab.game.desk_sound(preload("res://audio/clack.wav"))
+
+func brake(active: bool):
+	if choice()==TRADE: return
+	exchange.disabled = active
+	if active: cue.text = "Braking    •    Keep full load"
+	else: update_offer()
+
+func update_offer():
+	var remaining := maxf(.1,DISTANCE-coast)
+	exchange.text = "T    Cancel trade" if requested else "T    Trade for 1 each"
+	exchange.modulate = Color("ffce78") if requested else Color.WHITE
+	if requested: cue.text = "Trade set   •   → Coast %.1f yd"%remaining
+	elif coast>=DISTANCE: cue.text = "Trade ready    /    Brake to keep"
+	else: cue.text = "Keeping   •   → Coast %.1f yd"%remaining
 
 func refresh(cab):
 	var s = cab.game.service
@@ -94,16 +121,20 @@ func refresh(cab):
 	crate.text = s.CabSchool.PEOPLE[town]+"  •  "+LABELS[choice()]+"  /  "+use
 	meter.value = coast
 	if choice()==TRADE:
+		exchange.hide()
 		cue.text = "Traded    •    Brake on gold to keep all three supplies"
 	else:
-		cue.text = "Brake on gold   /   → Coast %.1f yd for 1 each"%maxf(.1,DISTANCE-coast)
+		update_offer()
 
 func sample(cab,travel: float):
 	if cab.lever!=cab.Lever.COAST or coast>=DISTANCE or travel<=0.: return
 	coast = minf(DISTANCE,coast+travel)
-	refresh(cab)
-	if coast>=DISTANCE:
-		if coupled: pack(cab)
+	if coast<DISTANCE:
+		meter.value = coast
+		update_offer()
+	else:
+		refresh(cab)
+		if requested and coupled: pack(cab)
 		cab.game.desk_sound(preload("res://audio/clack.wav"))
 
 func deliver(s) -> String:
@@ -131,7 +162,7 @@ func compare(cab):
 	if sheet.visible:
 		sheet.hide()
 		cab.offset_top += lift
-		button.text = "B    Compare loads"
+		button.text = "B    Compare"
 	else:
 		sheet.show()
 		lift = sheet.get_combined_minimum_size().y+8.

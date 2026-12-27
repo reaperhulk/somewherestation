@@ -34,11 +34,17 @@ func freight(town: int,trade: bool):
 	cab.first_load.button.pressed.emit()
 	assert(not cab.first_load.sheet.visible)
 	case_key(KEY_B)
+	case_key(KEY_T,true)
+	assert(not cab.first_load.requested)
+	case_key(KEY_T)
+	assert(cab.first_load.requested and cab.first_load.choice()==town)
+	if (not trade and town!=2) or (trade and town==1): cab.first_load.exchange.pressed.emit()
+	if town==0 and trade: await capture("first-request")
 	case_key(KEY_UP)
 	assert(not cab.first_load.sheet.visible and not cab.first_load.button.visible)
 	if town==2 or trade: case_key(KEY_W)
 	var waved := false
-	var exchanged := false
+	var decided := false
 	for tick in 1600:
 		if not game.driver: break
 		game._process(.03)
@@ -47,10 +53,30 @@ func freight(town: int,trade: bool):
 			assert(cab.watching_wagon and game.return_car.raised==31)
 			await capture("first-wave")
 			waved = true
-		if trade and not exchanged:
+		if not decided:
 			if cab.speed>=3. and cab.lever==cab.Lever.POWER: case_key(KEY_RIGHT)
+			if not trade and town==2 and cab.first_load.requested and cab.first_load.coast>=2.:
+				await process_frame
+				await process_frame
+				var tap := InputEventMouseButton.new()
+				tap.button_index = MOUSE_BUTTON_LEFT
+				tap.position = cab.first_load.exchange.get_global_rect().get_center()
+				for down in [true,false]:
+					tap.pressed = down
+					root.push_input(tap,true)
+				assert(not cab.first_load.requested and cab.first_load.coast<4.)
+			if cab.first_load.coast>=4. and not cab.first_load.requested:
+				assert(cab.first_load.choice()==town and game.return_car.manifest==cab.first_load.contents(town))
+				if trade: case_key(KEY_T)
+				else:
+					if town==0: await capture("first-keep")
+					case_key(KEY_UP)
+					decided = true
 			if cab.first_load.choice()==3:
-				exchanged = true
+				assert(trade and not cab.first_load.exchange.visible)
+				case_key(KEY_T)
+				assert(cab.first_load.choice()==3)
+				decided = true
 				assert(game.return_car.manifest==[1,1,1] and cab.resistance>full)
 				assert(cab.watching_wagon)
 				await capture("first-exchange")
@@ -58,9 +84,12 @@ func freight(town: int,trade: bool):
 				assert("Mixed" in cab.wagon_button.text)
 				case_key(KEY_UP)
 		var gap: float = cab.target-cab.metres-cab.speed*cab.speed/(2.*cab.resistance)
-		if gap<=.16 and cab.lever!=cab.Lever.BRAKE: case_key(KEY_SPACE)
+		if gap<=.16 and cab.lever!=cab.Lever.BRAKE:
+			case_key(KEY_SPACE)
+			case_key(KEY_T)
+			assert(cab.first_load.requested==trade)
 	assert(waved==(town==2 and not trade))
-	assert(exchanged==trade and s.first_load==(3 if trade else town))
+	assert(decided and s.first_load==(3 if trade else town))
 	for tick in 300:
 		if not game.moving: break
 		game._process(.06)
