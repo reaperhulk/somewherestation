@@ -3116,7 +3116,7 @@ func _unhandled_input(event):
 		if desk.page=="mesa_line" and mesa_line:
 			if event.keycode==KEY_ESCAPE: mesa_line.leave(desk)
 			elif event.keycode==KEY_R and not event.is_command_or_control_pressed() and not event.alt_pressed: mesa_line.local_train(desk)
-			elif not event.alt_pressed and event.keycode in [KEY_F,KEY_G,KEY_T]: mesa_line.freight(desk,[KEY_F,KEY_G,KEY_T].find(event.keycode))
+			elif not event.alt_pressed and event.keycode in [KEY_F,KEY_G,KEY_T,KEY_N]: mesa_line.freight(desk,[KEY_F,KEY_G,KEY_T,KEY_N].find(event.keycode))
 			elif not event.alt_pressed and event.keycode==KEY_P and service.council.connections.ready(service.council): desk.open("mesa_connections")
 			elif not event.alt_pressed and event.keycode==KEY_X: mesa_line.release_job(desk)
 			elif not event.alt_pressed: mesa_line.take_car(desk,event.keycode-KEY_1)

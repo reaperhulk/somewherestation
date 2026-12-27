@@ -6,6 +6,7 @@ var g
 var m
 var f
 var stacks := []
+var mail_job := false
 var source := -1
 var hint := -1
 var moving := -1
@@ -34,13 +35,18 @@ func platform(i: int,n: int) -> Vector3:
 	return Vector3(i*m.STEP+.224,.19+.301*n,-.866)
 
 func crate(town: int):
-	var model := parcel(town)
+	var model := parcel(town,1,f.job==3 and town==f.sponsor)
 	m.add_child(model)
 	return model
 
-static func parcel(town: int,count := 1) -> Node3D:
+static func parcel(town: int,count := 1,mail := false) -> Node3D:
 	var model := preload("res://model.gd").new()
 	for i in count: add_box(model,town,i)
+	if mail:
+		model.part(Vector3(0,.15,.23),Vector3(.273,.182,.014),"ffebbc")
+		for side in [-1,1]:
+			model.part(Vector3(.065*side,.187,.24),Vector3(.157,.015,.009),"744127",Vector3(0,0,.52*side))
+		model.part(Vector3(0,.147,.25),Vector3(.048,.048,.016),"a42818",Vector3(0,0,PI/4))
 	model.finish()
 	return model
 
@@ -77,7 +83,9 @@ func build(ui,i: int):
 	m = g.mesa_line
 	f = ui.s.council.cable
 	if f.job<0: f.setup(ui.s.council,i)
+	mail_job = i==3
 	title = f.TITLES[i]
+	if i==3: title += " for "+ui.s.council.NAMES[f.sponsor]
 	view = [g.focus,g.distance,g.yaw,g.pitch,g.follow]
 	ui.close()
 	ui.hide()
@@ -134,7 +142,7 @@ func build(ui,i: int):
 func goods(stack: int) -> String:
 	var words := []
 	while stack:
-		words.append(f.GOODS[(stack&3)-1])
+		words.append("Mail" if mail_job and (stack&3)==f.sponsor+1 else f.GOODS[(stack&3)-1])
 		stack >>= 2
 	return " · ".join(words) if words else "Empty"
 
@@ -143,6 +151,7 @@ func name_of(i: int) -> String:
 
 func sync():
 	var text := "Pick the top crate (listed first). Then choose a platform with space."
+	if f.job==3: text = "Keep mail on top. Deliver it to "+name_of(1+m.stops.find(f.sponsor))+". Pick a top crate, then its destination."
 	if source>=0: text = "From "+name_of(source)+"    /    Choose a destination or select again to cancel."
 	if hint>=0: text = "Hint    /    "+name_of(hint/4)+" → "+name_of(hint%4)
 	if moving>=0: text = name_of(moving/4)+" → "+name_of(moving%4)+"    •    Space    Finish move"
@@ -212,7 +221,7 @@ func advance(delta: float):
 	var deck: Vector3 = m.cart.position+Vector3(.224,.309,0)
 	var u := smoothstep(0.,.35,t)
 	var v := smoothstep(.35+haul,.70+haul,t)
-	box.position = origin.lerp(deck,u).lerp(target,v)+Vector3.UP*.31*sin(PI*(u+v))
+	box.position = origin.lerp(deck,u).lerp(target,v)+Vector3.UP*.31*(sin(PI*u)+sin(PI*v))
 	if t<.70+haul: return
 	stacks[b].append(stacks[a].pop_back())
 	box.position = target

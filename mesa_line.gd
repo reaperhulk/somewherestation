@@ -177,8 +177,7 @@ func page(ui):
 	if c.built.size()<9: ui.copy("A town’s second work adds a stop at the end of this line. Collect one supply at the first stop, two at the second or three at the third. Choose one run between openings.").custom_minimum_size.x = 655
 	var free: bool = c.built.size()<9 and not c.peddler.collected
 	if free: ui.label(ui.sheet,c.name_for(c.goal())+" needs    /    "+c.quantities(c.missing(c.goal())),17,ui.INK,true)
-	elif c.built.size()==9: ui.copy("Ride for free or work a freight job below.")
-	else:
+	elif c.built.size()<9:
 		if c.report.begins_with("Return local    •"):
 			var missing: Array = c.missing(c.goal())
 			ui.label(ui.sheet,c.report,17,ui.GREEN,true)
@@ -200,15 +199,20 @@ func page(ui):
 		ui.copy("At each stop you can swap one lot for local supplies. A town’s third work doubles its offer. This ride uses your one collection.")
 	if c.built.size()==9:
 		var f = c.cable
-		ui.copy("Cable freight    /    Every gap crossed with a crate costs one span. Empty trips are free. Four works add a third space. Earn +$1 on the sponsor’s freight, plus $1 for gold.").custom_minimum_size.x = 655
+		ui.copy("Free rides above. Freight costs one span per loaded crossing. Four works add a space. Sponsor pays +$1, plus $1 for gold.").custom_minimum_size.x = 655
 		var bonuses := []
-		for town in stops: bonuses.append(c.NAMES[town]+" +$%d"%f.pay[town])
+		for town in 3: bonuses.append(c.NAMES[town]+" +$%d"%f.pay[town])
 		ui.label(ui.sheet,"Freight    /    "+"    •    ".join(bonuses),16,ui.GREEN,true)
 		for i in 3:
 			var name: String = ["F","G","T"][i]+"    "+f.TITLES[i]+"    /    "+c.NAMES[stops[i%stops.size()]]
 			if f.best[i]: name += "    •    Best %d spans"%f.best[i]
 			if f.job==i: name += "    •    Resume"
 			ui.button(ui.sheet,name,freight.bind(ui,i),ui.RED if f.job==i or (f.job<0 and f.best.find(0)==i) else ui.INK).disabled = f.job>=0 and f.job!=i
+		if f.mail_open():
+			var town: int = f.post_office(c.built)
+			var where: String = NAMES[town] if town in stops else "Depot coach"
+			var note := "Resume" if f.job==3 else "Best %d spans"%f.best[3] if f.best[3] else "Mail stays on top"
+			ui.button(ui.sheet,"N    Last mail    /    "+c.NAMES[town]+" at "+where+"    •    "+note,freight.bind(ui,3),ui.RED if f.job==3 or not f.best[3] else ui.INK).disabled = f.job not in [-1,3]
 		var accessible: bool = c.connections.ready(c)
 		var hint := "P    Mesa connections    /    Shift %d"%c.connections.number if accessible else "Passenger shifts need the closing tour and one freight job"
 		ui.button(ui.sheet,hint,ui.open.bind("mesa_connections"),ui.GREEN).disabled = not accessible
@@ -222,7 +226,7 @@ func leave(ui):
 
 func freight(ui,i: int):
 	var c = ui.s.council
-	if c.built.size()!=9 or ui.page!="mesa_line" or i not in range(3) or c.cable.job not in [-1,i] or yard: return
+	if c.built.size()!=9 or ui.page!="mesa_line" or i not in range(4) or (i==3 and not c.cable.mail_open()) or c.cable.job not in [-1,i] or yard: return
 	preload("res://mesa_yard.gd").new().build(ui,i)
 
 func release_job(ui):

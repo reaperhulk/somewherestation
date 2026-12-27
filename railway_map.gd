@@ -85,7 +85,7 @@ func add_mesa(ui):
 	var ready := false
 	if c.built.size()==9:
 		var f = c.cable
-		detail = "%d of 3 jobs"%(3-f.best.count(0))
+		detail = "%d of 4 jobs"%(4-f.best.count(0))
 		var task: int = f.job if f.job>=0 else f.best.find(0)
 		next = ("Resume " if f.job>=0 else "Try ")+f.TITLES[task] if task>=0 else "Review freight records"
 		review = enter_job.bind(ui,task)

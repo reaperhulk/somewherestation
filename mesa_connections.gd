@@ -16,7 +16,7 @@ func _init():
 	exit_label = "High Mesa"
 
 func unlocked(c,n: int) -> bool:
-	return c.finished() and (n<=3-c.cable.best.count(0) or not 0 in c.cable.best)
+	return c.finished() and (n<=3-c.cable.best.slice(0,3).count(0) or c.cable.mail_open())
 
 func ready(c) -> bool:
 	return unlocked(c,number)

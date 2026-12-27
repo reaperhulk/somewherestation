@@ -1,10 +1,11 @@
 extends RefCounted
 
-const TITLES := ["First delivery","Double loads","The traveling fair"]
+const TITLES := ["First delivery","Double loads","The traveling fair","Last mail"]
 const STORIES := [
 	"The kettle goes on as soon as the last parcel comes in.",
 	"Each crew wants a spare for tomorrow. The foreman has counted everything twice.",
-	"The performers want their own trunks underneath and a neighbor’s colors on top."
+	"The performers want their own trunks underneath and a neighbor’s colors on top.",
+	"The postmaster held the coach. Every family got a letter before supper."
 ]
 const GOODS := ["Tin","Pears","Silk"]
 var stops := []
@@ -13,13 +14,28 @@ var goal := 0
 var start := 0
 var state := 0
 var job := -1
-var best := [0,0,0]
+var best := [0,0,0,0]
 var history := []
 var cost := 0
 var distance := {}
 var target := 0
 var sponsor := -1
 var pay := [0,0,0]
+
+# Equal investment gives priority to the last stop to open.
+static func post_office(sites: Array) -> int:
+	var order := preload("res://mesa_line.gd").itinerary(sites)
+	if order.size()==2: return 3-order[0]-order[1]
+	var town: int = order.back()
+	for t in order:
+		if sites.count(t)<sites.count(town): town = t
+	return town
+
+func mail_open() -> bool:
+	return best[0]>0 and best[1]>0 and best[2]>0
+
+func sealed(value: int) -> bool:
+	return job==3 and (value&3)==sponsor+1
 
 # Each platform is a six-bit stack, low pair first off the car.
 func stack(board: int,i: int) -> int:
@@ -32,7 +48,7 @@ func move(board: int,a: int,b: int) -> int:
 	if a==b or a<0 or b<0 or a>=capacity.size() or b>=capacity.size(): return -1
 	var src := stack(board,a)
 	var dst := stack(board,b)
-	if not src or height(dst)>=capacity[b]: return -1
+	if not src or sealed(dst) or height(dst)>=capacity[b]: return -1
 	return board+(((src>>2)-src)<<(a*6))+(((dst<<2)+(src&3)-dst)<<(b*6))
 
 func spans(k: int) -> int:
@@ -59,9 +75,39 @@ func measure():
 					buckets[d].append(after)
 		n += 1
 
+func mail(c):
+	sponsor = post_office(c.built)
+	var office := stops.find(sponsor)+1 # An unserved town sends a coach to the depot.
+	var others := stops.duplicate()
+	others.erase(sponsor)
+	var a: int = others[0]+1
+	var b: int = others[1]+1
+	var left := 6*(1+stops.find(others[0]))
+	var right := 6*(1+stops.find(others[1]))
+	# Two mixed loads, with the mail on top of the first. The coach
+	# needs the depot for delivery on short lines, leaving less workspace.
+	capacity = [2 if office else 3]
+	for t in stops: capacity.append(3 if c.built.count(t)>=4 else 2)
+	start = ((b*4+sponsor+1)<<left) | ((a*4+b)<<right) | (a<<(6*office))
+	if not office:
+		# The only platform tall enough to dispatch the sealed bag
+		# above two parcels belongs to the four-work town.
+		var near: bool = capacity[1]==3
+		var pair := a*4+b if near else b*4+a
+		var triple := pair*4+sponsor+1
+		start = ((triple if near else pair)<<left) | ((pair if near else triple)<<right)
+	goal = ((a*4+a)<<left) | ((b*4+b)<<right) | ((sponsor+1)<<(6*office))
+
 func setup(c,i: int):
 	job = i
 	stops = preload("res://mesa_line.gd").itinerary(c.built)
+	if i==3: mail(c)
+	else: standard(c,i)
+	measure()
+	target = distance[start]
+	reset()
+
+func standard(c,i: int):
 	sponsor = stops[i%stops.size()]
 	var layers := 1 if i==0 else 3 if i==2 and stops.size()==2 else 2
 	capacity = [maxi(2,layers)]
@@ -80,9 +126,6 @@ func setup(c,i: int):
 			given = given*4+sender+1
 		goal |= wanted<<(6*(j+1))
 		start |= given<<(6*(j+1))
-	measure()
-	target = distance[start]
-	reset()
 
 func reset():
 	history.clear()
@@ -125,12 +168,15 @@ func pack() -> Array:
 
 func restore(c,data):
 	if c.built.size()!=9 or not data is Array or data.size()!=3: return
-	if not data[0] is Array or data[0].size()!=3 or not data[1] is int or data[1] not in range(-1,3): return
+	if not data[0] is Array or data[0].size() not in [3,4] or not data[1] is int or data[1] not in range(-1,4): return
 	if not data[2] is Array or data[2].size()>2048: return
 	if data[1]<0 and data[2]: return
 	var trial = get_script().new()
-	for i in 3:
-		var score = data[0][i]
+	var records: Array = data[0].duplicate()
+	if records.size()==3: records.append(0)
+	if (records[3] or data[1]==3) and 0 in records.slice(0,3): return
+	for i in 4:
+		var score = records[i]
 		if not score is int or score<0 or score>6144: return
 		if not score: continue
 		trial.setup(c,i)
@@ -143,5 +189,5 @@ func restore(c,data):
 				job = -1
 				history.clear()
 				return
-	best = data[0].duplicate()
+	best = records
 	pay = trial.pay

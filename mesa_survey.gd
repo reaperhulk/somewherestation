@@ -98,10 +98,11 @@ func page(ui):
 	var row: Dictionary = choices[selected]
 	ui.heading("High Mesa    /    Freight platforms")
 	ui.label(ui.sheet,route(row.stops),18,ui.GREEN,true)
-	ui.copy("Four works give a town room for a third crate. Each freight job can add $2 to its sponsor’s fares. Choose a draft to review before saving.").custom_minimum_size.x = 768
+	ui.copy("Four works give a town room for a third crate. The town with the fewest works gets Last mail. Ties go to the last stop. Each gold job adds $2 to freight.").custom_minimum_size.x = 768
 	for i in row.plans.size():
 		var plan: Dictionary = row.plans[i]
 		var info: String = "Standard platforms" if plan.rack<0 else "Extra space at "+Line.NAMES[plan.rack]
+		info += "    •    Mail to "+c.NAMES[c.cable.post_office(plan.sites)]
 		var change := "Current draft" if not plan.changes else "Change "+("site " if plan.changes.size()==1 else "sites ")+", ".join(plan.changes)
 		var openings := []
 		for j in row.stops.size():
@@ -110,5 +111,5 @@ func page(ui):
 	var sponsors := []
 	for j in row.stops.size():
 		sponsors.append(c.NAMES[row.stops[j]]+" +$"+("4" if j==0 and row.stops.size()==2 else "2"))
-	ui.label(ui.sheet,"All gold    /    "+"    •    ".join(sponsors),16,ui.GREEN,true)
+	ui.label(ui.sheet,"First three gold jobs    /    "+"    •    ".join(sponsors),16,ui.GREEN,true)
 	ui.button(ui.sheet,"Esc    Compare routes",key.bind(ui,KEY_ESCAPE),ui.INK)
