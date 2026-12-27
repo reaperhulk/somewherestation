@@ -11,6 +11,7 @@ var end := 0.
 var radius := 0.
 var speed := 0.
 var title := ""
+var signal_board
 var receiving := false
 var payment := 0
 var split := 0.
@@ -77,6 +78,9 @@ func begin(cab,origin: int,recipient: int):
 			marks.append(start+span*(.26+.63*i/(count-1)+.035*(rank%2)))
 		radius = clampf(span*.075,1.1,3.6) if payment else minf(3.6,span*.075)
 	sample(cab)
+	signal_board = preload("res://order_signal.gd").new()
+	add_child(signal_board)
+	signal_board.setup(cab,self)
 
 func complete() -> bool:
 	return hit==marks.size()
@@ -110,6 +114,10 @@ func pace(delta: float) -> float:
 	var gap: float = absf(marks[hit]-position_at)
 	return minf(.1,delta)*lerpf(.33,1.,smoothstep(radius,radius+4.,gap))
 
+func build_speed() -> bool:
+	var gap: float = marks[hit]-position_at
+	return required(hit)==1 and (gap>2.25 or speed*speed/.32<=gap)
+
 func prompt() -> String:
 	if receiving and speed==0. and not complete(): return "↑ Power to leave the pickup"
 	if town==0 and speed==0.: return "↑ Power to roll forward"
@@ -118,7 +126,7 @@ func prompt() -> String:
 	match town:
 		0:
 			if required(hit)==0: return "↑ Power through the next post"
-			if marks[hit]-position_at>2.25 or speed*speed/.32<=marks[hit]-position_at: return "↑ Build speed    •    Coast near the post"
+			if build_speed(): return "↑ Build speed    •    Coast near the post"
 			return "→ Coast now    •    Hold to the post"
 		1: return "Hold Space until stopped" if absf(position_at-marks[hit])<=radius else "Brake when the diamond reaches blue"
 		_: return "X   Whistle now" if absf(position_at-marks[hit])<=radius else "X   Whistle in each blue band"

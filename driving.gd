@@ -865,6 +865,10 @@ func handle(event):
 				elif game.coach_shot>=0:
 					game.engine_view()
 					game.update_view()
+			KEY_H:
+				if order and not event.is_command_or_control_pressed() and not event.alt_pressed:
+					game.order_signals = not game.order_signals
+					order.signal_board.sync()
 			KEY_Q: sow()
 			KEY_2:
 				if peach_button: pack_peaches()

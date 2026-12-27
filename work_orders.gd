@@ -313,7 +313,7 @@ func details(ui):
 	ui.heading(c.WORKS[town][rank]+"    /    "+shipment(town,rank))
 	ui.copy(c.STORY[town][rank])
 	ui.label(ui.sheet,"Drive "+c.NAMES[town]+"    •    "+JOBS[town],19,ui.GREEN,true)
-	ui.copy(BRIEF[town]+(" The buyer’s task is optional. Brake on gold to deliver." if c.built.size()==9 else " Brake on gold to sign. You can retry missed orders."))
+	ui.copy(BRIEF[town]+(" Optional buyer task. Brake on gold. H toggles track cues." if c.built.size()==9 else " Brake on gold to sign. H toggles track cues."))
 	var reminder := Lists.advice(c,town)
 	if reminder: ui.label(ui.sheet,reminder,18,ui.RED,true)
 	else: ui.copy("Your partner sets the route for these guests and goods on tour." if c.built.size()<9 else "Choose a permanent partner. The tour stays as printed.")

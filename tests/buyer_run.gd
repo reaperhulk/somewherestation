@@ -1,5 +1,22 @@
 extends "res://tests/town_plans.gd"
 
+func click_cue(cab):
+	var cue = cab.order.signal_board
+	cue.sync()
+	assert(cue.is_visible_in_tree())
+	var box: Rect2 = cue.get_global_rect()
+	assert(root.get_visible_rect().encloses(box) and box.end.y<cab.global_position.y)
+	var hit: int = cab.order.hit
+	var action: int = cue.action
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = box.get_center()
+	for down in [true,false]:
+		click.pressed = down
+		root.push_input(click,true)
+	if action==cue.WHISTLE: assert(cab.order.hit==hit+1)
+	else: assert(cab.lever==action)
+
 func drive(town: int,other: int,good: bool):
 	var s = ui.s
 	var c = s.council
@@ -16,6 +33,7 @@ func drive(town: int,other: int,good: bool):
 	var cab = game.driver
 	assert(cab)
 	var seen := false
+	var checked := false
 	var dt: float = 1./[12.,30.,60.][rank%3]
 	for tick in 5000:
 		if not game.driver: break
@@ -24,23 +42,37 @@ func drive(town: int,other: int,good: bool):
 			continue
 		var job = cab.order
 		assert(job)
+		if not checked:
+			case_key(KEY_H)
+			assert(not game.order_signals and not job.signal_board.visible)
+			case_key(KEY_H)
+			assert(game.order_signals and job.signal_board.visible)
+			checked = true
+			await process_frame
+			await process_frame
 		assert(job.payment==4+2*c.built.count(other))
 		if job.receiving:
 			if other!=1: assert(job.marks.size()==2+int(c.built.count(other)>=3 and job.end>35.))
 			assert(job.loaded() and job.town==other)
-			if not seen and job.position_at>=job.marks[0]-1.2:
+			var lead: float = 2.25 if other==0 else job.radius
+			if not seen and job.position_at>=job.marks[0]-lead:
 				seen = true
 				if good and (town+1)%3==other: await capture("buyer-%d"%other)
 		if not job.missed and not job.complete() and (good or not job.receiving):
 			var distance: float = job.marks[job.hit]-job.position_at
-			match job.town:
-				0:
-					if cab.lever!=job.required(job.hit) and (job.required(job.hit)==0 or distance<1.4):
-						case_key(KEY_RIGHT if job.required(job.hit) else KEY_UP)
-				1:
-					if distance<.35 and cab.lever!=2: case_key(KEY_SPACE)
-				2:
-					if distance<.65: case_key(KEY_X)
+			if job.receiving and rank==0:
+				var cue = job.signal_board
+				cue.sync()
+				if cue.urgent and not cue.held: click_cue(cab)
+			else:
+				match job.town:
+					0:
+						if cab.lever!=job.required(job.hit) and (job.required(job.hit)==0 or distance<1.4):
+							case_key(KEY_RIGHT if job.required(job.hit) else KEY_UP)
+					1:
+						if distance<.35 and cab.lever!=2: case_key(KEY_SPACE)
+					2:
+						if distance<.65: case_key(KEY_X)
 		if job.loaded() and cab.speed==0. and cab.target-cab.metres>3.: case_key(KEY_UP)
 		if cab.lever!=2 and cab.target-cab.metres-cab.speed*cab.speed/(2.*cab.resistance)<=.19: case_key(KEY_SPACE)
 		game._process(dt)

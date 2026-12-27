@@ -186,6 +186,7 @@ var projection
 var journey := 0.0
 var moving := false
 const Driving = preload("res://driving.gd")
+var order_signals := true
 var driver: Driving
 var stop_report := ""
 
