@@ -4,6 +4,9 @@ extends RefCounted
 # endpoint fits in three bits above the three autumn mail connections.
 const Guide = preload("res://engine_route.gd")
 var offers := []
+var offset := 0
+var per_page := 4
+var compare_crews := false
 var destinations := []
 var focus := 0
 var spent := 0
@@ -23,28 +26,28 @@ func compare(c,planner):
 	spent = t.plan.size()+t.runs.size()
 	start = spent+t.remaining(prefix)
 	var paths: Dictionary = planner.routes(t,prefix,{},true)
-	var by_relay := {}
+	var booked: int = t.loading_stops(stars)
+	var territories := {}
 	for mask in paths:
 		var mail: int = planner.known|(mask&7)
 		if (mail&planner.wanted)!=planner.wanted: continue
-		var links: int = earned|(mask>>3)
+		var links: int = earned|((mask>>3)&7)
+		var loaders: int = booked|(mask>>6)
+		var territory := links|(loaders<<3)
 		var stops: int = 1<<c.winter.engine_home(c.built)
 		if links: stops |= links|(1<<c.built[0])
 		var trip: Array = paths[mask]
 		var score := [trip.size(),-int(bool(mail&1))-int(bool(mail&2))-int(bool(mail&4))]
 		# A town may already own the engine. Relaying to it can still
 		# add a new spring train even with identical winter coverage.
-		if by_relay.has(links) and by_relay[links].score<=score: continue
-		var pos := prefix
-		var projected := stars
-		for line in trip:
-			projected |= t.star_at(pos,line)
-			pos = t.advance(pos,line)
-		var loaders: int = t.loading_stops(projected)
-		by_relay[links] = {"loaders":loaders,"key":stops|(loaders<<3),"stops":stops,"links":links,"mail":mail,"path":trip,"score":score}
-	offers = by_relay.values()
+		if territories.has(territory) and territories[territory].score<=score: continue
+		territories[territory] = {"loaders":loaders,"key":stops|(loaders<<3),"stops":stops,"links":links,"mail":mail,"path":trip,"score":score}
+	offers = territories.values()
+	compare_crews = not t.meetings.is_empty()
+	per_page = 3 if compare_crews else 4
 	offers.sort_custom(func(a,b): return [a.score,a.stops]<[b.score,b.stops])
 	price(c)
+	rank_offers()
 
 func price(c):
 	var live = c.winter
@@ -84,6 +87,11 @@ func price(c):
 func total(offer) -> int:
 	return spent+offer.path.size()+forecast[offer.key][focus]
 
+func rank_offers():
+	offset = 0
+	if compare_crews:
+		offers.sort_custom(func(a,b): return [total(a),a.score,a.links,-a.loaders]<[total(b),b.score,b.links,-b.loaders])
+
 func key(ui,code: Key):
 	if code in [KEY_ESCAPE,KEY_W]:
 		ui.chapter.board.dispatch_map.loans = null
@@ -92,9 +100,15 @@ func key(ui,code: Key):
 		var town := [KEY_A,KEY_S,KEY_D].find(code)
 		if town not in destinations: return
 		focus = town
+		rank_offers()
 		ui.open("tour_routes")
-	elif code in range(KEY_1,KEY_1+offers.size()):
-		ui.s.council.tour.plan.append_array(offers[code-KEY_1].path)
+	elif code in [KEY_LEFT,KEY_RIGHT]:
+		var next := offset+(per_page if code==KEY_RIGHT else -per_page)
+		if next<0 or next>=offers.size(): return
+		offset = next
+		ui.open("tour_routes")
+	elif code in range(KEY_1,KEY_1+mini(per_page,offers.size()-offset)):
+		ui.s.council.tour.plan.append_array(offers[offset+code-KEY_1].path)
 		ui.game.store_progress()
 		ui.chapter.board.dispatch_map.loans = null
 		ui.open("council")
@@ -121,8 +135,8 @@ func page(ui,planner):
 	if t.charter: heading += "    •    Bonus on "+c.NAMES[t.route(c)]
 	if planner.wanted: heading += "    •    Pinned mail    "+t.post_names(planner.wanted)
 	ui.label(ui.sheet,heading,17,ui.GREEN,true)
-	for i in offers.size():
-		var offer: Dictionary = offers[i]
+	for i in mini(per_page,offers.size()-offset):
+		var offer: Dictionary = offers[offset+i]
 		var names := []
 		for town in 3:
 			if (offer.stops | c.orders.engine_sidings(c,focus))&(1<<town): names.append(c.NAMES[town])
@@ -134,6 +148,10 @@ func page(ui,planner):
 		var bonus := maxi(18-n,t.premium() if t.charter else t.bonus())
 		title += "\n%d tour  +  %d freight  =  %d trains    •    +$%d per booking"%[n,cost-n,cost,bonus]
 		if cost==best: title += "    ★"
+		if compare_crews:
+			if w.job>=0 and w.star_used: title += "\nCrew pull already used"
+			elif offer.loaders: title += "\nOne extra crew pull at "+w.stop_names(c,offer.loaders)
+			else: title += "\nNo loading crew pull"
 		if not w.supplied:
 			var trains := []
 			var links: int = c.outings.relief_links(c,focus,offer.links)
@@ -144,5 +162,15 @@ func page(ui,planner):
 		b.tooltip_text = " → ".join(offer.path.map(func(line): return c.NAMES[line]))
 		if offer.loaders and not w.star_used: b.tooltip_text += "\n★ One loading crew pull at "+w.stop_names(c,offer.loaders)
 	var reminder := "Run relays to share one free pull per delivery." if not used else "New stops apply to future deliveries."
-	ui.copy("★ Fewest combined trains. Pick a row to plan only the tour. "+reminder)
-	ui.button(ui.sheet,"Esc    Back to mail connections",key.bind(ui,KEY_ESCAPE),ui.INK)
+	ui.copy("★ Fewest trains. Pick a row to plan the tour. "+reminder)
+	if offers.size()>per_page:
+		var pages := HBoxContainer.new()
+		ui.sheet.add_child(pages)
+		ui.button(pages,"←    Previous",key.bind(ui,KEY_LEFT),ui.INK).disabled = offset==0
+		var count = ui.label(pages,"Routes %d–%d of %d"%[offset+1,mini(offset+per_page,offers.size()),offers.size()],17,ui.GREEN,true)
+		count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ui.button(pages,"Next    →",key.bind(ui,KEY_RIGHT),ui.INK).disabled = offset+per_page>=offers.size()
+		ui.button(pages,"Esc    Back to mail",key.bind(ui,KEY_ESCAPE),ui.INK)
+	else:
+		ui.button(ui.sheet,"Esc    Back to mail connections",key.bind(ui,KEY_ESCAPE),ui.INK)

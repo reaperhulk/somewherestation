@@ -15,6 +15,9 @@ func via(t,pos: Array,line: int,memo: Dictionary,with_loans := false) -> Diction
 	if with_loans:
 		var town: int = t.relay_stop(pos,line)
 		if town>=0: bit |= 1<<(3+town)
+		# Equal mail and engine territory can still earn different winter crews.
+		var star: int = t.star_at(pos,line)
+		if star: bit |= t.loading_stops(star)<<6
 	var tails := routes(t,t.advance(pos,line),memo,with_loans)
 	var best := {}
 	for bits in tails:
