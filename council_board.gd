@@ -253,6 +253,12 @@ func page(ui):
 		if c.peddler.towns(c):
 			var waiting: int = 3-c.peddler.waiting.count(-1)
 			ui.button(back,"J    Peddler trains"+("    /    %d waiting"%waiting if waiting else ""),ui.open.bind("peddler"),ui.RED if waiting else ui.GREEN)
+		preload("res://sister_quote.gd").offer(ui,back)
+		ui.button(back,"Back to the railway",ui.close,ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	elif Early.active(s):
+		var back := HBoxContainer.new()
+		ui.sheet.add_child(back)
+		preload("res://sister_quote.gd").offer(ui,back)
 		ui.button(back,"Back to the railway",ui.close,ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	else: ui.button(ui.sheet,"Back to the railway",ui.close,ui.GREEN)
 

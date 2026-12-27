@@ -2790,6 +2790,12 @@ func _unhandled_input(event):
 			if desk.page=="town_plans" and event.keycode==KEY_S and not event.is_command_or_control_pressed() and not event.alt_pressed:
 				service.council.plans.sisters.begin(desk)
 				return
+			if desk.page=="council" and event.keycode==KEY_J and event.shift_pressed:
+				if preload("res://sister_quote.gd").route(service)>=0: desk.open("sister_quote")
+				return
+			if desk.page=="sister_quote":
+				if desk.sheet.has_node("SisterQuote"): desk.sheet.get_node("SisterQuote").key(event.keycode)
+				return
 			if desk.page=="sister_plan" and not event.is_command_or_control_pressed() and not event.alt_pressed:
 				service.council.plans.sisters.key(desk,event.keycode)
 				return

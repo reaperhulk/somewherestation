@@ -106,6 +106,7 @@ run_suite reunion_box "Reunion box" -- --integration
 run_suite mule_team "Mule team" --verbose -- --integration
 run_suite home_guide "Home guide" -- --integration
 run_suite sister_towns "Sister towns" -- --integration
+run_suite sister_quote "Sister quote" -- --integration
 run_suite sister_plan "Sister plan" -- --integration
 run_suite sister_board "Sister board" -- --integration
 run_suite opening_pair "Opening pair" -- --integration

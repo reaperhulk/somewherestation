@@ -81,6 +81,7 @@ var winter_pair := false
 var winter_first := false
 var sister_load := []
 var sister_base := []
+var sister_order := []
 var sister_pairs := 0
 var sister_button: Button
 var sister_trade
@@ -508,6 +509,8 @@ func launch():
 		add_key("J    Trade",offer_trade,game.desk.RED)
 		sister_button = buttons.get_child(-1)
 		sister_button.tooltip_text = brake.tooltip_text
+		if sister_order and sister_order[0]==actual:
+			select_bonus(sister_order[1])
 	add_key("Q    Seeds",sow)
 	seed_button = buttons.get_child(-1)
 	if flags.calls and not (guided or rehearsal or pennants):
@@ -786,6 +789,16 @@ func pack_peaches():
 func _notification(what):
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_VISIBILITY_CHANGED] and crane and crane.raising:
 		crane.hold(false)
+
+func select_bonus(n: int):
+	var loads := preload("res://sister_trade.gd").quotes(sister_base)
+	if n not in range(loads.size()): return
+	sister_pairs = n
+	sister_load = loads[n]
+	sister_label = "+"+game.service.council.quantities(sister_load)
+	sister_button.text = "J    Trade %d"%n if n else "J    Trade"
+	sister_button.tooltip_text = "Two gold stops    •    "+sister_label
+	buttons.get_child(2).tooltip_text = sister_button.tooltip_text
 
 func offer_trade():
 	if not sister_button or not sister_button.visible or window_busy() or crew_braking or (trade and trade.paused) or (relay_panel and not relay_panel.sent): return

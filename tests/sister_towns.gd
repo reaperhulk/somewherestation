@@ -69,8 +69,33 @@ func check_links():
 func ride(miss: int,trade := false):
 	var s = ui.s
 	var c = s.council
-	var cab = launch(5)
-	assert(cab.sister_load==([0,2,2] if trade else [0,1,1]))
+	var cab
+	if trade:
+		var before: Array = c.stock.duplicate()
+		var day: int = s.day
+		ui.open("council")
+		await capture("sister-supply")
+		press("Shift J    ♥ Supply Switch forge")
+		assert(ui.page=="sister_quote")
+		case_key(KEY_3)
+		case_key(KEY_ESCAPE)
+		assert(ui.page=="council" and c.stock==before and s.day==day)
+		case_key(KEY_J,true)
+		var quote = ui.sheet.get_node("SisterQuote")
+		assert(quote.selected==0 and quote.loads==[[0,2,2],[2,1,1],[4,0,0]])
+		case_key(KEY_2)
+		assert(quote.selected==1)
+		await capture("sister-quote")
+		case_key(KEY_D)
+		cab = game.driver
+		assert(cab)
+		for tick in 300:
+			if not cab.junction: break
+			game._process(.05)
+		assert(cab.sister_pairs==1 and cab.sister_load==[2,1,1])
+	else:
+		cab = launch(5)
+		assert(cab.sister_load==[0,1,1])
 	if trade or miss>=0:
 		var distance: float = cab.metres
 		case_key(KEY_J)
@@ -88,6 +113,10 @@ func ride(miss: int,trade := false):
 			assert(slip.needs(c,0,slip.loads[1])=="Ready")
 			assert(slip.needs(c,0,slip.loads[2])=="1 food  ·  1 hand")
 			await capture("sister-trade")
+		if trade:
+			case_key(KEY_1)
+			assert(cab.sister_pairs==0 and cab.sister_load==[0,2,2])
+			case_key(KEY_J)
 		case_key(KEY_2)
 		assert(not cab.sister_trade and cab.sister_load==([2,1,1] if trade else [1,0,0]))
 		cab.sister_button.pressed.emit()
@@ -128,6 +157,29 @@ func winter_crossing():
 	assert(w.sister_line==5 and reload_game(s).council.winter.sister_line==5)
 	s.fair.opened = true
 	for site in [0,1,2,0,1,2,0]:
+		if c.built.size()==6:
+			const Trade = preload("res://sister_trade.gd")
+			assert(Trade.stores(c)=="Empty")
+			var ordinary: Array = c.yield_for(5)
+			for i in 3: c.stock[i] = [7,7,6][i]-ordinary[i]
+			ui.open("council")
+			await process_frame
+			await process_frame
+			assert(root.get_visible_rect().encloses(ui.sheet.get_parent().get_global_rect()))
+			case_key(KEY_J,true)
+			case_key(KEY_4)
+			var table = ui.sheet.get_node("SisterQuote")
+			assert(table.selected==3 and table.loads[3]==[6,0,0])
+			await process_frame
+			await process_frame
+			assert(root.get_visible_rect().encloses(ui.sheet.get_parent().get_global_rect()))
+			var keep: Array = table.total(ordinary,table.loads[0])
+			var swap: Array = table.total(ordinary,table.loads[1])
+			assert(Trade.needs(c,1,keep)=="1 iron" and Trade.needs(c,2,keep)=="Ready")
+			assert(Trade.needs(c,1,swap)=="Ready" and Trade.needs(c,2,swap)=="1 hand")
+			case_key(KEY_2)
+			await capture("sister-compare-loads")
+			ui.close()
 		if c.built.size()>2: c.stock = c.price(site)
 		assert(c.invest(s,site,solve(site,c.built.count(site)/2) if c.needs_job(site) else null))
 	c.tour.prepare(c)

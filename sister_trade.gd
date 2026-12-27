@@ -24,10 +24,25 @@ static func quotes(goods: Array) -> Array:
 		options.append(loadout)
 	return options
 
-static func needs(c,town: int,goods: Array) -> String:
+static func stores(c) -> String:
+	return c.quantities(c.stock) if c.stock.max() else "Empty"
+
+static func shortfall(c,town: int,goods: Array) -> Array:
 	var left: Array = c.missing(town)
 	for i in 3: left[i] = maxi(0,left[i]-goods[i])
-	return c.quantities(left)
+	return left
+
+static func needs(c,town: int,goods: Array) -> String:
+	return c.quantities(shortfall(c,town,goods))
+
+static func rate(c,loads: Array) -> String:
+	var outside: int = loads[0].find(0)
+	var payment := [0,0,0]
+	payment[outside] = loads[1][outside]
+	return "One pair buys "+c.quantities(payment)+(". Both sister towns have built works." if loads.size()>2 else ". Build a work in each sister town to double the rate.")
+
+static func title(n: int) -> String:
+	return "Keep" if n==0 else ("Trade 1 pair" if n==1 else "Trade %d pairs"%n)
 
 func open(driver):
 	cab = driver
@@ -48,11 +63,8 @@ func open(driver):
 	ui.button(header,"Esc    Back to train",choose.bind(-1),ui.GREEN).focus_mode = Control.FOCUS_NONE
 	ui.label(box,JOBS[outside],27,ui.CREAM,true)
 	ui.label(box,OFFERS[outside],17)
-	var payment := [0,0,0]
-	payment[outside] = loads[1][outside]
-	var rate: String = "One pair buys "+c.quantities(payment)+(". Both sister towns have built works." if loads.size()>2 else ". Build a work in each sister town to double the rate.")
-	ui.label(box,rate,16,ui.HONEY)
-	ui.label(box,"Stores now    •    "+c.quantities(c.stock),16)
+	ui.label(box,rate(c,loads),16,ui.HONEY)
+	ui.label(box,"Stores now    •    "+stores(c),16)
 	var grid := GridContainer.new()
 	grid.columns = 1+c.options().size()
 	grid.add_theme_constant_override("h_separation",18)
@@ -61,8 +73,7 @@ func open(driver):
 	ui.label(grid,"Two gold stops earn",16,ui.HONEY)
 	for town in c.options(): ui.label(grid,c.name_for(town)+"    /    Still needed",16,ui.HONEY)
 	for n in loads.size():
-		var title := "Keep" if n==0 else ("Trade 1 pair" if n==1 else "Trade %d pairs"%n)
-		var b = ui.button(grid,str(n+1)+"    "+title+"    •    "+c.quantities(loads[n]),choose.bind(n),ui.RED if cab.sister_pairs==n else ui.GREEN)
+		var b = ui.button(grid,str(n+1)+"    "+title(n)+"    •    "+c.quantities(loads[n]),choose.bind(n),ui.RED if cab.sister_pairs==n else ui.GREEN)
 		b.focus_mode = Control.FOCUS_NONE
 		for town in c.options():
 			var left := needs(c,town,loads[n])
@@ -71,13 +82,7 @@ func open(driver):
 
 func choose(n: int):
 	if n>=loads.size() or not cab: return
-	if n>=0:
-		cab.sister_pairs = n
-		cab.sister_load = loads[n]
-		cab.sister_label = "+"+cab.game.service.council.quantities(loads[n])
-		cab.sister_button.text = "J    Trade %d"%n if n else "J    Trade"
-		cab.sister_button.tooltip_text = "Two gold stops    •    "+cab.sister_label
-		cab.buttons.get_child(2).tooltip_text = cab.sister_button.tooltip_text
+	if n>=0: cab.select_bonus(n)
 	cab.sister_trade = null
 	cab.show()
 	cab = null

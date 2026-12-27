@@ -1023,6 +1023,7 @@ func open(which: String,trade_preview := {}):
 		"road_survey": chapter.Survey.page(self)
 		"clock_delivery": chapter.offer.delivery.page(self)
 		"freight_offer": chapter.offer.page(self)
+		"sister_quote": preload("res://sister_quote.gd").new().page(self)
 		"sister_plan": s.council.plans.sisters.page(self)
 		"town_plans": s.council.plans.page(self)
 		"freight_contract": s.council.plans.contract(self)
