@@ -137,9 +137,14 @@ func extras(c) -> Array:
 # extend the network without changing an active outing or its gold time.
 const HOMEWARD := 48 # 42–48 are breakfast cars. Masks start at one.
 
-static func relief_links(c,base: int) -> int:
-	if base==c.built[0]: return c.tour.relay_stops
-	return 1<<c.built[0] if c.tour.relay_stops&(1<<base) else 0
+static func relief_links(c,base: int,relays := -1) -> int:
+	# A tour relay works both ways. A late shipment reserves the third
+	# seat for its buyer only on the supplier's coach.
+	var links: int = c.orders.winter_stops(c,base)
+	if relays<0: relays = c.tour.relay_stops
+	if base==c.built[0]: return links | relays
+	if relays&(1<<base): links |= 1<<c.built[0]
+	return links
 
 static func relief_route(c) -> int:
 	var links := relief_links(c,c.winter.supplied.front())
@@ -1146,7 +1151,7 @@ func coaches(ui,c,practice: bool):
 	var breakfast_pick: Button
 	var best_saving := -100
 	for line in coach_options(c):
-		var name: String = "Breakfast car" if Meal.booked(line) else "Return bay" if line==Bay.ID else "Feeder returns" if Returns.BASE<line and line<Bay.ID else "Pioneer coach" if line==PIONEER else "Store stage" if line==STORE else "Relay relief" if is_relief(line) and line!=RELIEF else "Relief coach" if line==RELIEF else road_name(line) if line in ROADS else Pass.title(c) if line==Pass.ID else "Ordinary trains" if line<0 else c.NAMES[line]+(" + stage" if road>=0 else "")
+		var name: String = "Breakfast car" if Meal.booked(line) else "Return bay" if line==Bay.ID else "Feeder returns" if Returns.BASE<line and line<Bay.ID else "Pioneer coach" if line==PIONEER else "Store stage" if line==STORE else "Two home" if is_relief(line) and line!=RELIEF else "Relief coach" if line==RELIEF else road_name(line) if line in ROADS else Pass.title(c) if line==Pass.ID else "Ordinary trains" if line<0 else c.NAMES[line]+(" + stage" if road>=0 else "")
 		if line in range(3): name = "Ruby    /    "+c.NAMES[line]
 		ui.label(grid,name,17,ui.RED if line in range(3) else ui.GREEN,true)
 		for town in 3:

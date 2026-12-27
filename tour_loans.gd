@@ -134,12 +134,12 @@ func page(ui,planner):
 		var bonus := maxi(18-n,t.premium() if t.charter else t.bonus())
 		title += "\n%d tour  +  %d freight  =  %d trains    •    +$%d per booking"%[n,cost-n,cost,bonus]
 		if cost==best: title += "    ★"
-		var trains := []
-		for other in 3:
-			if offer.links&(1<<other) and focus in [other,c.built[0]]:
-				trains.append(c.NAMES[c.orders.corridor(c,c.built[0],other)])
 		if not w.supplied:
-			title += "\n"+preload("res://town_stories.gd").TITLES[focus]+"    •    "+(" or ".join(trains) if trains else "No relay here")
+			var trains := []
+			var links: int = c.outings.relief_links(c,focus,offer.links)
+			for other in 3:
+				if links&(1<<other): trains.append(c.NAMES[c.orders.corridor(c,focus,other)])
+			title += "\n"+preload("res://town_stories.gd").TITLES[focus]+"    •    "+(" or ".join(trains) if trains else "No homecoming here")
 		var b = ui.button(ui.sheet,title,key.bind(ui,KEY_1+i),ui.GREEN if cost==best else ui.INK)
 		b.tooltip_text = " → ".join(offer.path.map(func(line): return c.NAMES[line]))
 		if offer.loaders and not w.star_used: b.tooltip_text += "\n★ One loading crew pull at "+w.stop_names(c,offer.loaders)

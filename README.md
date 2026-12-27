@@ -1020,7 +1020,7 @@ For example, [Silver Bend’s work gloves](docs/trade-reversal.jpg) can go to Re
 
 Press **A** on the order to [try both routes](docs/trade-moves.jpg). Switch partners with **1** and **2**, step through the moves with **← →** and follow one wagon with **F**. **Return** focuses the chosen partner back on the order. **Esc** goes back without selecting a partner. No trains leave until you book.
 
-After delivery, look for **Trade sidings** on the [winter board](docs/late-winter.jpg). Press **A** there to plan with all crews, or **W → H** for the engine route. In this [snow fence delivery](docs/late-engine.jpg), pulling wagon 8 at Silver Bend saves one departure.
+Your [first winter delivery](#two-home-stories) also gives that town’s trade partners a spring seat. After delivery, look for **Trade sidings** on the [winter board](docs/late-winter.jpg). Press **A** there to plan with all crews, or **W → H** for the engine route. In this [snow fence delivery](docs/late-engine.jpg), pulling wagon 8 at Silver Bend saves one departure.
 
 The engine still lends one pull per delivery. Another order can open a siding during a job, even after you reload. It cannot restore a spent pull. Earlier orders keep their printed tour tickets. Orders after winter still earn the fare bonus.
 
@@ -1761,13 +1761,19 @@ Run `godot --headless -s tests/breakfast_car.gd -- --integration` to check 64 Re
 * If Cottonwood supplied the coach, a through train can take one group to Cottonwood and two to Red Bluff, or one to Cottonwood and two to Silver Bend. Run a qualified Red Bluff–Cottonwood relay on the closing tour or a later charter and that train can also take **two home** to Cottonwood and one to Red Bluff.
 * At three works, the crew can also take three groups on its own local. Other trains follow ordinary boarding rules. The assignment lasts for one outing and is available again on replays. Finishing a winter delivery leaves an outing already in progress unchanged.
 
-Look for **Two home** on the [first winter delivery](docs/two-winter.jpg). Only a town at one end of an earned relay can offer the extra seat, and the third group must be going to the opposite end. If both lines ran, supplying the first workplace town first gives its coach both routes. Choose [Relay relief](docs/two-coaches.jpg) when booking. New routes apply to future bookings. A saved outing keeps its seats and gold target.
+Look for **Two home** on the [first winter delivery](docs/two-winter.jpg). The first town you supply lends the coach. Two parties going home to that town can ride with a third going to a connected neighbour. An earned tour relay connects both ends. A shipment sent after the ninth opening connects the sender’s coach to the buyer. New routes apply to future bookings. A saved outing keeps its seats and gold target.
+
+**Invite a trade partner.** Send Cottonwood’s apples to Red Bluff after the tour timetable is printed. Open **Winter freight → T** and [supply Cottonwood first](docs/trade-invite.jpg). Even without a relay, you can now book a spring ride with two groups going to Cottonwood and one going to Red Bluff. Send a [second order](docs/trade-spring.jpg) to Silver Bend to get a choice of trains. The first one to bring two groups home decides which line earns the story reward.
+
+After delivery, press **T** again and choose the [Valley Limited](docs/trade-coach.jpg). Drive with **D** and press **P** to visit the [passenger coach](docs/trade-apples.jpg). The tiny crate under the visitor’s window marks the shipment that opened the seat. Click the windows from left to right or press **1**, **2**, **3** to hear [what happened to the crates](docs/trade-school.jpg). Each of the 18 shipments has its own conversation.
+
+Run `godot --headless -s tests/trade_coach.gd -- --integration` to check 96 homecomings on 18 construction paths. Trade seats shortened 117 of 288 sampled outings. The test also reloads an active booking after a second trade, drives the first route and checks that Cottonwood keeps its apple seeds.
 
 For example, build six works in Cottonwood and three in Red Bluff, relay between them and supply Cottonwood first. On the [Canyon picnic](docs/two-outing.jpg), take the Valley Limited with [two groups going home](docs/two-coach.jpg). Press **P** then **2** to [hear from the middle window](docs/two-talk.jpg). The picnic takes seven trains instead of eight. Run `godot --headless -s tests/two_home.gd -- --integration` to check that ride, the old eight-train booking, save recovery and all 64 Red Bluff building orders with qualified pilots.
 
 #### Two home stories
 
-**Silver Bend’s spring fiddle**. Supply Silver Bend first and bring two parties home on a relay relief coach. The third party needs a seat to Red Bluff on Canyon Mail or to Cottonwood on Orchard Flyer. The train you choose gets its own tune and keeps the reward.
+**Silver Bend’s spring fiddle**. Supply Silver Bend first and bring two parties home on a Two home coach. The third party needs a seat to Red Bluff on Canyon Mail or to Cottonwood on Orchard Flyer. The train you choose gets its own tune and keeps the reward.
 
 Between winter jobs, open [Winter freight](docs/fiddle-offer.jpg) and press **G**. Watch the [three bells](docs/fiddle-song.jpg) at the footlights. When they stop, repeat the notes with **1**, **2** and **3** or click the bells. A star marks each note even with the sound off. **Space** repeats the phrase. Take your time. Each finished verse is saved. **Return** leaves the stage.
 

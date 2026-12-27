@@ -12,7 +12,11 @@ var schedules := {}
 
 static func available(c) -> bool:
 	var w = c.winter
-	return w.job<0 and w.swing_line<0 and w.breakfast.seed_train<0 and w.fiddle_line<0 and c.tour.relay_stops!=0 and (not w.supplied or c.outings.relief_links(c,w.supplied.front())!=0)
+	if w.job>=0 or w.swing_line>=0 or w.breakfast.seed_train>=0 or w.fiddle_line>=0: return false
+	if w.supplied: return c.outings.relief_links(c,w.supplied.front())!=0
+	for town in 3:
+		if c.outings.relief_links(c,town): return true
+	return false
 
 func open(ui):
 	var c = ui.s.council
@@ -131,10 +135,13 @@ func page(ui):
 			if planning: routes = lines(c,town)
 			else:
 				for other in 3:
-					if c.outings.relief_links(c,town)&(1<<other): routes.append(c.NAMES[c.orders.corridor(c,town,other)])
+					if c.outings.relief_links(c,town)&(1<<other):
+						var name: String = c.NAMES[c.orders.corridor(c,town,other)]
+						if c.orders.winter_stops(c,town)&(1<<other): name += " (trade)"
+						routes.append(name)
 			if index>=0:
 				text = str(index+1)+"    "+text+"\n"+("Pin first    •    " if planning else "Begin delivery    •    ")+" or ".join(routes)
-			else: text += "\n"+("No relay forecast. Try a different building order." if planning else "No relay earned here.")
+			else: text += "\n"+("No relay forecast. Try a different building order." if planning else "Send an order from here to invite a partner." if c.orders.ready(c,town) else "No trade route or relay here.")
 			var selected: Array = p.winter_order if planning else w.preferred
 			var b = ui.button(ui.sheet,text,key.bind(ui,KEY_1+index),ui.RED if selected and selected.front()==town else ui.GREEN)
 			b.disabled = index<0

@@ -50,6 +50,32 @@ var destinations := []
 var exchange := []
 # The winter crew and the second stop determine a three-window story.
 # The diagonal belongs to the local enabled by a third workplace.
+var trade_rank := -1
+var trade_stop := -1
+const TRADE_TALK := [
+	[
+		["I know those tongs by the crooked handle.", "They were straight when we packed them.", "I bent one teaching my boy to make a link."],
+		["We tried the dies on a scrap of tin.", "Did the little star come out?", "Here. It’s on every button on my coat."],
+		["This is the last pin from the bridge.", "Then what’s holding up the bridge?", "The other hundred and ninety-nine."],
+		["Both station clocks struck noon together.", "How could you hear both clocks?", "I was halfway up the hill with my lunch."],
+		["Hear that little knock on the curve?", "We just fitted those driving rods.", "It’s my cane. I like to keep time."],
+		["We weighed a gold nugget on those scales.", "Enough to buy your own train?", "Enough for three tickets. Here’s yours."]
+	], [
+		["What became of our apple crates?", "We made a little desk for the school.", "Look under the lid. We left you some seeds."],
+		["Did the ice last all the way?", "Long enough to freeze a bowl of cream.", "You might have saved me a spoonful."],
+		["One of the seedlings came back.", "Was the soil too hard?", "It wants to live by the station with us."],
+		["We sent twelve baskets of peaches.", "All twelve came back empty.", "Shake that one. There’s a pit in the lining."],
+		["Which packet held the sunflowers?", "The one with a smudge of yellow.", "That explains the size of my beans."],
+		["I stitched a dress from a flour sack.", "You got the mill stamp out?", "No. It makes a fine blue pocket."]
+	], [
+		["Are those my stage gloves?", "We used them to hang the lanterns.", "Then keep them till the last dance."],
+		["Our painted hills came through the pass.", "Did they look like the real ones?", "For a minute we had two sunsets."],
+		["We lit the footlights for rehearsal.", "Could you see the audience?", "Every seat was full of moths."],
+		["Someone wrote in all the songbooks.", "Little marks above the chorus?", "Here’s where the train whistles along."],
+		["Your costume trunk was singing.", "Did we leave a player inside?", "A cricket. He knows the whole second act."],
+		["Those curtains took three of us to lift.", "Who’s going to open them tonight?", "All three of us. That’s why we’re here."]
+	]
+]
 const HOME_TALK := [
 	["We left Red Bluff with a box of nails.", "Now the whole porch is riding back.", "Mind the swing. It’s still got wet paint."],
 	["They sent us up with the last of the apples.", "Did you save any for the ride home?", "Just the seeds. We’ll plant them by the fence."],
@@ -229,7 +255,10 @@ func build(roster: Array):
 			if destinations[i]==return_base: pioneer_sill(x,return_base)
 			else: relief_sill(x,destinations[i],return_base)
 		if pioneer>=0: pioneer_sill(x,destinations[i])
-		if relief_base>=0: relief_sill(x,destinations[i])
+		if relief_base>=0:
+			if trade_rank>=0 and destinations[i]!=relief_base:
+				preload("res://loading_sill.gd").mount(self,x,relief_base,trade_rank,relief_base,true)
+			else: relief_sill(x,destinations[i])
 		if i in pair:
 			if loader>=0: preload("res://loading_sill.gd").mount(self,x,seats[1][0],seats[1][1],loader,i==1)
 			elif feeder_stop>=0: relief_sill(x,feeder_stop,partners[1])
@@ -492,6 +521,12 @@ func visit(owner_cab,roster: Array):
 			if dest!=relief_base: other = dest
 		thanks = outing.thanks_ride
 		exchange = outing.Thanks.TALK[thanks] if thanks>=0 else HOME_TALK[relief_base] if destinations.count(relief_base)==2 else RELIEF_TALK[relief_base][other]
+		if thanks<0 and destinations.count(relief_base)==2:
+			var c = g.service.council
+			trade_rank = c.orders.sent[relief_base].find(other,c.tour.linked[relief_base])
+			if trade_rank>=0:
+				trade_stop = other
+				exchange = TRADE_TALK[relief_base][trade_rank]
 	if not tour and roster[0].size()==2 and outing.bench_town>=0:
 		bench_town = outing.bench_town
 		pair = outing.bench_seats
@@ -922,6 +957,7 @@ func look(index: int,dialogue := false):
 				driver.label.text = "Our first train    /    Click a window or press 1, 2, 3" if whole else FIRST_RIDE[pioneer-3][index]
 		elif relief_base>=0:
 			var name: String = g.service.TOWNS[relief_base]+(" thank-you train" if thanks>=0 else " relief coach")
+			if trade_rank>=0: name = g.service.council.orders.shipment(relief_base,trade_rank)+" to "+g.service.TOWNS[trade_stop]
 			if whole:
 				driver.label.text = name+"    /    Choose 1, 2, 3 to hear the story"
 				driver.report.text = g.service.council.winter.REWARDS[thanks] if thanks>=0 else "Triple local" if destinations.count(relief_base)==3 else "Two home to "+g.service.TOWNS[relief_base] if destinations.count(relief_base)==2 else "One home, two to "+g.service.TOWNS[destinations[0] if destinations[0]!=relief_base else destinations[1]]

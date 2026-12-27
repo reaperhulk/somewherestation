@@ -58,6 +58,12 @@ func winter_stops(c,town: int) -> int:
 		mask |= 1<<sent[town][rank]
 	return mask
 
+func spring_invite(c,town: int) -> bool:
+	var w = c.winter
+	if c.built.size()!=9 or w.swing_line>=0 or w.fiddle_line>=0 or w.breakfast.seed_train>=0: return false
+	if w.supplied: return w.supplied.front()==town
+	return w.job in [-1,town]
+
 func winter_offer(c,town: int,other: int) -> String:
 	var w = c.winter
 	if town in w.supplied: return ""
@@ -86,6 +92,7 @@ func settle(s,town: int,other: int,rank: int,guest := false) -> String:
 	if guest:
 		if not crew_link(c,town,other) or c.built.size()>=9: return ""
 		returns[town] |= 1<<rank
+	var invitation: bool = spring_invite(c,town) and not (c.outings.relief_links(c,town)&(1<<other))
 	sent[town].append(other)
 	var reward: String = c.NAMES[corridor(c,town,other)]+"    "+unit(c,town if guest else other)+" per run"
 	if c.built.size()<9:
@@ -95,6 +102,9 @@ func settle(s,town: int,other: int,rank: int,guest := false) -> String:
 		reward = c.NAMES[corridor(c,town,other)]+"    +$2 per paid trip"
 		c.winter.fit_engine(c)
 	var result: String = shipment(town,rank)+" to "+c.NAMES[other]+"    •    "+reward
+	if invitation:
+		var hint: String = "Supply "+c.NAMES[town]+" first" if not c.winter.supplied else "Winter freight → T"
+		entry.notes.append(c.NAMES[other]+" joins the spring coach    •    "+hint)
 	entry.notes.append(result)
 	c.report = result
 	return result
@@ -232,6 +242,11 @@ func details(ui):
 	if c.built.size()==9 and town not in c.winter.supplied and not (c.winter.job==town and c.winter.engine_used):
 		ui.copy("For "+c.winter.TARGETS[town]+", you can use your one free engine pull at your partner’s siding.")
 	if compare: ui.copy("Trains if you supply "+c.NAMES[town]+" next. ★ Fewest with all crews. Press A to try both routes.")
+	var invite := spring_invite(c,town)
+	if invite:
+		var title: String = preload("res://town_stories.gd").TITLES[town]
+		var when: String = "Supply "+c.NAMES[town]+" first." if not c.winter.supplied else "Winter freight → T."
+		ui.copy(title+"    /    "+when+" In spring, take two groups home with one going to your partner.")
 	var pairs := {}
 	for pair in Pairs.notes(c).values():
 		if not pair.has("met") and pair.ready and pair.source==town: pairs[pair.recipient] = pair
@@ -245,6 +260,8 @@ func details(ui):
 		if c.built.size()==9:
 			var access := winter_offer(c,town,other)
 			if access: reward += "\n"+access
+			if invite and town in c.winter.supplied:
+				reward += "\n"+("Spring seat already open" if c.outings.relief_links(c,town)&(1<<other) else "Open a spring seat")+" on "+c.NAMES[line]
 			if compare: reward += "\nComparing crews…"
 		if other in guests: reward += "\n"+forecast(c,town,other,false)
 		var label: String = "Send to "+c.NAMES[other]+"    /    "+reward

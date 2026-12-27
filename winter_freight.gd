@@ -690,15 +690,22 @@ func accept(ui,town: int):
 
 # Try each crew on a separate railway. A running outing keeps its own
 # assignment and, when it ends, determines the sponsor for later trips.
+func trade_links(c) -> bool:
+	for town in 3:
+		if c.orders.winter_stops(c,town): return true
+	return false
+
 func relief_targets(c) -> Array:
 	var model = c.get_script().new()
 	model.home = c.home
 	model.built = c.built.duplicate()
 	var o = model.outings
 	o.sponsor = c.outings.sponsor if c.outings.sponsor>=0 else c.outings.host
+	model.tour.relay_stops = c.tour.relay_stops
+	model.tour.linked = c.tour.linked.duplicate()
+	model.orders.sent = c.orders.sent.duplicate(true)
 	var rows := []
 	for base in 3:
-		model.tour.relay_stops = c.tour.relay_stops
 		model.winter.supplied = [base]
 		var counts := []
 		for host in 3:
@@ -828,7 +835,7 @@ func page(ui):
 		var sponsor: int = c.outings.sponsor if c.outings.sponsor>=0 else c.outings.host
 		var condition: String = "each outing first" if sponsor<0 else c.NAMES[sponsor]+" first"
 		var caption := "Relief coach    /    Trains to picnic, blossoms, dance    •    "+condition
-		if c.tour.relay_stops: caption = "Spring trains    /    Picnic, blossoms, dance    •    Two home lets a relay bring an extra group back."
+		if c.tour.relay_stops or trade_links(c): caption = "Spring trains    /    Picnic, blossoms, dance    •    Two home seats two local groups and one neighbour."
 		ui.label(ui.sheet,caption,16,ui.GREEN,true)
 	if can_assign(c):
 		var slot: int = roster[supplied.size()]
