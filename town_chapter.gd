@@ -498,6 +498,8 @@ func sync():
 			trains[i].get_parent().show()
 			shunts[i].hide()
 		trains[0].text = "1    Drive "+c.NAMES[line]+"\n+"+c.quantities(c.yield_for(line,true))
+		if c.morning_orders and c.morning_orders.front()>=0:
+			trains[0].text += "\n♥    Two gold stops    /    "+("Trade one pair" if c.morning_orders.front() else "Keep the load")
 		trains[0].tooltip_text = "First of %d planned departures"%c.morning.size()
 		trains[1].text = "2    Review home trains\n%d left for "%c.morning.size()+c.name_for(c.goal())
 		trains[1].tooltip_text = "Edit the remaining trips or clear the plan to see town projects."

@@ -880,6 +880,7 @@ func improve() -> bool:
 	if level==4:
 		penciled.clear()
 		council.morning.clear()
+		council.morning_orders.clear()
 		charter.dedication = day
 		council.plans.sisters.pinned = -1
 	return true
@@ -925,7 +926,9 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if council.winter.volunteer>=0: data.set_value("station","volunteer_town",council.winter.volunteer)
 		if council.winter.preferred: data.set_value("station","winter_order",council.winter.preferred)
 		if council.contract: data.set_value("station","home_contract",[council.home,council.Contract.supplier(council),council.contract_round])
-		if council.morning: data.set_value("station","morning_trains",council.morning)
+		if council.morning:
+			data.set_value("station","morning_trains",council.morning)
+			if council.morning_orders: data.set_value("station","morning_orders",council.morning_orders)
 		if council.shift.future>=0: data.set_value("station","first_wagon",[council.goal(),council.first.target,council.shift.future])
 		if council.partnership: data.set_value("station","opening_pair",council.partnership)
 		if council.opening: data.set_value("station","first_services",council.opening)
@@ -1419,6 +1422,7 @@ func try_restore(path: String) -> int:
 	if level<4 and council.home>=0 and morning is Array and morning.size()<=6:
 		if morning.all(func(line): return line is int and line in range(6) and not preload("res://early_services.gd").platform(self,line,council.home)):
 			council.morning = morning.duplicate()
+			preload("res://sister_schedule.gd").restore(self,data.get_value("station","morning_orders",[]))
 	council.market.restore(council,data.get_value("station","market_rows",[]))
 	council.iron.restore(council,data.get_value("station","iron_works",[]))
 	council.Builders.restore(council,data.get_value("station","builders",[]))

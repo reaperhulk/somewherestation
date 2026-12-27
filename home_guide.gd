@@ -20,6 +20,10 @@ const SHORT := ["Bluff","Cottonwood","Bend","Limited","Mail","Flyer"]
 var town := -1
 var target := -1
 var route := []
+# One instruction per train. -1 uses the regular forecast, 0 keeps
+# the two-stop load and 1 exchanges it for the third town’s supply.
+var orders := []
+const Sisters = preload("res://sister_schedule.gd")
 var sites := []
 var guests := []
 var winter_order := []
@@ -146,6 +150,7 @@ func fill_starts(ui):
 	ui.open("six_starts")
 
 func choose_start(ui,index: int):
+	orders.clear()
 	if index not in range(starts.size()) or ui.s.council.home>=0: return
 	var plan = starts[index]
 	town = plan.town
@@ -228,6 +233,7 @@ func starts_page(ui):
 	ui.button(row,"Esc    Compare homes",start_key.bind(ui,KEY_ESCAPE),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func opening_delivery(s,base: int,line: int):
+	orders.clear()
 	town = base
 	today = Early.platform(s,line,base).is_empty()
 	target = (town+1)%3
@@ -235,6 +241,7 @@ func opening_delivery(s,base: int,line: int):
 	route = [line]
 
 func prepare(ui,i: int):
+	orders.clear()
 	contest.reviewing = false
 	comparing = false
 	town = i
@@ -264,16 +271,19 @@ func replan(ui):
 	town = c.home
 	target = c.goal()
 	route = c.morning.duplicate()
+	orders = c.morning_orders.duplicate()
 	ui.open("home_preview")
 
 func keep(ui):
 	var c = ui.s.council
 	if not Early.active(ui.s) or town!=c.home or target!=c.goal(): return
 	c.morning = route.duplicate()
+	c.morning_orders = orders.duplicate()
 	ui.game.store_progress()
 	ui.close()
 
 func back(ui):
+	orders.clear()
 	route.clear()
 	if contest.reviewing:
 		contest.reviewing = false
@@ -300,7 +310,9 @@ func confirm(ui):
 	c.winter.preferred = winter_order.duplicate()
 	c.winter.volunteer = volunteer
 	if c.Pair.valid(c,pair.draft): c.partnership = pair.draft.duplicate()
-	if today: c.morning = route.duplicate()
+	if today:
+		c.morning = route.duplicate()
+		c.morning_orders = orders.duplicate()
 	else: c.opening = route.duplicate()
 	ui.close()
 	ui.game.store_progress()
@@ -309,16 +321,25 @@ func edit(ui,key: int):
 	match key:
 		KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6:
 			if today and Early.platform(ui.s,key-KEY_1,town): return
-			if route.size()<6: route.append(key-KEY_1)
+			if route.size()<6:
+				route.append(key-KEY_1)
+				if orders: orders.append(-1)
 		KEY_T:
 			if ui.s.level>=4 or ui.s.council.home>=0: return
+			orders.clear()
 			today = not today
 			pair.draft = []
 			route.clear()
 		KEY_Z:
 			if route: route.pop_back()
-		KEY_X: route.clear()
-		KEY_H: route = suggest(ui.s)
+			if orders: orders.pop_back()
+			if not (0 in orders or 1 in orders): orders.clear()
+		KEY_X:
+			route.clear()
+			orders.clear()
+		KEY_H:
+			orders.clear()
+			route = suggest(ui.s)
 		KEY_TAB:
 			if ui.s.council.home>=0: return
 			pair.draft = []
@@ -352,7 +373,11 @@ func trial(s,supplier := -1,with_prize := true):
 
 func rehearsal(s):
 	var c = trial(s)
-	for line in route: c.arrive(s,c.LINES[line],[],today)
+	for i in route.size():
+		c.arrive(s,c.LINES[route[i]],[],today)
+		if i<orders.size() and orders[i]>=0:
+			var loads := Sisters.loads(s,c,route[i])
+			if loads: Sisters.add_load(c,loads[orders[i]])
 	return c
 
 func lamps(s) -> int:
@@ -362,13 +387,16 @@ func lamps(s) -> int:
 
 # Ignore stock beyond the bill. Only cargo, the home bonus, partner
 # loading, unused reloads and lamps can change the usefulness of the next departure.
-func suggest(s,supplier := -1) -> Array:
+func suggest(s,supplier := -1,forecast := {}) -> Array:
 	var c = trial(s,supplier,false)
+	var modes: Array = forecast.get("modes",[])
+	var linked: int = s.charter.sister_line(c) if modes else -1
+	var loads := Sisters.loads(s,c,linked) if linked>=3 else []
 	var lines := []
 	var preferred: Array = [Early.SPECIAL[town]] if today else [[0,5,target],[1,4],[2,0,1]][town]
 	for line in preferred+[0,1,2,3,4,5]:
 		if line not in lines and (not today or not Early.platform(s,line,town)): lines.append(line)
-	var queue := [[c.stock,c.charge,c.plans.loaded,s.lamp_mask() if today and s.town_lamps else 7,[],c.plans.visits,c.plans.host]]
+	var queue := [[c.stock,c.charge,c.plans.loaded,s.lamp_mask() if today and s.town_lamps else 7,[],c.plans.visits,c.plans.host,[]]]
 	var seen := {}
 	var best := []
 	var score := 100
@@ -376,7 +404,7 @@ func suggest(s,supplier := -1) -> Array:
 		c.stock = entry[0]
 		var need: Array = c.missing(target)
 		var key := [need,entry[1],entry[2],entry[3]]
-		if c.plans.links and c.plans.partner>=0: key.append(entry[5])
+		if c.plans.links and c.plans.partner>=0: key.append_array([entry[5],entry[6]])
 		if seen.has(key): continue
 		seen[key] = true
 		var left: int = need[0]+need[1]+need[2]
@@ -385,6 +413,7 @@ func suggest(s,supplier := -1) -> Array:
 		if left<score:
 			score = left
 			best = entry[4]
+			if modes: forecast.orders = entry[7]
 			if not left: break
 		if entry[4].size()==6: continue
 		for line in lines:
@@ -394,7 +423,14 @@ func suggest(s,supplier := -1) -> Array:
 			c.plans.visits = entry[5].duplicate()
 			c.plans.host = entry[6]
 			c.arrive(s,c.LINES[line],[],today)
-			queue.append([c.stock,c.charge,c.plans.loaded,entry[3]|c.MASK[line],entry[4]+[line],c.plans.visits,c.plans.host])
+			if not modes:
+				queue.append([c.stock,c.charge,c.plans.loaded,entry[3]|c.MASK[line],entry[4]+[line],c.plans.visits,c.plans.host,[]])
+				continue
+			for mode in (modes if line==linked and loads else [-1]):
+				var stock: Array = c.stock.duplicate()
+				if mode>=0:
+					for i in 3: stock[i] += loads[mode][i]
+				queue.append([stock,c.charge,c.plans.loaded,entry[3]|c.MASK[line],entry[4]+[line],c.plans.visits,c.plans.host,entry[7]+[mode]])
 	return best
 
 func meter(ui,row,c,i: int):
@@ -434,7 +470,10 @@ func page(ui):
 	ui.sheet.add_child(bars)
 	for i in 3: meter(ui,bars,c,i)
 	var steps := []
-	for line in route: steps.append(SHORT[line])
+	for i in route.size():
+		var tag := ""
+		if i<orders.size() and orders[i]>=0: tag = " ♥" if not orders[i] else " ⇄"
+		steps.append(SHORT[route[i]]+tag)
 	var stage := "Today" if today else "After night" if ui.s.level<4 else "Practice"
 	if not settled and not ui.s.council.eligible(ui.s,town) and stage!="Practice": stage = "Practice    /    "+stage
 	ui.label(ui.sheet,stage+"    /    "+(" → ".join(steps) if steps else "Add a train to see what it brings"),17,ui.RED,true)
@@ -446,6 +485,7 @@ func page(ui):
 	var status: String = c.power()
 	if today and not c.charge and town==0: status = "Load steel at Red Bluff or on the Valley Limited"
 	if ready: status = "Supplies ready    •    "+c.orders.JOBS[target]+" opens with this project"
+	if orders: status = "Two gold stops    /    ♥ Keep    ⇄ Trade    •    "+status
 	ui.label(ui.sheet,status,17,ui.GREEN,true)
 	var trains := GridContainer.new()
 	trains.columns = 3
@@ -464,7 +504,8 @@ func page(ui):
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var tools := HBoxContainer.new()
 	ui.sheet.add_child(tools)
-	ui.button(tools,"H    Show a route",edit.bind(ui,KEY_H),ui.INK)
+	ui.button(tools,"H    Route" if Sisters.available(ui) else "H    Show a route",edit.bind(ui,KEY_H),ui.INK)
+	if Sisters.available(ui): ui.button(tools,"J    ♥ Gold",ui.open.bind("sister_schedule"),ui.RED)
 	ui.button(tools,"Z    Undo",edit.bind(ui,KEY_Z),ui.INK).disabled = not route
 	ui.button(tools,"X    Clear",edit.bind(ui,KEY_X),ui.INK).disabled = not route
 	if settled:

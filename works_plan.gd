@@ -86,7 +86,9 @@ func close(ui,keep: bool):
 	if c.home<0:
 		var guide = ui.chapter.board.guide
 		if keep:
-			if guide.target!=draft[0]: guide.route.clear()
+			if guide.target!=draft[0]:
+				guide.route.clear()
+				guide.orders.clear()
 			guide.target = draft[0]
 			guide.guests = guests.duplicate()
 			guide.sites = draft.duplicate()

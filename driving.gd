@@ -359,6 +359,8 @@ func choose(index: int):
 func launch():
 	# Snapshot the instruction before the switch commits the train.
 	var council = game.service.council
+	if not sister_order and council.morning_orders and council.morning_orders.front()>=0:
+		sister_order = [council.morning.front(),council.morning_orders.front()]
 	if selected!=2 or automatic: school = null
 	var mentor: int = game.service.CabSchool.active(game.service)
 	if mentor>=0 and mentor in game.service.manifest:

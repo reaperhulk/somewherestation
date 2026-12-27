@@ -876,6 +876,7 @@ func close():
 	chapter.target = -1
 	chapter.board.guide.town = -1
 	chapter.board.guide.route.clear()
+	chapter.board.guide.orders.clear()
 	tabletop = null
 	if chair_music:
 		chair_music.stop()
@@ -1096,6 +1097,7 @@ func open(which: String,trade_preview := {}):
 		"opening_pair": chapter.board.guide.pair.page(self)
 		"project_pair": chapter.board.guide.project_pair(self)
 		"home_preview": chapter.board.guide.page(self)
+		"sister_schedule": preload("res://sister_schedule.gd").new().page(self)
 		"works_bids": chapter.board.bids.page(self)
 		"market_forecast": chapter.board.planner.freight.page(self)
 		"service_plans","tour_plans": chapter.board.planner.services.page(self)

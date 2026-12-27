@@ -3178,7 +3178,13 @@ func _unhandled_input(event):
 			if (desk.page=="home_preview" and service.council.home<0) or (desk.page=="council" and service.council.built.size()==1):
 				desk.chapter.board.guide.pair.open(desk)
 				return
+		if desk.page=="sister_schedule" and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			desk.sheet.get_node("SisterSchedule").key(event.keycode)
+			return
 		if desk.page=="home_preview" and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if event.keycode==KEY_J and desk.chapter.board.guide.Sisters.available(desk):
+				desk.open("sister_schedule")
+				return
 			if event.keycode==KEY_D and not event.shift_pressed:
 				desk.chapter.board.guide.drive_project(desk)
 				return

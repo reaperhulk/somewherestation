@@ -262,8 +262,14 @@ func arrive(s, train: String, notes: Array,early := false):
 	coach.lender = -1
 	var line := LINES.find(train)
 	if morning and early:
-		if morning.front()==line: morning.pop_front()
-		else: morning.clear()
+		if morning.front()==line:
+			morning.pop_front()
+			if morning_orders:
+				morning_orders.pop_front()
+				if not (0 in morning_orders or 1 in morning_orders): morning_orders.clear()
+		else:
+			morning.clear()
+			morning_orders.clear()
 	if home==2 and s.celebrated: troupe.arrive(self,line,notes)
 	if finished():
 		clocks.arrive(self,line,notes)
@@ -360,6 +366,7 @@ func prioritize(town: int):
 		partnership = []
 		opening.clear()
 		morning.clear()
+		morning_orders.clear()
 	focus = town
 	if sites: sites[built.size()] = town
 
@@ -375,6 +382,7 @@ const Pair = preload("res://opening_pair.gd")
 var partnership := []
 var opening := []
 var morning := []
+var morning_orders := []
 var focus := -1
 
 func goal() -> int:
