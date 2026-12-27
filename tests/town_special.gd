@@ -98,6 +98,19 @@ func late_special(s):
 		saved.restore_panels(bad)
 		assert(saved.panels==2)
 
+func panel_click(index: int,drag := false):
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = game.camera.unproject_position(game.Enamel.center(index)+Vector3.BACK*game.Enamel.SIZE.z*.5)
+	event.pressed = true
+	game._unhandled_input(event)
+	if drag:
+		var motion := InputEventMouseMotion.new()
+		motion.position = event.position+Vector2(8,0)
+		game._unhandled_input(motion)
+	event.pressed = false
+	game._unhandled_input(event)
+
 func run():
 	if not render: survey()
 	game = preload("res://station.tscn").instantiate()
@@ -196,6 +209,20 @@ func run():
 	case_key(KEY_V)
 	assert(ui.page=="" and game.focus==game.Enamel.FOCUS)
 	await capture("enamel-depot")
+	var full: float = game.valley_far
+	if render: assert(full>1. and is_equal_approx(game.camera.far,.95))
+	panel_click(2,true)
+	assert(game.enamel.chosen==-1)
+	for i in [2,0,1]:
+		panel_click(i)
+		assert(game.enamel.chosen==i and ui.instruction.text==game.enamel.NOTES[1][i])
+		panel_click(i)
+		assert(game.enamel.chosen==-1)
+	game.yaw += .1
+	game.update_view()
+	if full: assert(game.camera.far==full and not game.valley_far)
+	game.enamel.visit(game,-1)
+	if full: assert(is_equal_approx(game.camera.far,.95))
 	for i in 3:
 		case_key(KEY_1)
 		assert(game.enamel.chosen==i and ui.instruction.text==game.enamel.NOTES[1][i])
@@ -204,6 +231,7 @@ func run():
 	assert(game.enamel.chosen==-1)
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="town_special" and not game.enamel.here(game) and not game.enamel_hint)
+	if full: assert(game.camera.far==full and not game.valley_far)
 	assert(game.camera.fov==37. and -31 not in ui.chapter.keys)
 	DirAccess.remove_absolute(slot)
 	if render:

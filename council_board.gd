@@ -763,7 +763,7 @@ func sync(ui):
 		h.keys = [-31,-32]
 		captions = [("Read "+c.NAMES[next]+"’s note" if next>=0 else "See all paintings"),"Back to spring specials"]
 		ui.left.text = "Depot paintings" if art.chosen<0 else c.NAMES[art.chosen]+"    •    +$1 per booking"
-		ui.instruction.text = "Each painting earns $1 more per passenger booking in its town." if art.chosen<0 else art.NOTES[c.outings.Special.kind(c)][art.chosen]
+		ui.instruction.text = "Click a painting to read its note. Each adds $1 per booking." if art.chosen<0 else art.NOTES[c.outings.Special.kind(c)][art.chosen]
 	for i in 2:
 		h.shunts[i].hide()
 		h.trains[i].get_parent().visible = i<captions.size()

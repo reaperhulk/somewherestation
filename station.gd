@@ -957,6 +957,11 @@ func fit_backdrop():
 		and focus.is_equal_approx(homework[2].aim()) and is_equal_approx(distance,1.02)
 		and is_equal_approx(pitch,.124) and absf(angle_difference(yaw,homework[2].rotation.y+.135))<.00001
 		and is_equal_approx(get_viewport().get_visible_rect().size.aspect(),16./9.))
+	# The fixed depot portraits face the solid clapboards. Restore
+	# distant scenery on the first orbit, zoom or wider resize.
+	if enamel_hint and enamel.fixed(self):
+		short_view = true
+		limit = .95
 	# The carriage side fills the frame at the passenger windows.
 	# Leave shifted postcards, high curves and wide screens uncropped.
 	if coach_shot==1 and driver and driver.spring_view:
@@ -2513,6 +2518,7 @@ func _unhandled_input(event):
 	if desk.logbook and event is InputEventKey and event.pressed:
 		desk.logbook.page_key(event.keycode)
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+		if desk.page=="" and enamel_hint and enamel.click(self,event): return
 		if desk.page=="" and stage_stop and stage_stop.watching and stage_stop.click(self,event): return
 		if desk.page=="" and post_portrait() and not moving and service.council.clocks.active>=0:
 			if exchange_clock.click(camera,event): desk.open("keeper")
@@ -2603,6 +2609,8 @@ func _unhandled_input(event):
 			if event.pressed: recipe_press = event.position
 			elif start.distance_to(event.position)<5.: turn_recipe()
 			return
+	if event is InputEventMouseMotion and enamel_hint and enamel.pressed!=Vector2.INF and enamel.pressed.distance_to(event.position)>=5.:
+		enamel.pressed = Vector2.INF
 	if event is InputEventMouseMotion and paper_hint and scenery.penny_whistle.pressed.distance_to(event.position)>=5.:
 		scenery.penny_whistle.pressed = Vector2.INF
 	if event is InputEventMouseMotion and timetable and timetable.pressed.distance_to(event.position)>=5.:
@@ -5210,6 +5218,7 @@ func fit_edition():
 		room_mask = 0
 
 func scale_view():
+	if enamel_hint: fit_backdrop()
 	# Preserve the bench close-ups in narrow windows.
 	if at_pepper() or at_bindings() or homework_at()>=0 or coach_shot==1: update_view()
 	if room_mask or porch_page(): fit_edition()
@@ -5657,7 +5666,7 @@ func update_view():
 	if reunion_box and not camera.global_transform.is_equal_approx(reunion_box.frame): put_away_box()
 	if wire_lamps: wire_lamps.fit(camera.position)
 	if night_office: night_office.fit_rail(camera.position)
-	if valley_far or homework[2] or coach_shot==1: fit_backdrop()
+	if valley_far or enamel_hint or homework[2] or coach_shot==1: fit_backdrop()
 	fit_drivers()
 	fit_band()
 	fit_displays()

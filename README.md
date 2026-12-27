@@ -1957,7 +1957,7 @@ For example, [the packers and track hands](docs/special-board.jpg) both need Sil
 
 **Paintings at the depot.** Finish a town special for the picnic, blossom day or dance. Each host sends [one enamel painting](docs/enamel-earned.jpg) and adds $1 to its passenger booking bonus. You can take your time. A slower special keeps your existing gold ticket and still earns the painting. Repeating the same outing pays the bonus once per booking.
 
-From Spring excursions press **C → T → V** to see [the depot wall](docs/enamel-depot.jpg). **1** moves between [the hosts’ notes](docs/enamel-seeds.jpg) and the full set. **2** or **Esc** returns to the timetable. The panels follow your construction choices. Red Bluff paints the bridge, Cottonwood follows an apple harvest, Silver Bend puts on a show and the Valley fair brings a panel from each town.
+From Spring excursions press **C → T → V** to see [the depot wall](docs/enamel-depot.jpg). Click a painting to read [the host’s note](docs/enamel-seeds.jpg). Click it again to step back, or use **1** to cycle through the notes and the full set. **2** or **Esc** returns to the timetable. The panels follow your construction choices. Red Bluff paints the bridge, Cottonwood follows an apple harvest, Silver Bend puts on a show and the Valley fair brings a panel from each town.
 
 Older saves receive paintings for specials still listed as the best train for an outing. If another train replaced that record before this update, run the special again. The three panels share one mesh surface and the carriage enamel texture. They cast no extra shadows and disappear beyond 16 world units.
 
@@ -5498,6 +5498,19 @@ xvfb-run -a godot --audio-driver Dummy --resolution 1280x720 --disable-vsync -s 
 The Seed Tin Reel uses the existing schoolhouse batches for both visitors, two listeners, their bench, instruments and painted tins. At 960 × 540 on Linux software Vulkan, the same daylight porch view at 4.13 units and 3.85 seconds held at 16 visible draws before and after the deliveries. Shadow draws stayed at 10 on Eco and Balanced and 22 on Ultra. The added figures and props cost 5,252 visible primitives on each preset, plus 3,592 shadow primitives on Eco and Balanced or 7,184 on Ultra. These counts exclude animation CPU time.
 
 The Red Bluff pipes share one turned profile. Each instance swings about its own suspension point. The brushed brass uses the same noise texture as the painted frame. The enamel diamonds follow the pattern on the crossbar. The completed rack has 1,188 triangles across two batches, down from 1,252. At 960 × 540 the close-up kept nine visible draw calls on all three presets in daylight and at dusk. Beyond 30 units the sound continues while the animation skips transform updates. At 60 simulated steps per second, replacing seven parts per pipe with one reduced transform updates from 1,911 to 273 for a three-note arrival and from 3,374 to 482 for a six-note recital. The railway suite compares each pipe angle against the full motion at 12, 60 and 120 steps per second. Mac frame rates still require hardware measurements.
+
+The [depot paintings](docs/enamel-depot.jpg) hang on solid siding. In the fixed wall and note views, the camera stops drawing just behind that wall. Orbit, zoom or resize beyond 16∶9 to restore the valley. The earlier cutoff changes the shadow edges slightly, most visibly along the lower siding.
+
+| 1280 × 720 view | Preset | Visible draws | Visible primitives | Shadow draws |
+|---|---|---|---|---|
+| Wall | Eco | 66 → 27 | 115,194 → 70,312 | 25 → 6 |
+| Wall | Balanced | 66 → 27 | 119,660 → 74,778 | 25 → 6 |
+| Wall | Ultra | 66 → 27 | 122,264 → 77,382 | 41 → 11 |
+| Middle note | Eco | 58 → 25 | 98,911 → 56,031 | 11 → 4 |
+| Middle note | Balanced | 58 → 25 | 103,377 → 60,497 | 11 → 4 |
+| Middle note | Ultra | 58 → 25 | 105,981 → 63,101 | 19 → 8 |
+
+Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/enamel_budget.gd -- --integration` on a Vulkan display. It freezes the scene, records both camera ranges at each preset and saves matching frames under `build/panel-*`. These are Linux software Vulkan counters for the two close-ups. They do not predict Mac frame rates or the cost of driving around the valley.
 
 The nine crate labels and their destination tags share one surface and one texture. Each tag uses five vertices and three triangles. A full stack has 81 vertices and 45 triangles. The lettering comes from the town names at the top of the original labels. With the controls hidden, a 1280 × 720 Linux software Vulkan capture stayed at 21 draw calls as the stack went from zero to nine tags. The primitive count rose from 66,560 to 66,587.
 
