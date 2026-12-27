@@ -43,7 +43,11 @@ The [reward](docs/teacher-earned-0.jpg) starts on your next drive carrying passe
 * Once you see [the mixed load](docs/first-exchange.jpg), the exchange is final for this trip. The lighter flatcar accelerates and brakes faster. Check the diamond again and brake on gold to deliver. Trading is unavailable while braking.
 * Missing gold or handing over to the crew keeps the lesson. Try again on the local curve before choosing a permanent home or celebrating the night train.
 
-Open [a home preview](docs/first-stores.jpg) to see the supplies. **F** switches the first project. **H** suggests trains for the remaining supplies. Confirming a home puts the load into stock once. A star marks your teacher’s town. Keep the full load and make that town home to start with its first railway bonus already in progress. These examples use the ordinary timetable after the night train.
+After delivery, open [**Home plans**](docs/shipment-homes.jpg) in Town projects. The button changes to **Choose home** once any town has two completed projects. A star marks the home bonus if you kept the full shipment.
+
+Select a town with fewer than two projects. The upper timetable is for practice. On an unbooked day, press **D** or click the [project train](docs/shipment-project.jpg) at the bottom to spend one day driving the passengers and goods that town needs. The train uses any half of a delivery already waiting there. For example, take Mrs. Reed’s pupils and their desks to finish the schoolhouse and qualify Cottonwood. The shipment stays in storage and you can still choose another home. Existing bookings and penciled departures take priority.
+
+Open [a home preview](docs/first-stores.jpg) to see the supplies. **F** switches the first project. **H** suggests trains for the remaining supplies. Confirming a home puts the load into stock once. Keep the full load and make that town home to start with its first railway bonus already in progress. These examples use the ordinary timetable after the night train.
 
 | Teacher and home | First departure | What you can do next |
 | --- | --- | --- |

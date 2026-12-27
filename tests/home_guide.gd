@@ -3,10 +3,40 @@ extends "res://tests/council.gd"
 func fits():
 	assert(ui.sheet.get_parent().size.y<=720 and ui.sheet.get_parent().size.x<=1280)
 
+func project_routes():
+	var guide = preload("res://home_guide.gd").new()
+	var s := Service.new()
+	var routes := 0
+	for town in 3:
+		guide.town = town
+		for completed in 2:
+			s.stamps[town] = completed
+			for code in 27:
+				s.charter.held = [code%3,code/3%3,code/9]
+				var ticket: int = guide.project_ticket(s)
+				assert(ticket in range(9))
+				var after = s.next_day(ticket)
+				assert(after.stamps[town]==completed+1 and s.stamps[town]==completed)
+				routes += 1
+		s.stamps[town] = 2
+		assert(guide.project_ticket(s)<0)
+		s.stamps[town] = 0
+	assert(routes==162)
+	for day in [s.day,s.day+1]:
+		s.penciled = [day,4]
+		assert(guide.project_ticket(s)<0)
+	s.penciled.clear()
+	s.celebrated = true
+	assert(guide.project_ticket(s)<0)
+	s.celebrated = false
+	assert(s.select(0,0) and guide.project_ticket(s)<0)
+	print("Project train previews ",routes)
+
 func run():
 	if "--integration" not in OS.get_cmdline_user_args():
 		quit(1)
 		return
+	project_routes()
 	game = preload("res://station.tscn").instantiate()
 	game.service = opening()
 	root.add_child(game)

@@ -28,13 +28,34 @@ var starts := []
 var comparing := false
 var proposed_load := -1
 
+const LoadOffer = preload("res://first_load.gd")
+const Projects = preload("res://booking_preview.gd")
+
+# A practice timetable never books a train. This separate departure
+# carries today's actual waybills and leaves the home decision open.
+func project_ticket(s) -> int:
+	if town not in range(3) or s.council.home>=0 or s.stamps[town]>=2: return -1
+	if s.celebrated or s.level>=4 or s.done or s.reminder()>=0 or s.reminder(1)>=0: return -1
+	if s.district.pledge>=0 or s.album.selected>=0 or s.letters.draft>=0 or s.introductions.invited>=0 or s.story_pin or s.parcels.handcar>=0: return -1
+	return s.charter.route(s,town)
+
+func drive_project(ui):
+	if ui.page!="home_preview" or ui.game.moving or ui.game.driver: return
+	var ticket := project_ticket(ui.s)
+	if ticket>=0: ui.chapter.depart(ticket)
+
 func compare(ui):
 	contest.reviewing = false
 	var c = ui.s.council
 	ui.heading("Where will your railway be based?")
-	ui.copy("Choose a town to try its first supply runs. You can compare all three before you commit. Two local projects qualify a town.")
+	if ui.s.first_load>=0:
+		var hint := "Choose a town to drive its next project. Two projects qualify it as home." if ui.s.stamps.min()<2 and ui.s.level<4 else "Try the supply routes before choosing a permanent home."
+		ui.copy("In store    •    "+LoadOffer.LABELS[ui.s.first_load]+". "+hint)
+	else:
+		ui.copy("Choose a town to try its first supply runs. You can compare all three before you commit. Two local projects qualify a town.")
 	for i in 3:
 		var status := "Try this railway" if c.eligible(ui.s,i) else "Preview    •    %d of 2 projects"%ui.s.stamps[i]
+		if ui.s.first_load==i: status += "    •    ★ "+LoadOffer.START[i]
 		if c.plans.pinned_home()==i: status = "◆    "+status
 		if ui.s.level<4: status += "    •    "+ui.chapter.board.Early.INVITE[i]
 		var b: Button = ui.button(ui.sheet,c.NAMES[i]+"    /    "+c.HOMES[i]+"\n"+INVITATIONS[i]+"\n"+status,open.bind(ui,i),ui.GREEN if c.eligible(ui.s,i) else ui.INK)
@@ -254,7 +275,7 @@ func trial(s,supplier := -1,with_prize := true):
 	var c = s.council.get_script().new()
 	c.home = town
 	var cargo: int = proposed_load if proposed_load>=0 else s.first_load
-	if cargo>=0: preload("res://first_load.gd").unload(c,cargo)
+	if cargo>=0: LoadOffer.unload(c,cargo)
 	c.plans.partner = s.council.plans.partner
 	c.plans.loaded = s.council.plans.loaded
 	c.plans.copy_roads(s.council.plans)
@@ -344,8 +365,8 @@ func page(ui):
 	ui.sheet.add_theme_constant_override("separation",4 if today else 6)
 	var settled: bool = ui.s.council.home>=0
 	var heading: String = c.NAMES[town]+"    /    "+c.HOMES[town]
-	if not settled and ui.s.first_load>=0: heading += "    + "+("1 each" if ui.s.first_load==3 else preload("res://first_load.gd").LABELS[ui.s.first_load])
-	if not settled and ui.s.first_load==town: heading += "    •    "+preload("res://first_load.gd").START[town]
+	if not settled and ui.s.first_load>=0: heading += "    + "+("1 each" if ui.s.first_load==3 else LoadOffer.LABELS[ui.s.first_load])
+	if not settled and ui.s.first_load==town: heading += "    •    "+LoadOffer.START[town]
 	ui.heading(heading)
 	if not settled: ui.copy(SPECIAL[town]+" Your closing tour is “"+c.ENDINGS[town]+".”")
 	ui.copy(Early.RULES[town] if today else c.RULES[town])
@@ -359,6 +380,7 @@ func page(ui):
 	var steps := []
 	for line in route: steps.append(SHORT[line])
 	var stage := "Today" if today else "After night" if ui.s.level<4 else "Practice"
+	if not settled and not ui.s.council.eligible(ui.s,town) and stage!="Practice": stage = "Practice    /    "+stage
 	ui.label(ui.sheet,stage+"    /    "+(" → ".join(steps) if steps else "Add a train to see what it brings"),17,ui.RED,true)
 	if today and ui.s.town_lamps:
 		var names := []
@@ -407,4 +429,14 @@ func page(ui):
 		var prize: String = "    •    +"+contest.PRIZES[contest.round_id] if contest.prize(self)>=0 else ""
 		ui.button(ui.sheet,"Confirm permanent home    /    "+c.NAMES[town]+prize,confirm.bind(ui),ui.RED)
 	else:
-		ui.copy("Complete two projects in "+c.NAMES[town]+" to settle here. This practice run leaves your railway unchanged.")
+		var ticket := project_ticket(ui.s)
+		if ticket<0:
+			ui.copy("Complete two projects in "+c.NAMES[town]+" to settle here. This practice run leaves your railway unchanged.")
+			return
+		var completed: int = ui.s.stamps[town]
+		var project: String = Projects.WORK[town][completed]
+		var effect := "Qualifies this town" if completed else "One project left afterward"
+		ui.copy("Next departure    •    Project %d of 2 in "%(completed+1)+c.NAMES[town]+". This takes one day and leaves your home undecided.")
+		var waybill: String = ui.s.request(0,ticket/3)+"  +  "+ui.s.request(1,ticket%3)
+		var b = ui.button(ui.sheet,"D    Drive for "+project+"    /    "+waybill+"    •    "+effect,drive_project.bind(ui),ui.RED)
+		b.name = "ProjectTrain"

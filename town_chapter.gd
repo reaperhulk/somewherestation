@@ -392,8 +392,9 @@ func sync():
 	plans_button.text = "Town plans" if s.council.plans.focus<0 else "Plan • "+s.TOWNS[s.council.plans.focus]
 	if ui.game.stage_stop and not s.council.plans.driver_badges: plans_button.text = "Town plans\nDrive stage"
 	platform_button.visible = enabled and late and s.council.home>=0
-	council_button.visible = enabled and available and (late or s.stamps.max()>=2)
+	council_button.visible = enabled and available and (late or s.stamps.max()>=2 or s.first_load>=0)
 	council_button.text = "Choose home" if s.council.home<0 else ("Home trains" if board.Early.active(s) else "Council")
+	if s.first_load>=0 and s.stamps.max()<2 and s.council.home<0: council_button.text = "Home plans"
 	council_button.tooltip_text = "" if s.council.home<0 else s.TOWNS[s.council.home]+" council"
 	toggle.visible = available
 	toggle.text = ("Desk" if bay_button.visible else "Station desk") if enabled else "Town projects"

@@ -145,7 +145,29 @@ func freight(town: int,trade: bool):
 	# Complete ordinary local projects until a permanent home is possible.
 	var home := (town+1)%3
 	while s.stamps[home]<2:
-		assert(s.book_pair(home,home) and s.serve(2) and s.dispatch()>0)
+		ui.update()
+		assert(ui.chapter.council_button.visible)
+		ui.chapter.council_button.pressed.emit()
+		assert(ui.page=="council")
+		if town==0 and not trade: await capture("shipment-homes")
+		press(s.TOWNS[home])
+		var before: int = s.stamps[home]
+		var day: int = s.day
+		assert(ui.page=="home_preview" and guide.project_ticket(s)>=0)
+		case_key(KEY_H)
+		assert(not s.done and s.day==day)
+		if town==0 and not trade: await capture("shipment-project")
+		assert(ui.sheet.get_parent().size.y<=720 and ui.sheet.get_parent().size.x<=1280)
+		if trade: ui.sheet.get_node("ProjectTrain").pressed.emit()
+		else: case_key(KEY_D)
+		assert(game.driver and not ui.page)
+		case_key(KEY_ESCAPE)
+		for step in 1200:
+			if not game.driver and not game.moving: break
+			game._process(.08)
+		assert(not game.driver and not game.moving)
+		assert(s.day==day+1 and s.stamps[home]==before+1 and s.council.home<0)
+		assert(reload_game(s).first_load==s.first_load and not s.council.stock.max())
 	game.refresh()
 	guide.open(ui,home)
 	if guide.target!=town:
