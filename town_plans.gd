@@ -339,7 +339,7 @@ func page(ui):
 		elif s.charter.sister_line(c)>=3:
 			var line: int = s.charter.sister_line(c)
 			var step := "Choose home, then stop on gold twice" if c.home<0 else "Two gold stops earn extra supplies"
-			ui.label(ui.sheet,"♥    "+c.NAMES[line]+"    /    "+step,17,ui.GREEN,true)
+			ui.button(ui.sheet,"♥    View "+c.NAMES[line]+" nameboard    /    "+step,ui.view.bind(ui.game.sister_view),ui.GREEN)
 		else:
 			ui.copy("Choose a home separately. Each partner route then earns +2 supplies per town.")
 	for i in 3:

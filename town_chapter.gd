@@ -406,8 +406,8 @@ func sync():
 	build_now.hide()
 	band.hide()
 	orders.hide()
+	ui.desk_shortcuts(not visible)
 	if not visible: return
-	for b in [ui.first_button,ui.log_button,ui.books_button,ui.plan_button]: b.hide()
 	if ui.game.wagon_visit.car:
 		ui.game.wagon_visit.panel(self,ui)
 		return
@@ -428,6 +428,9 @@ func sync():
 		ui.instruction.text = (ui.instruction.text+"    •    Waiting    " if results else "Started    •    ")+" + ".join(pending)
 	if not results and not s.charter.waiting() and s.level>=2:
 		ui.instruction.text = "Lamps home    %d / 3"%(3-s.lamps_left().size()) if s.town_lamps else "Choose today’s train"
+	var linked: int = s.charter.sister_line(s.council)
+	if linked>=3 and absi(s.charter.dates[3*(s.council.KEYS[linked]/3)+1])==s.day-1:
+		ui.instruction.text = "♥   "+s.council.NAMES[linked]+" linked    /    "+("Choose home" if s.council.home<0 else "Winter crew hired" if s.council.winter.sister_line==linked else "Two gold stops hire a crew")
 	var priority: int = s.council.plans.focus
 	var partner: int = s.council.plans.partner
 	if partner<0 and priority>=0 and s.stamps[priority]==2:
@@ -509,9 +512,6 @@ func sync():
 			keys.erase(path.front())
 			keys.push_front(path.front())
 			keys.resize(mini(2,keys.size()))
-	var linked: int = s.charter.sister_line(c)
-	if linked>=3 and absi(s.charter.dates[3*(c.KEYS[linked]/3)+1])==s.day-1:
-		ui.instruction.text = "♥   "+c.NAMES[linked]+" linked    /    "+("Choose home, then stop on gold twice for a winter crew" if c.home<0 else "Two gold stops earn a winter crew")
 	for i in 2:
 		trains[i].get_parent().visible = i<keys.size()
 		if i>=keys.size(): continue

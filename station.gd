@@ -1905,6 +1905,17 @@ func marks_view():
 	update_view()
 
 var class_windows
+var sister_board
+
+func sister_view():
+	if not sister_board or moving: return
+	reset_view()
+	focus = cars[2].transform*(sister_board.CENTER-Vector3.UP*.19)
+	yaw = cars[2].rotation.y-.11
+	pitch = .105
+	distance = 2.22
+	update_view()
+
 var coach_panels
 var coach_brakes
 
@@ -1918,6 +1929,15 @@ func inspect_brakes():
 	update_view()
 
 func paint_coach():
+	var route: int = service.charter.sister_line(service.council)
+	if route>=3:
+		if not sister_board:
+			sister_board = preload("res://sister_board.gd").new()
+			cars[2].add_child(sister_board)
+		sister_board.mount(route,service.council.winter.sister_line==route)
+	elif sister_board:
+		sister_board.free()
+		sister_board = null
 	var earned: int = service.council.outings.tickets.earned
 	if earned:
 		if not coach_brakes:

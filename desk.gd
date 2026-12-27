@@ -325,20 +325,22 @@ func toggle_map():
 			ride_map.hide()
 		else: ride_map.open()
 
+func desk_shortcuts(show_desk: bool):
+	first_button.visible = show_desk and not game.moving and (PassTrips.available(s) or FirstRides.available(s))
+	first_button.text = "Press · Shift A" if s.register.crossings.size()==9 else ("Pass · Shift A" if s.celebrated else "First rides · Shift A")
+	log_button.visible = show_desk and not s.register.entries.is_empty() and not game.moving
+	books_button.visible = show_desk and s.wire.active()==3 and not game.moving
+	plan_button.visible = show_desk and s.day>1 and not game.moving
+
 func update():
 	guide.sync()
 	day_label.text = "1887   •   Day %d   •   $%d"%[s.day-int(game.moving),s.funds]
 	progress.visible = game.moving
-	first_button.visible = not game.moving and (PassTrips.available(s) or FirstRides.available(s))
-	first_button.text = "Press · Shift A" if s.register.crossings.size()==9 else ("Pass · Shift A" if s.celebrated else "First rides · Shift A")
-	log_button.visible = not s.register.entries.is_empty() and not game.moving
-	books_button.visible = s.wire.active()==3 and not game.moving
-	plan_button.visible = s.day>1 and not game.moving
 	var riding: bool = game.moving
 	if not riding:
 		ride_map.stop_tour()
 		ride_map.hide()
-	map_button.visible = plan_button.visible or riding
+	map_button.visible = s.day>1 or riding
 	map_button.text = "Trip · A" if riding else "Map · A"
 	left.text = "Main Street    %d / 4"%s.level
 	if s.town_lamps and s.level in [2,3]:
@@ -1484,6 +1486,8 @@ func open(which: String,trade_preview := {}):
 			platform_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var coach_title: String = ["Coach windows","Front windows","Rear windows"][((game.coach_shot+1)%3)]
 			button(boarding,coach_title+"    /    Shift F",view.bind(game.coach_view))
+			if game.sister_board and not game.moving:
+				button(boarding,"♥    Coach nameboard",view.bind(game.sister_view))
 			button(boarding,"Platform lantern    /    Shift C",view.bind(game.wick_view))
 			var crew_row := HBoxContainer.new()
 			sheet.add_child(crew_row)

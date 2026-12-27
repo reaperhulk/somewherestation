@@ -129,6 +129,7 @@ func run():
 			case_key(KEY_S)
 			assert(plan.selected==3)
 	assert(s.charter.sister_line(s.council)==3 and s.council.home<0)
+	assert(game.sister_board and game.sister_board.line==3)
 	if render:
 		while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw
 	game.free()

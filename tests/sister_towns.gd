@@ -153,6 +153,7 @@ func run():
 	ui.close()
 	for miss in [0,1,-1]:
 		await ride(miss)
+		assert(game.sister_board and game.sister_board.gilded==(miss<0))
 		assert(s.council.winter.sister_line==(5 if miss<0 else -1))
 	await winter_crossing()
 	if render:
