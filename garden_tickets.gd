@@ -22,7 +22,10 @@ const OUT := [
 	["Wait till you see the rivets shine.", "The old plank washed away in May.", "I’ll take the first basket across."],
 	["I put a candle in every jar.", "We’ll sing as soon as the river turns gold.", "Three verses, one for each town."],
 	["The press still smells of oil.", "I brought paper to wrap the playbills.", "I hope they kept my name above the fold."],
-	["I saved three chairs by the aisle.", "The children said to wear my good hat.", "The sellers have never seen the show."]
+	["I saved three chairs by the aisle.", "The children said to wear my good hat.", "The sellers have never seen the show."],
+	["I kept the whistle from our first boiler.", "The school has a pipe that ought to fit.", "I can teach them the signal for recess."],
+	["I drilled the holes in that crate.", "Keep the stones. The best ones sink.", "There’s room for a tree by the ticket window."],
+	["I bent the hoop from an old barrel.", "I had to stand on the ladder to sign it.", "No moon tonight unless we bring our own."]
 ]
 const HOME := [
 	["One of them wrote my name in the book. In ink!", "Forty boots. Twenty children. Plenty of supper.", "I lost my place and they finished it for me."],
@@ -45,7 +48,10 @@ const HOME := [
 	["The rivets held. I knew they would.", "You can wheel a cart right over it.", "I carried a basket back as well."],
 	["Every candle stayed alight.", "Even the ferryman sang along.", "We wrote a fourth verse on the train."],
 	["I’ll bring quieter gears next time.", "The children folded paper boats.", "My name went clear across the page."],
-	["They stood on the chairs to cheer.", "I lost my hat when I stood to clap.", "They knew the whole last song."]
+	["They stood on the chairs to cheer.", "I lost my hat when I stood to clap.", "They knew the whole last song."],
+	["It still sings a little flat.", "Even the orchard boys came running.", "Two short blasts and out they poured."],
+	["Now the water drains right through.", "Give them three summers. You’ll see.", "Someday we’ll sell tickets in the shade."],
+	["The hoop held through all three shows.", "My name was upside down all evening.", "You can see the ink through the canvas."]
 ]
 
 static func line(ticket: Array) -> String:
@@ -55,7 +61,7 @@ static func line(ticket: Array) -> String:
 # the waving arm. Reuse the carriage's existing material batches.
 static func keepsake(m,x: float,evening: int):
 	var p := Vector3(x-.047,1.344,.627)
-	match ([0,3,1,3,2,4,5,0,3][evening-12] if evening>=12 else evening%6):
+	match ([0,3,1,3,2,4,5,0,3,1,3,2][evening-12] if evening>=12 else evening%6):
 		0:
 			for i in 2:
 				var book := p+Vector3(.013*i,.029*i,0)

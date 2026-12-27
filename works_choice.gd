@@ -57,6 +57,11 @@ func page(ui):
 		var cost: Array = c.planned_price(town)
 		ui.label(col,"Cost    •    "+c.quantities(cost),16)
 		ui.label(col,perk(c,town),16,ui.HONEY)
+		if not c.built:
+			ui.label(col,"Last coach    /    "+c.coach.TITLES[c.coach.works.FOUNDERS+town],16,ui.HONEY)
+			var rule = ui.label(col,c.coach.works.RULES[town],15)
+			rule.custom_minimum_size.x = 398
+			rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if c.built.count(town)==1:
 			var mesa = preload("res://mesa_line.gd")
 			var gain := [0,0,0]

@@ -193,6 +193,7 @@ func page(ui):
 				if c.plans.stage_line(town)>=0: reward += " + 2× stage"
 			var action := bids.begin.bind(ui) if c.bid_pin and town==c.goal() else project.bind(ui,town)
 			var pick: Button = ui.button(ui.sheet,text+"\n"+price+"    /    "+reward,action,ui.RED if c.goal()==town else ui.GREEN)
+			if not c.built: pick.tooltip_text = "Last coach    /    "+c.coach.TITLES[c.coach.works.FOUNDERS+town]+"\n"+c.coach.works.RULES[town]
 			if links: pick.tooltip_text = c.orders.JOBS[town]+"    •    Carry both bookings in Platform letters to recruit a winter crew."
 			if c.built.size() in [3,6]:
 				pick.tooltip_text = detail+"\nMidnight wire    /    "+c.midnight.RULES[town]+("\n"+pick.tooltip_text if pick.tooltip_text else "")

@@ -1545,6 +1545,18 @@ Look for a different miniature on each evening’s sill, from schoolbooks and a 
 
 Press **H** to highlight a shortest next move from your current position, then **Return** to drive it. There is no time limit. Finishing each evening raises passenger fares by $1 permanently, up to $6 total. Replay to beat your train count. Restarting or abandoning an evening keeps your records.
 
+#### An evening for the first workplace
+
+Your [first construction choice](docs/works-switch.jpg) decides which invitation arrives when the garden is complete. Between jobs, open **Last coach → T → 4**. [This invitation](docs/first-evening.jpg) needs no freight orders. All three passengers have errands before their last ride home. Travel in the carriage with **P** during a trip and choose a seat to [hear what they brought](docs/peach-riders.jpg).
+
+| First workplace | Invitation | How to seat three | Gold |
+| --- | --- | --- | --- |
+| Red Bluff forge | The first whistle | Call at the forge to hitch a coach for the trip out. Bring people here before leaving together. | 15 trains |
+| Cottonwood packing shed | Peach stones | Spend the first trip out unloading fruit. The following train has three seats. A fresh call at the orchard starts the cycle again. | 14 trains |
+| Silver Bend hiring hall | The travelling moon | Follow the show from Silver Bend to Red Bluff to Cottonwood and back. Three can travel toward the current show. Arriving empty moves it along too. | 8 trains |
+
+From the [departure board](docs/peach-stones.jpg), **P** opens the [timetable](docs/peach-plan.jpg). Green tickets have three seats. **H** suggests the next trip. Finishing adds $3 whenever the passenger and freight bookings both go to that first town. [Gold raises the bonus to $6](docs/peach-home.jpg). Your best result survives a replay.
+
 #### Works evenings
 
 Between evenings in **Last coach**, press **T** to see [invitations from your freight partners](docs/works-invites.jpg). Press **O** to check which orders are still needed. Only shipments made after opening the ninth workplace count. Each buyer offers a different story depending on who supplied it. A single railway can open up to two specialist stories or three shared stories from the nine possible evenings.

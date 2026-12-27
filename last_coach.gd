@@ -3,7 +3,7 @@ extends RefCounted
 const GUESTS := preload("res://garden_visitors.gd").PEOPLE
 const STOPS := preload("res://water_trains.gd").NAMES
 const TITLES := ["School supper","The foundry bell","Matinee","Peach auction","A new bridge","Lantern night","The songbook","Bells together","A missing star","The pie judges","Lantern arch","Windows alight",
-	"The directory","Night supper","A brass bell","Harvest tables","Orchard moon","Across the ditch","River lights","The hand press","Front row"]
+	"The directory","Night supper","A brass bell","Harvest tables","Orchard moon","Across the ditch","River lights","The hand press","Front row","The first whistle","Peach stones","The travelling moon"]
 const LETTERS := [
 	"Nell brings the empty dishes back. Someone has tucked a spelling book inside.",
 	"Tomás hears the new bell from the orchard. He sets his watch by it.",
@@ -25,7 +25,10 @@ const LETTERS := [
 	"The bridge holds all three gardeners and a wheelbarrow full of windfalls.",
 	"The singers lose their place when the river doubles every light.",
 	"The press rattles through the first act. By the interval every seat has a playbill.",
-	"Tomás stands up to applaud and spills a dozen peaches down the aisle."
+	"Tomás stands up to applaud and spills a dozen peaches down the aisle.",
+	"Nell fits the old whistle to the school boiler. The children ask for a second recess.",
+	"Tomás sets out the first three stones beside the depot. He marks the spot with a broken crate.",
+	"Ada takes her bow under the canvas moon. Three towns have signed the back."
 ]
 # Each column is a passenger. The last stop is always their own town.
 const ROUTES := [
@@ -50,7 +53,11 @@ const ROUTES := [
 	[[3,0,1,0,2,0],[3,0,1,0,2,1],[3,2,1,0,1,2]],
 	[[3,0,2,1,3,0],[3,0,2,1,2,1],[3,0,2,1,3,2]],
 	[[3,0,2,1,3,0],[3,1,2,0,1],[3,0,2,1,0,2]],
-	[[3,1,2,1,0],[3,0,2,1,2,1],[3,1,0,2,1,2]]
+	[[3,1,2,1,0],[3,0,2,1,2,1],[3,1,0,2,1,2]],
+	# The first workplace lends its own coach for a homecoming.
+	[[3,0,1,2,0],[3,0,1,3,0,1],[3,1,0,2,1,2]],
+	[[3,1,2,0,1,0],[3,2,0,3,1],[3,1,2,0,1,2]],
+	[[3,2,0,1,0],[3,2,0,1,2,1],[3,2,1,0,2]]
 ]
 var works := preload("res://works_evenings.gd").new()
 const START := [3,0,0,0]
@@ -294,7 +301,10 @@ func arrive(c,actual: int,notes: Array):
 	history.append(to)
 	hint = -1
 	if home(state):
-		if job>=works.FIRST:
+		if job>=works.FOUNDERS:
+			works.record(job,history.size(),par)
+			notes.append(STOPS[job-works.FOUNDERS]+" local    •    +$%d when both bookings go here"%works.local_fee(job-works.FOUNDERS))
+		elif job>=works.FIRST:
 			works.record(job,history.size(),par)
 			var buyer := (job-works.FIRST)/3
 			var host: int = buyer if buyer in c.built else c.outings.terminal(c)
@@ -463,6 +473,7 @@ func show_tickets(ui,at: Array,editable: bool):
 	if not editable: return
 	if plan.editing:
 		if not fleet or fleet>=3: ui.label(ui.sheet,"Add a train from "+STOPS[origin],17,ui.GREEN,true)
+	elif job>=works.FOUNDERS: ui.copy(works.RULES[job-works.FOUNDERS])
 	elif job>=works.FIRST: ui.copy("Other trips seat one. "+("The timetable advances even when you run empty." if job%3==0 else "The extra coach moves only when you drive it between the partners."))
 	elif fleet>=6: ui.copy("The brigade boards first. Choose your train below. Both leave at once.")
 	elif fleet>=3: ui.copy("The shuttle boards first and reverses each trip. Choose the train’s destination below.")

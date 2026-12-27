@@ -406,6 +406,10 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 		var season: int = council.coach.works.fee(passenger,freight)
 		tickets += season
 		if season and receipt!=null: receipt["Works evenings"] = season
+	if district.pledge<0 and album.selected<0 and passenger==freight and passenger in range(3):
+		var local: int = council.coach.works.local_fee(passenger)
+		tickets += local
+		if local and receipt!=null: receipt["First workshop"] = local
 	if district.pledge<0 and album.selected<0 and freight==council.plans.partner and freight>=0 and passenger in range(3) and passenger!=freight:
 		tickets += council.plans.FEE
 		if receipt!=null: receipt["Freight partner"] = council.plans.FEE
