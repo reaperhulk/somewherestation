@@ -581,7 +581,7 @@ func visit(owner_cab,roster: Array):
 			if seats[i][2]: title = g.service.council.tour.FREIGHT[town][seats[i][1]]
 		elif garden:
 			var next: int = seats[i][3]
-			ticket = "Home at "+ticket if next<0 else "Then "+g.service.council.coach.STOPS[next]
+			ticket = "Reunion" if next==Tickets.REUNION else "Home at "+ticket if next<0 else "Then "+g.service.council.coach.STOPS[next]
 		elif i==breakfast_guest:
 			ticket = "★    Breakfast car"
 		elif i in bay_seats:
@@ -1010,7 +1010,7 @@ func look(index: int,dialogue := false,inspecting := false):
 	elif garden:
 		var coach = g.service.council.coach
 		driver.label.text = coach.TITLES[seats[0][1]]+"    /    Choose a passenger" if whole else Tickets.line(seats[index])
-		driver.report.text = "Last coach    →    "+coach.STOPS[seats[0][2]]
+		driver.report.text = ("Reunion    →    " if seats[0][3]==Tickets.REUNION else "Last coach    →    ")+coach.STOPS[seats[0][2]]
 	else:
 		driver.label.text = "Spring excursion    /    Click a window to hear a story" if whole else NOTES[seats[index][0]][seats[index][1]]
 		driver.report.text = "Paused    •    "+driver.destination

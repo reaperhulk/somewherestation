@@ -771,7 +771,15 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 		register.pips[pip] = day
 		notes.append("Windfall    •    "+register.PIP_NAMES[pip]+" sprouted by the crane.")
 	relay.deliver(self,notes)
+	var reunion: bool = charges.has("First workshop") and train==council.LINES[town] and council.coach.reunion_ready(council)
 	council.arrive(self,train,notes,level<4 and not celebrated)
+	if reunion:
+		var guests := []
+		for person in 3:
+			if person==town or charges["First workshop"]==6:
+				council.coach.aboard.append([person,council.coach.works.FOUNDERS+town,town,preload("res://garden_tickets.gd").REUNION])
+				guests.append(council.coach.GUESTS[person])
+		notes.append("Garden reunion    •    "+", ".join(guests)+"    /    P aboard")
 	var connections := council.connections.settle(self,train,notes)
 	if connections:
 		revenue += connections

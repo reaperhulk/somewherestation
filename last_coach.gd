@@ -153,6 +153,9 @@ func allowed(c,mode: int) -> bool:
 	if mode in range(3,6): return c.ditch.night.best[mode-3]>0
 	return mode==0 or (mode in [1,2] and c.winter.supplied.size()==3 and c.winter.trials.medals&(1<<(mode-1))!=0)
 
+func reunion_ready(c) -> bool:
+	return job<0 and available(c) and c.markets.job<0 and not c.winter.plan
+
 func origin_for(action: int) -> int:
 	return state[4 if action&16 else 0]
 
@@ -303,6 +306,7 @@ func arrive(c,actual: int,notes: Array):
 	if home(state):
 		if job>=works.FOUNDERS:
 			works.record(job,history.size(),par)
+			notes.append("Last coach → Keepsake cabinet    /    7 for a reunion trip")
 			notes.append(STOPS[job-works.FOUNDERS]+" local    •    +$%d when both bookings go here"%works.local_fee(job-works.FOUNDERS))
 		elif job>=works.FIRST:
 			works.record(job,history.size(),par)
@@ -441,7 +445,7 @@ func page(ui):
 	if c.markets.available(c):
 		ui.button(links,"Market days",ui.open.bind("market_days"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if ui.game.headgate and ui.game.headgate.cabinet.selected>=0:
-		ui.button(links,"Keepsake cabinet    /    %d of 6"%(6-best.count(0)),ui.game.headgate.cabinet.visit.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ui.button(links,ui.game.headgate.cabinet.invitation(),ui.game.headgate.cabinet.visit.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(links,"Valley council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func show_tickets(ui,at: Array,editable: bool):

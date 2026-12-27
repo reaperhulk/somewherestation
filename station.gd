@@ -1583,7 +1583,7 @@ func at_toys() -> bool:
 	return headgate!=null and headgate.toys.here(self)
 
 func at_cabinet() -> bool:
-	return headgate!=null and headgate.cabinet.selected>=0 and focus.is_equal_approx(headgate.position+headgate.cabinet.CENTER)
+	return headgate!=null and headgate.cabinet.selected>=0 and focus.is_equal_approx(headgate.position+headgate.cabinet.aim())
 
 func at_garden() -> bool:
 	return headgate!=null and not moving and not follow and distance<=17. and (focus.is_equal_approx(headgate.centre()) or focus.is_equal_approx(headgate.position+Vector3(0,.47,0)) or at_visitors() or at_cabinet() or at_toys()) and service.council.finished()
@@ -2774,7 +2774,10 @@ func _unhandled_input(event):
 					var reading: bool = desk.page=="keepsakes" and cabinet.fair_page
 					cabinet.read_entry(desk,mini(cabinet.selected,cabinet.lamps.size()-1),not reading)
 					return
-				if event.keycode in range(KEY_1,KEY_7):
+				if event.keycode==KEY_D and desk.page=="keepsakes":
+					cabinet.drive(desk)
+					return
+				if event.keycode in range(KEY_1,KEY_8):
 					cabinet.read_entry(desk,event.keycode-KEY_1)
 					return
 				if event.keycode in [KEY_LEFT,KEY_RIGHT]:

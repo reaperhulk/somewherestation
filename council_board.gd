@@ -700,6 +700,9 @@ func sync(ui):
 			ui.instruction.text = "Click a keepsake    •    1–6 or Return to read"
 			if ui.game.headgate.cabinet.lamps:
 				ui.instruction.text = "1–6    Keepsakes    •    F    Fair lamps    •    Return    Read"
+			if ui.game.headgate.cabinet.founder>=0:
+				ui.left.text = "Keepsakes    /    %d of 7"%(7-c.coach.best.count(0))
+				ui.instruction.text = "7    Reunion    •    1–6    Keepsakes    •    Return    Read"+("    •    F    Lamps" if ui.game.headgate.cabinet.lamps else "")
 		elif ui.game.at_visitors():
 			var guests = ui.game.headgate.visitors
 			ui.left.text = guests.PEOPLE[guests.focus]+"    /    "+c.NAMES[guests.focus]

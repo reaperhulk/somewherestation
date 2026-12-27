@@ -54,7 +54,15 @@ const HOME := [
 	["The hoop held through all three shows.", "My name was upside down all evening.", "You can see the ink through the canvas."]
 ]
 
+const REUNION := -2
+const REPLIES := [
+	["The school boiler cracked. My girl brazed it shut before the bell.", "We can tell the time out in the rows by the sound of recess.", "I gave the children a verse to sing between the blasts."],
+	["That broken crate is a bench now. I saved the old nails.", "First fruit this morning. I cut it three ways.", "The shade reaches the ticket window at half past two."],
+	["I put a little hinge in the hoop. Now it fits in the baggage rack.", "I signed it again on the other side, the right way up.", "We played to a full house. They kept the moon up for the dance."]
+]
+
 static func line(ticket: Array) -> String:
+	if ticket[3]==REUNION: return REPLIES[ticket[2]][ticket[0]]
 	return (HOME if ticket[3]<0 else OUT)[ticket[1]][ticket[0]]
 
 # The objects sit on the sill, in front of the carved coat and below

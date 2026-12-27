@@ -1658,6 +1658,10 @@ Your first completed evening puts a [wooden keepsake cabinet](docs/case-garden.j
 
 Click the cabinet in the station garden or choose **Keepsake cabinet** on the Last coach board. Click a carving or press **1–6** to [read the three travellers’ accounts](docs/case-lantern.jpg). **←** and **→** skip empty spaces. **Esc** returns to the shelves and **Return** reopens the selected story. Reading the stories leaves an evening in progress untouched.
 
+**Reunion local.** Finish the evening for your first workplace to add a seventh display above the shelves. The [forge whistle](docs/reunion-cabinet-0.jpg), [peach stones](docs/reunion-cabinet.jpg) or [theatre moon](docs/reunion-cabinet-2.jpg) appears even if you have yet to finish the six original evenings. Earlier saves that already earned the fare bonus receive the display automatically.
+
+Choose **Last coach → Keepsake cabinet**. Press **7** or click the top model to read the [invitation](docs/reunion-letter.jpg). Between services, press **D** to take the resident back to the town of your first workplace. Press **P** on board to hear what happened after the evening. Gold adds brass trim and brings [all three gardeners](docs/reunion-local.jpg) along. Booking both jobs for that town and driving the local also brings the guests aboard when the gardeners are free.
+
 Run `godot --headless -s tests/garden_case.gd -- --integration` to check the collection, saved records, pointer targets and keyboard controls. The cabinet shares the garden’s existing batches.
 
 Run `godot --headless -s tests/last_coach.gd -- --integration` on Linux. The solver checks six evenings across 63 combinations of town investment and winter express. Their shortest schedules total 47–56 trains per railway.
