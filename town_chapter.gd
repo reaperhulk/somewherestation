@@ -391,6 +391,7 @@ func sync():
 	plans_button.visible = enabled and available and not late and s.day>1
 	plans_button.text = "Town plans" if s.council.plans.focus<0 else "Plan • "+s.TOWNS[s.council.plans.focus]
 	if ui.game.stage_stop and not s.council.plans.driver_badges: plans_button.text = "Town plans\nDrive stage"
+	if s.council.plans.sisters.pinned>=3: plans_button.text = "Town plans\n♥ "+s.council.NAMES[s.council.plans.sisters.pinned]
 	platform_button.visible = enabled and late and s.council.home>=0
 	council_button.visible = enabled and available and (late or s.stamps.max()>=2 or s.first_load>=0)
 	council_button.text = "Choose home" if s.council.home<0 else ("Home trains" if board.Early.active(s) else "Council")
@@ -499,12 +500,27 @@ func sync():
 			if id==c.plans.trained_road: goal += "   +$6"
 			var left: int = Survey.options(ui)[id].size()
 			ui.instruction.text = goal+"    •    %d trip"%left+("s" if left>1 else "")+" left    •    Shift 1 then M"
+	var plan = c.plans.sisters
+	var trips := 0
+	if pinned<0 and plan.pinned>=3 and plan.can_drive(s):
+		var path: Array = plan.route(s,plan.pinned)
+		trips = path.size()
+		if trips:
+			keys.erase(path.front())
+			keys.push_front(path.front())
+			keys.resize(mini(2,keys.size()))
+	var linked: int = s.charter.sister_line(c)
+	if linked>=3 and absi(s.charter.dates[3*(c.KEYS[linked]/3)+1])==s.day-1:
+		ui.instruction.text = "♥   "+c.NAMES[linked]+" linked    /    "+("Choose home, then stop on gold twice for a winter crew" if c.home<0 else "Two gold stops earn a winter crew")
 	for i in 2:
 		trains[i].get_parent().visible = i<keys.size()
 		if i>=keys.size(): continue
 		var key: int = keys[i]
 		trains[i].text = "%d    "%(i+1)+caption(s,key)
-		if pinned==key and crossroads():
+		if i==0 and trips:
+			var goal := "Open both projects today" if trips==1 else "%d trips left    •    Pass optional flags"%trips
+			trains[i].text = "1    ♥    Plan for "+c.NAMES[plan.pinned]+"\n"+s.request(0,key/3)+"  +  "+s.request(1,key%3)+"\n"+goal
+		elif pinned==key and crossroads():
 			trains[i].text = "◆    "+trains[i].text
 		elif i==1 and pinned>=0:
 			var p := key/3

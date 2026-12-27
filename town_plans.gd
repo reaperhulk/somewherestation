@@ -14,6 +14,7 @@ const ROUTES := [
 	"Crew    /    Silver Bend alone, then two stops via the Bend"
 ]
 const GOODS := ["iron","apples","the crew"]
+var sisters := preload("res://sister_plan.gd").new()
 var choices := preload("res://freight_choices.gd").new()
 var target := -1
 var pending := -1
@@ -231,6 +232,11 @@ func route_to(town: int) -> Array:
 	return route
 
 func complete(s,town: int,notes: Array):
+	if s.stamps[town]==2:
+		sisters.restore(s,sisters.pinned)
+		var line: int = s.charter.sister_line(s.council)
+		if line>=3 and s.council.MASK[line]&(1<<town):
+			notes.append("Sister towns    /    "+s.council.NAMES[line]+"    •    After choosing home, stop on gold twice for supplies.")
 	if focus!=town or s.stamps[town]!=3: return
 	focus = -1
 	if partner<0:
@@ -324,6 +330,16 @@ func page(ui):
 	if c.built.size()<9:
 		if loaded:
 			ui.copy("Aboard    /    "+GOODS[partner]+"    →    "+c.NAMES[UNLOAD[partner][0]]+" or "+c.NAMES[UNLOAD[partner][1]]+". Earn two supplies from each town.")
+		elif sisters.available(s):
+			var label := "S    Sister towns    /    Open two projects together for supplies and a winter crew"
+			if sisters.pinned>=3:
+				var trips: int = sisters.route(s,sisters.pinned).size()
+				label = "S    ♥    Continue "+c.NAMES[sisters.pinned]+("    /    Open together today" if trips==1 else "    /    %d trips left"%trips)
+			ui.button(ui.sheet,label,sisters.begin.bind(ui),ui.RED if sisters.pinned>=3 else ui.GREEN)
+		elif s.charter.sister_line(c)>=3:
+			var line: int = s.charter.sister_line(c)
+			var step := "Choose home, then stop on gold twice" if c.home<0 else "Two gold stops earn extra supplies"
+			ui.label(ui.sheet,"♥    "+c.NAMES[line]+"    /    "+step,17,ui.GREEN,true)
 		else:
 			ui.copy("Choose a home separately. Each partner route then earns +2 supplies per town.")
 	for i in 3:

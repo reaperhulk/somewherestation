@@ -2767,6 +2767,12 @@ func _unhandled_input(event):
 			if desk.page=="keeper" and event.keycode==KEY_ESCAPE:
 				desk.open("town_clocks")
 				return
+			if desk.page=="town_plans" and event.keycode==KEY_S and not event.is_command_or_control_pressed() and not event.alt_pressed:
+				service.council.plans.sisters.begin(desk)
+				return
+			if desk.page=="sister_plan" and not event.is_command_or_control_pressed() and not event.alt_pressed:
+				service.council.plans.sisters.key(desk,event.keycode)
+				return
 			if desk.page=="town_plans" and event.keycode==KEY_F and service.council.plans.partner<0 and service.council.built.size()<9:
 				service.council.plans.choices.begin(desk)
 				return

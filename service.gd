@@ -880,6 +880,7 @@ func improve() -> bool:
 		penciled.clear()
 		council.morning.clear()
 		charter.dedication = day
+		council.plans.sisters.pinned = -1
 	return true
 
 func save_game(path: String, quality: int, backup := "") -> Error:
@@ -889,6 +890,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if first_load>=0: data.set_value("station","first_load",first_load)
 	if cab_ticket>=0: data.set_value("station","cab_ticket",cab_ticket)
 	if relief: data.set_value("station","relief",[relief,switches])
+	if council.plans.sisters.pinned>=3: data.set_value("station","sister_plan",council.plans.sisters.pinned)
 	data.set_value("station","town_plans",[council.plans.focus,council.plans.partner,council.plans.loaded,council.plans.visits,council.plans.target])
 	if council.plans.driver_badges: data.set_value("station","driver_badges",council.plans.driver_badges)
 	if council.plans.trained_road>=0: data.set_value("station","trained_road",council.plans.trained_road)
@@ -1383,6 +1385,7 @@ func try_restore(path: String) -> int:
 	council.shift.deck.restore(council,data.get_value("station","wagon_deck",[]))
 	council.orders.Lists.restore(council,data.get_value("station","guest_list",[]))
 	council.restore_sites(data.get_value("station","works_plan",[]))
+	council.plans.sisters.restore(self,data.get_value("station","sister_plan",-1))
 	council.plans.restore(self,data.get_value("station","town_plans",[]))
 	first_load = -1
 	cab_ticket = -1

@@ -53,6 +53,12 @@ For example, the Ortegas in Red Bluff are waiting for roofing tin and the school
 
 **Sister towns.** Finish two towns’ second projects on the same train to link them. The Ortegas and the pupils link Red Bluff and Cottonwood on the Valley Limited. Pair Red Bluff with Silver Bend for the Canyon Mail, or Cottonwood with Silver Bend for the [Orchard Flyer](docs/sister-board.jpg). You can still choose any eligible town as home.
 
+From day two, open **Town plans** and press **S** to [compare sister towns](docs/sister-compare.jpg). Press **1**, **2** or **3** to see the passengers and freight for each day. If both towns need the same car for their second project, pick a different pair. A train only has one coach and one freight car.
+
+* **P** pins or unpins a plan without spending a day. **D** pins it and drives today’s train. These plans leave your home and freight partner choices open.
+* Follow the [♥ train in Town projects](docs/sister-next.jpg) or [return to Town plans](docs/sister-continue.jpg) and press **S**. The plan survives a save and recalculates after other deliveries. Existing bookings, home departures and pinned stage routes take priority.
+* Pass optional flags to follow the printed dates. A roadside pickup can finish a project early. If the two second projects [open together](docs/sister-opening.jpg), even with a roadside pickup, the towns link. Finishing just one ahead of the other closes that pairing.
+
 After choosing home, drive the [train marked ♥](docs/sister-train.jpg). [Stop on gold at both platforms](docs/sister-stop.jpg) to earn one extra supply from each town. Each of the first two works you build in either town adds one more supply from its partner. For example, a Cottonwood packing shed raises the Flyer’s reward to one food and two hands. Build Silver Bend’s hiring hall next and you’ll get two of each. The reward lasts until the ninth work opens. The timetable shows guaranteed supplies. Hover over the train for the extra shipment.
 
 **Keep the crew for winter.** Your first pair of gold stops on the marked train hires both towns’ crews. In **Plan nine works**, hover over the ♥ in the winter wagon column to see how many wagons they can move. The crew stays with you even after construction ends.
