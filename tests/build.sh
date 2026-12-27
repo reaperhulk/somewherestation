@@ -275,6 +275,7 @@ run_suite fire_drills "Fire drills" -- --integration
 run_suite noon_bells "Noon bells" -- --integration
 run_suite keeper "Keeper" -- --integration
 run_suite work_orders "Work orders" -- --integration
+run_suite buyer_run "Buyer run" -- --integration
 run_suite platform_letters "Platform letters" -- --integration
 run_suite shared_coach "Shared coach" -- --integration
 run_suite wagon Wagon -- --integration

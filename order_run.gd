@@ -11,6 +11,44 @@ var end := 0.
 var radius := 0.
 var speed := 0.
 var title := ""
+var receiving := false
+var payment := 0
+var split := 0.
+var buyer_posts := 0
+
+# Long-established buyers pay more and ask the driver to serve more
+# posts. The orchard has one siding regardless of its size.
+static func fee(c,buyer: int) -> int:
+	return 4+2*c.built.count(buyer)
+
+func loaded() -> bool:
+	return receiving or complete()
+
+func start_buyer():
+	receiving = true
+	title = "Buyer’s request    /    +$%d"%payment
+	hit = 0
+	marks = []
+	town = other
+	var span := end-(6. if town==1 else 12.)-split
+	if town==1:
+		marks.append(split+span)
+		radius = 1.35
+	else:
+		for i in buyer_posts:
+			marks.append(split+span*(.35+.58*i/(buyer_posts-1)))
+		radius = clampf(.09*span,1.25,3.6)
+	queue_redraw()
+
+func award(s) -> String:
+	if not receiving or not complete(): return ""
+	var entry: Dictionary = s.register.entries[0]
+	if entry.charges.has("Buyer’s request"): return ""
+	entry.charges["Buyer’s request"] = payment
+	s.funds += payment
+	var text: String = s.council.NAMES[other]+" crew    +$%d"%payment
+	entry.notes.append(text+"    •    "+s.council.orders.JOBS[other])
+	return text
 
 func begin(cab,origin: int,recipient: int):
 	var c = cab.game.service.council
@@ -23,6 +61,13 @@ func begin(cab,origin: int,recipient: int):
 	end = cab.target
 	var start: float = cab.metres
 	var span := end-start-12.
+	if c.built.size()==9 and not cab.guest_loader:
+		# The orchard uses the projected stopping point. A stop there
+		# resets speed, so leave six yards to pull forward to the platform.
+		payment = fee(c,other)
+		buyer_posts = 2+int(c.built.count(other)>=3 and span>=22.)
+		span *= .47
+		split = start+span
 	if town==1:
 		marks = [start+span*(.51+.065*(rank%4))]
 		radius = 1.35
@@ -30,7 +75,7 @@ func begin(cab,origin: int,recipient: int):
 		var count := 2+rank/2
 		for i in count:
 			marks.append(start+span*(.26+.63*i/(count-1)+.035*(rank%2)))
-		radius = minf(3.6,span*.075)
+		radius = clampf(span*.075,1.1,3.6) if payment else minf(3.6,span*.075)
 	sample(cab)
 
 func complete() -> bool:
@@ -45,6 +90,7 @@ func whistle():
 		queue_redraw()
 
 func sample(cab):
+	if payment and not receiving and complete(): start_buyer()
 	speed = cab.speed
 	position_at = cab.metres
 	if town==1: position_at += speed*speed/(2.*cab.resistance)
@@ -65,6 +111,7 @@ func pace(delta: float) -> float:
 	return minf(.1,delta)*lerpf(.33,1.,smoothstep(radius,radius+4.,gap))
 
 func prompt() -> String:
+	if receiving and speed==0. and not complete(): return "↑ Power to leave the pickup"
 	if town==0 and speed==0.: return "↑ Power to roll forward"
 	if missed: return "Missed mark    •    Keep the fare and retry later"
 	if complete(): return "Loaded    •    "+("↑ Power to leave the pickup" if town==1 and speed==0. else "Brake on gold for delivery")

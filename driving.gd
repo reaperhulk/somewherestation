@@ -538,7 +538,7 @@ func launch():
 		buttons.get_parent().move_child(order,1)
 		order.begin(self,order_from,order_to)
 		offset_top = -230
-		if order.town==2: add_key("X    Whistle",sound_call,game.desk.RED)
+		if order.town==2 or (order.payment and order.other==2): add_key("X    Whistle",sound_call,game.desk.RED)
 	if pilot: pilot.begin(self)
 	if game.tail_car():
 		add_key("W    "+wagon_title(),toggle_wagon)
@@ -1236,8 +1236,11 @@ func advance(delta: float) -> float:
 			if express and second_leg: bonus = express.award(self)
 			elif second_leg: bonus = booking.settle(self)
 			if dairy: extra = dairy.deliver(s)
-			if order and order.complete():
+			if order and order.loaded():
 				bonus = s.council.orders.settle(s,order_from,order_to,order.rank,guest_loader)
+				if bonus:
+					var request: String = order.award(s)
+					if request: bonus += "    •    "+request
 			if trial and not trial.missed and not trial.active():
 				bonus = s.council.iron.certify(s,part)
 			if pilot: bonus = pilot.award(self)
@@ -1549,10 +1552,16 @@ func instruments():
 			var jobs = game.service.council.orders
 			var task: String = jobs.VISITING[order.town] if guest_loader else jobs.JOBS[order.town]
 			label.text = destination+"    /    "+task+"    •    Then brake on gold"
+			if order.receiving:
+				label.text = game.service.council.NAMES[order_to]+"    /    "+task+"    •    Optional, cargo aboard"
+			elif order.payment:
+				label.text = task+"    •    Next    /    "+jobs.JOBS[order_to]+" for +$%d"%order.payment
 			if order.town==1: report.text = "Pickup    •    %.1f yd/s"%speed
 			return
 		if order.town==1 and order.complete() and speed==0. and aim>3.:
 			label.text = "Cargo aboard    /    ↑ Power to leave the pickup"
+		elif order.receiving and aim>3.:
+			label.text = ("Buyer’s bonus missed" if order.missed else "Buyer ready    +$%d"%order.payment)+"    /    Brake on gold to deliver"
 		elif order.missed and aim>3.: label.text = "Order waiting    /    Brake on gold for the regular fare"
 		elif aim>3.: label.text = "Loaded    /    Brake on gold to deliver to "+game.service.council.NAMES[order_to]
 	if trial:

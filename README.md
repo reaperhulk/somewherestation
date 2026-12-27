@@ -1022,7 +1022,9 @@ Choose a workplace and [pick its trade partner](docs/order-choice.jpg). Drive th
 | Cottonwood | [Orchard pickup](docs/orchard-pickup.jpg) | The diamond predicts where you will stop. Press **Space** in the blue band. When the crates are aboard, press **↑** to depart. |
 | Silver Bend | [Whistle signals](docs/band-signals.jpg) | Press **X** or click **Whistle** inside each blue band. |
 
-Finish by braking on gold at the main platform. Missing a cue or using **Esc** for the crew keeps the regular trip and leaves that job available. The partner becomes permanent only on success.
+Finish by braking on gold at the main platform. Missing a loading cue or using **Esc** for the crew keeps the regular trip and leaves that job available. The partner becomes permanent only on success.
+
+**Buyer’s requests.** After the ninth opening, [choose a buyer](docs/buyer-choice.jpg) to see what their crew will pay for help. Once the cargo is aboard, the controls switch to the buyer’s task. Red Bluff asks for a [steam test](docs/buyer-0.jpg), Cottonwood wants a [second stop](docs/buyer-1.jpg) and Silver Bend asks for [whistle signals](docs/buyer-2.jpg). After a pickup, press **↑** to start moving again. The extra task pays $4 plus $2 per workplace in the buyer’s town. Missing it only costs the bonus. Brake on gold to deliver the original cargo either way.
 
 A delivery gives two supplies from the partner immediately. With the local crew loading, every future two-stop train connecting the towns brings one extra supply from that partner until the ninth work opens. For example, forge tongs sent to Cottonwood bring food on the Valley Limited. Send them to Silver Bend instead for extra hands on the Canyon Mail. See the running totals in [Orders](docs/trading-links.jpg). After nine works, each link earns $2 on matching paid passenger and freight pairs in either direction. Unfinished orders remain available.
 
