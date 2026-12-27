@@ -144,7 +144,10 @@ static func page(ui):
 		strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		strip.build(c,row,text)
 	ui.copy("Choose a row to review the next order. You decide where to send it before driving.")
-	ui.button(ui.sheet,"Esc    Back to orders",key.bind(ui,KEY_ESCAPE),ui.INK)
+	var bar := HBoxContainer.new()
+	ui.sheet.add_child(bar)
+	ui.button(bar,"P    Evening invitations",ui.chapter.board.evenings.open.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(bar,"Esc    Back to orders",key.bind(ui,KEY_ESCAPE),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 # Give the two actual waybills their own columns. Drawing inside a single
 # focusable button keeps a whole route one target for both mouse and keys.

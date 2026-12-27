@@ -3,6 +3,7 @@ extends RefCounted
 const WORK_YAW := [.33,PI-.29,-.26]
 const WORK_PITCH := [.27,.154,.22]
 const Early = preload("res://early_services.gd")
+var evenings := preload("res://evening_preview.gd").new()
 var order_town := -1
 var order_link := -1
 var order_from_mail := false

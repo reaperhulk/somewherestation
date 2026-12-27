@@ -156,6 +156,7 @@ func settle(s,town: int,other: int,rank: int,guest := false) -> String:
 	var depot := depot_reward(c,other) if opens_depot(c,town,other) else ""
 	var returning := opens_return(c,town,other)
 	var post := post_offer(c,other,town)
+	var evening: bool = c.built.size()==9 and not post_lines(c,other) and post_lines(c,other,town)!=0
 	sent[town].append(other)
 	var reward: String = c.NAMES[corridor(c,town,other)]+"    "+unit(c,town if guest else other)+" per run"
 	if c.built.size()<9:
@@ -171,6 +172,7 @@ func settle(s,town: int,other: int,rank: int,guest := false) -> String:
 	if depot: entry.notes.append(depot)
 	if returning:
 		entry.notes.append("Return coach    •    Two home to "+c.NAMES[other]+". "+("Supply it first in winter." if not c.winter.supplied else "Winter freight → T"))
+	if evening: entry.notes.append(c.coach.TITLES[c.coach.works.index(c,other)]+"    •    Last coach → T after the garden")
 	if post: entry.notes.append(c.NAMES[other]+"    •    "+post)
 	entry.notes.append(result)
 	c.report = result
@@ -363,6 +365,7 @@ func details(ui):
 	var footer := HBoxContainer.new()
 	ui.sheet.add_child(footer)
 	if compare: preload("res://trade_forecast.gd").new().compare(ui,town,choices,footer)
+	if c.built.size()==9: ui.button(footer,"P    Evening invitations",ui.chapter.board.evenings.open.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if c.built.size()<9:
 		var p = ui.chapter.board.planner
 		var model = p.get_script().new()
