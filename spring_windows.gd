@@ -133,6 +133,7 @@ var tour := false
 var loader := -1
 var feeder_stop := -1
 var relay_stop := -1
+var favor_button: Button
 var pact_button: Button
 var speaker := -1
 # Speaker and listener are indexed within the conversation. Their seats
@@ -661,6 +662,12 @@ func visit(owner_cab,roster: Array):
 		ribbon_button = g.desk.button(controls,"R    Badge",inspect_pin,g.desk.GREEN)
 		ribbon_button.focus_mode = Control.FOCUS_NONE
 		ribbon_button.tooltip_text = "Inspect the model on the windowsill" if garden else "See this passenger’s workplace and cargo"
+	if tour:
+		var stop: int = driver.Favor.offer(driver)
+		if stop>=0:
+			favor_button = g.desk.button(controls,"F    Winter shunt\n"+driver.Favor.TITLE[stop],take_favor,g.desk.RED)
+			favor_button.tooltip_text = g.service.TOWNS[stop]+"    /    "+driver.Favor.RULE[stop]
+			favor_button.focus_mode = Control.FOCUS_NONE
 	if special>=0:
 		var art = g.desk.button(controls,"F    Enamel",inspect_art,g.desk.GREEN)
 		art.focus_mode = Control.FOCUS_NONE
@@ -1132,7 +1139,18 @@ func look(index: int,dialogue := false,inspecting := false,art := false):
 	g.camera.near = g.distance-.17
 	g.update_view()
 
+func take_favor():
+	var stop: int = driver.Favor.offer(driver)
+	if stop<0: return
+	var cab = driver
+	leave()
+	cab.favor = cab.Favor.new()
+	cab.favor.begin(cab,stop)
+
 func key(code: int):
+	if code==KEY_F and favor_button:
+		take_favor()
+		return
 	if special>=0 and not letter:
 		if code==KEY_F:
 			inspect_art()

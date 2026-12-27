@@ -144,6 +144,7 @@ run_suite closing_tour "Closing tour" -- --integration
 run_suite charter_tour "Charter tour" -- --integration
 run_suite tour_pilots "Tour pilots" -- --integration
 run_suite relay_engine "Relay engine" -- --integration
+run_suite tour_favor "Tour favor" -- --integration
 run_suite tour_crew "Tour crew" -- --integration
 run_suite tour_guests "Tour guests" -- --integration
 run_suite pact_coach "Pact coach" -- --integration

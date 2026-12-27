@@ -1194,11 +1194,25 @@ To compare the forge with and without the two inbound plaques, run `godot --reso
 
 After nine works, open **[Tour timetable](docs/closing-tour.jpg)**. The coach picks up guests in the order their works opened. Freight starts with your most developed neighbour. Ties go to the first neighbour you backed. The first two home loads follow, then the other neighbour’s goods. The last home delivery is for the celebration. The ninth work locks in the routes. Each order delivered before then puts both the guests and the goods from that workplace on its partner line. [Dots mark these tickets](docs/partner-tour.jpg). Hover to see the workplace and its partner. Later deliveries earn fares and leave the printed timetable intact.
 
-[Plan a few departures or the entire tour](docs/pencilled-tour.jpg) without advancing the day. Click a red **Add** ticket or press **1** for coach and **2** for freight. Matching tickets on the two rows get the same gold departure number. Hover to underline every ticket for that service. Watch how the best possible finish changes as you plan. **H** asks the dispatcher about the next unplanned departure. Click a gold ticket to revise from that departure onward, **Z** to undo one or **X** to clear the plan.
+[Plan a few departures or the entire tour](docs/pencilled-tour.jpg) without advancing the day. Click a red **Add** ticket or press **1** for coach and **2** for freight. Matching tickets on the two rows get the same gold departure number. Hover a planned ticket to underline both halves of that departure. Hover an unplanned ticket to find matching services. Watch how the best possible finish changes as you plan. **H** asks the dispatcher about the next unplanned departure. Click a gold ticket to revise from that departure onward, **Z** to undo one or **X** to clear the plan.
 
 Choose **Drive** to run a train. At the depot, look for **Next in plan**. When both rows need the same train, [one departure carries both](docs/shared-run.jpg). Taking an alternative that advances the timetable clears the rest of the plan. Unrelated detours keep your place. Plans survive a restart. These guests and loads ride alongside your regular bookings.
 
 A shared departure with guests from one town and freight from another opens **two-way autumn mail** between their towns. Match the towns on the tickets, even if a yard transfer or a pilot puts them on a local. [Press L for a mail hint](docs/post-hint.jpg) to see which ticket keeps the shortest finish that opens another link, including any extra departures it costs. Press **L** again after each choice. **H** still favors the shortest tour. The [Mail ↔ list](docs/tour-post.jpg) includes planned links when marked with an asterisk. Only running the train makes the link permanent. Dedication and charter replays can add links without costing you an earlier fare record. On older saves, run new shared departures to earn links.
+
+#### Earn a winter shunt from the coach
+
+When you drive a relay or a loading crew meeting, look for **Winter shunt** under the **P** button. Open the [coach windows](docs/favor-coach-0.jpg) while the braking diamond is still more than ten yards short of the first platform. **3** lets you listen to the crew. **F** accepts the request and returns you to the cab. **P** takes you back without accepting. The crew at the loading stop or the far end of the loan sets the challenge.
+
+| Crew | Request |
+| --- | --- |
+| Red Bluff | [Brake in blue](docs/favor-brake.jpg) within a quarter yard of the mark. |
+| Cottonwood | [Coast three yards](docs/favor-coast.jpg) with **→**, then brake on gold. Applying power resets the distance. |
+| Silver Bend | [Whistle with X](docs/favor-whistle.jpg) when the diamond is 4–10 yards short, then brake on gold. |
+
+The regular relay or loading crew reward is safe even if you miss. A win earns a note in the register and one saved shunt. You can finish the tour and reload before spending it. In **Winter freight**, plan a local first and press **S** to move its lead wagon to the rear without using a day. Partner locals already move free and leave the shunt available. The crew offers another request once you spend it, while there are still winter deliveries to make.
+
+Run `godot --headless -s tests/tour_favor.gd -- --integration` to check the three approaches, loading crew, missed requests and saving a move through the end of the tour.
 
 #### Meet a loading crew
 

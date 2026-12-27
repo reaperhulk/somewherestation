@@ -82,7 +82,10 @@ func timetable(ui,c):
 	if t.pilots:
 		var lines := []
 		for line in t.pilots: lines.append(c.NAMES[line])
-		ui.copy("FREE    /    "+ " and ".join(lines)+("    •    Pair either local. B plans freight with a ring." if t.meetings else "    •    Crew pairs either local with the through train."))
+		var rules := "Pair either local. B plans freight with a ring." if t.meetings else "Pair either local with a through train."
+		if c.winter.supplied.size()<3:
+			rules += "    •    Free shunt ready" if c.winter.credit else "    •    P in cab for a shunt"
+		ui.copy("FREE    /    "+" and ".join(lines)+"    •    "+rules)
 	if t.charter:
 		var order: String = c.NAMES[c.built[0]]+" ships newest first, then the other neighbour, then home."
 		if not t.guild(c): order = "Home sends crates. Alternate neighbours until one runs out, then finish at home."

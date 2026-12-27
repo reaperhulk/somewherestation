@@ -986,7 +986,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if council.water.job>=0 or council.water.served:
 			data.set_value("station","summer_water",council.water.pack())
 		if council.winter.sister_line>=3: data.set_value("station","sister_crew",council.winter.sister_line)
-		if council.winter.job>=0 or council.winter.supplied:
+		if council.winter.job>=0 or council.winter.supplied or council.winter.credit:
 			data.set_value("station","winter_freight",council.winter.pack())
 			var meal = council.winter.breakfast
 			if council.winter.swing_line>=0: data.set_value("station","porch_swing",[council.winter.swing_line,council.winter.swing_ready])

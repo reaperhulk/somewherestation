@@ -77,6 +77,10 @@ var letter_run := -1
 var watching_wagon := false
 var wagon_button: Button
 var crew_call
+var favor
+var favor_offer: Button
+var tour_title := ""
+const Favor = preload("res://tour_favor.gd")
 var winter_pair := false
 var winter_first := false
 var sister_load := []
@@ -595,6 +599,11 @@ func launch():
 	if s.council.tour.aboard:
 		spring_seats = s.council.tour.aboard
 		add_key("P    Spring seat" if s.council.tour.reunion_aboard() else "P    Loading crew" if s.council.tour.loading_crew()>=0 else "P    Pact coach" if s.council.tour.pact_aboard() else "P    Feeder coach" if s.council.tour.feeder_aboard()>=0 else "P    Engine loan" if s.council.tour.relay_aboard()>=0 else "P    Tour coach",visit_spring)
+		if Favor.offer(self)>=0:
+			favor_offer = buttons.get_child(-1)
+			tour_title = favor_offer.text
+			favor_offer.text += "\nWinter shunt"
+			favor_offer.tooltip_text = "Visit the coach before braking to try for a free winter move."
 	elif s.council.outings.boarded or s.council.coach.aboard:
 		spring_seats = s.council.coach.aboard if s.council.coach.aboard else s.council.outings.roster
 		var name := "Passengers"
@@ -1067,6 +1076,7 @@ func sound_call():
 	if pennants and flags.calls: pennants.sound(self)
 	elif game.whistle(true):
 		if crew_call: crew_call.whistle(self)
+		if favor: favor.signal_crew(self)
 		if teacher and flags.calls: teacher.whistle(self)
 		if school and waiting<=0.: school.whistle(self)
 
@@ -1224,6 +1234,7 @@ func advance(delta: float) -> float:
 	speed = next
 	if express: express.sample(self,before,initial)
 	if pilot: pilot.sample(self)
+	if favor: favor.sample(self,metres-before)
 	if trial: trial.sample(self,before,initial)
 	if order: order.sample(self)
 	if second_leg and booking.kind>=0: booking.sample_leg(self)
@@ -1347,6 +1358,9 @@ func advance(delta: float) -> float:
 					for i in 3: s.council.stock[i] += sister_load[i]
 					s.register.entries[0].notes.append("Sister towns    •    Two gold stops    "+("Traded %d    •    "%sister_pairs if sister_pairs else "")+sister_label)
 			if first_load: bonus = first_load.deliver(s)
+			if favor:
+				var earned: String = favor.settle(s,remaining-speed*speed/(2.*resistance))
+				if earned: bonus = earned+("    •    "+bonus if bonus else "")
 			charges["Smooth stop"] = charges.get("Smooth stop",0)+tip
 			s.funds += tip
 			game.store_progress()
@@ -1385,6 +1399,10 @@ func shunt_result() -> String:
 	return ("Two smooth stops" if winter_first else "Transfer yard crew" if yard_crew else "Roadside crew" if roadside_crew else "Shared coach crew")+"    •    Free local shunt earned"
 
 func unload(result: String):
+	if favor:
+		if favor.whistle: favor.whistle.hide()
+		scale_line.survey = false
+		favor = null
 	if pilot:
 		scale_line.survey = false
 		if pilot.call_button: pilot.call_button.hide()
@@ -1674,6 +1692,11 @@ func instruments():
 		label.text = "School letter    /    Brake on gold at "+second_town+" for a reply" if second_leg else "School letter    /    Reply at the second stop"
 	if school: school.display(self,aim)
 	if crew_call: crew_call.display(self,aim)
+	if favor_offer and (favor or aim<=10. or second_leg):
+		favor_offer.text = tour_title
+		favor_offer.tooltip_text = ""
+		favor_offer = null
+	if favor: favor.display(self,aim)
 	var held: int = game.service.council.held_supply
 	if held>=0 and destination==game.service.TOWNS[held] and aim>4. and not flags.calls:
 		label.text = "Freight held    •    "+game.service.council.held_label()

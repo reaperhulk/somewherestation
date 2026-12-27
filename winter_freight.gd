@@ -867,7 +867,7 @@ func page(ui):
 	if job>=0:
 		preload("res://winter_board.gd").new().setup(ui)
 		return
-	ui.heading("Winter freight    /    %d of 3 supplied"%supplied.size())
+	ui.heading("Winter freight    /    %d of 3 supplied"%supplied.size()+("    •    Free shunt ready" if credit else ""))
 	if c.plans.partner>=0 and supplied.size()<3:
 		ui.copy("Your freight partner in "+c.NAMES[c.plans.partner]+" moves local wagons free. Use S to skip the train or drive to take passengers.")
 	if c.plans.host>=0 and supplied.size()<3:
